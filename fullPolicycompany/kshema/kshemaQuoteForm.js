@@ -79,6 +79,14 @@ const byRadioQuestion = (question) => [
  * Its search box matches literally, so a stored "TN-55" comes back as
  * "No results found!".
  */
+/**
+ * The KSHEMA nominee row is entered only for KSHEMA's own PA: PA Cover on and not a Brisk / RoadZen certificate (2026-12-02:
+ * RoadZen as a PA Cover Company - its certificate has its own nominee, like Brisk's).
+ */
+const needsKshemaNominee = (data = {}) =>
+  (String(data.paCover).toLowerCase() === "true" || data.paCover === true) &&
+  !["brisk", "roadzen"].includes(String(data.paCoverCompany || "").trim().toLowerCase());
+
 const rtoCode = (data) =>
   String(data.rtoCityLocation || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 
@@ -1220,10 +1228,8 @@ async function fillNomineeDetails(driver, data, capture = null) {
     return { ok: false, error: `Could not find or click the next button to go to nominee details: ${e.message}` };
   }
 
-  // Determine if we need to add Nominee
-  const paCoverOn = String(data.paCover).toLowerCase() === "true" || data.paCover === true;
-  const isBrisk = String(data.paCoverCompany || "").toLowerCase() === "brisk";
-  const needsNominee = paCoverOn && !isBrisk;
+  // Determine if we need to add Nominee (KSHEMA's own PA only - never for a Brisk / RoadZen certificate)
+  const needsNominee = needsKshemaNominee(data);
 
   if (needsNominee) {
     log("📝 PA Cover is ON (Kshema) — clicking Add Entry for nominee details...");
@@ -1869,6 +1875,7 @@ async function fillKYCDetails(driver, data, capture = null) {
 }
 
 module.exports = {
+  needsKshemaNominee,
   fillCustomerDetails,
   fillVehicleDetails,
   fillPaCoverDetails,

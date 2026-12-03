@@ -334,13 +334,15 @@ const maxParallelEnvKeys = (company) => {
 // comes through here and may wait up to 2 minutes for its PDF (downloadBriskPDF), so one at a time could queue them up.
 const BRISK_BUCKET = "brisk";
 const DEFAULT_BRISK_MAX_PARALLEL_JOBS = 3;
+// The RoadZen PA part (2026-12-02) is API-only too, through our server: its own bucket "roadzen" (ROADZENMAXWINDOW), default 3.
+const ROADZEN_BUCKET = "roadzen";
+const API_BUCKETS = [BRISK_BUCKET, ROADZEN_BUCKET];
 
 /** Window budget for a company. Unknown companies use the default. */
 const maxParallelFor = (company) => {
-  const fallback =
-    String(company).toLowerCase() === BRISK_BUCKET
-      ? DEFAULT_BRISK_MAX_PARALLEL_JOBS
-      : DEFAULT_MAX_PARALLEL_JOBS;
+  const fallback = API_BUCKETS.includes(String(company).toLowerCase())
+    ? DEFAULT_BRISK_MAX_PARALLEL_JOBS
+    : DEFAULT_MAX_PARALLEL_JOBS;
   for (const key of maxParallelEnvKeys(company)) {
     if (process.env[key] !== undefined) {
       return parsePositiveInt(process.env[key], fallback);
@@ -384,11 +386,11 @@ const CONFIGURED_COMPANIES = [
 ];
 
 // Generous upper bound used only by the "any spare capacity?" poll check.
-// (+ the Brisk window, unless it is configured and already counted above.)
+// (+ the Brisk and RoadZen windows, unless configured and already counted above.)
 const MAX_PARALLEL_JOBS =
   (CONFIGURED_COMPANIES.reduce((sum, c) => sum + maxParallelFor(c), 0) ||
     DEFAULT_MAX_PARALLEL_JOBS) +
-  (CONFIGURED_COMPANIES.includes(BRISK_BUCKET) ? 0 : maxParallelFor(BRISK_BUCKET));
+  API_BUCKETS.reduce((sum, b) => sum + (CONFIGURED_COMPANIES.includes(b) ? 0 : maxParallelFor(b)), 0);
 
 console.log(
   `[Queue] Parallel window limits -> ${CONFIGURED_COMPANIES.length

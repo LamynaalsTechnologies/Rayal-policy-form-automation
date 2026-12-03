@@ -23,7 +23,7 @@ const { By } = require("selenium-webdriver");
 const { MultiCompanyError } = require("../../common/errors");
 const { waitForLoader } = require("../../common/loader");
 const { readSelectInPage } = require("../../../lib/realSelect");
-const { paCoverOn, paViaBrisk } = require("../nationalTP/tpPa");
+const { paCoverOn, paViaProvider, paProviderOf } = require("../nationalTP/tpPa");
 const { clickAndConfirm, selectAndConfirm, fillAndConfirm, waitForShown, notVisible, popupOr, readSelectElementInPage } = require("./unitedIndiaSteps");
 
 const STAGE = "united-india-more-covers";
@@ -34,8 +34,8 @@ const RELATION = { label: "Nominee Relation", selectId: "rltnshpstat" };
 const OWNER_DRIVER_CPA = { label: "Owner-Driver CPA", target: ["select[name='ynOwnerDrivCpaOpt']", By.name("ynOwnerDrivCpaOpt")], answer: "No" };
 const NAME_MAX = 100;
 
-/** The PA is bought with this United India part: PA Cover on for it and not through Brisk. */
-const buysPaHere = (data = {}) => paCoverOn(data) && !paViaBrisk(data);
+/** The PA is bought with this United India part: PA Cover on for it and not through Brisk / RoadZen (their own certificate). */
+const buysPaHere = (data = {}) => paCoverOn(data) && !paViaProvider(data);
 
 /** The nominee's name as United India takes it: letters and single spaces, upper case, at most 100. */
 const nomineeNameOf = (data = {}) =>
@@ -143,8 +143,8 @@ async function fillPaCover(driver, data = {}, o = {}) {
     return { pa: true, years: cpa.value, nominee: name, relation: rel.text };
   }
 
-  // No PA here (off, or Brisk's): ticked and unticked - checkdriv() shows the Owner-Driver CPA question - then "No"
-  const why = paViaBrisk(data) ? "the PA is Brisk's certificate" : "the policy has no PA Cover";
+  // No PA here (off, or Brisk's / RoadZen's): ticked and unticked - checkdriv() shows the Owner-Driver CPA question - then "No"
+  const why = paViaProvider(data) ? `the PA is ${paProviderOf(data)}'s certificate` : "the policy has no PA Cover";
   log(`🛡️ United India - no PA with United India (${why}): PA Cover ticked and unticked, Owner-Driver CPA = No`);
   if (!(await waitForShown(driver, PA_BOX.target, 10000, o))) throw notVisible(PA_BOX.label, 10, STAGE);
   const box = await paBox(driver);

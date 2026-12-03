@@ -25,11 +25,16 @@ const paCoverOn = (data) => !!data && (data.paCover === true || norm(data.paCove
 /** PA Cover is ticked and bought from Brisk (a separate CPA certificate). */
 const paViaBrisk = (data) => norm(data && data.settings && data.settings.PACompany) === "brisk";
 
+/** The PA's certificate company (Brisk or RoadZen, 2026-12-02: bought on its own, never at the insurer), or "". */
+const PA_PROVIDERS = { brisk: "Brisk", roadzen: "RoadZen" };
+const paProviderOf = (data) => PA_PROVIDERS[norm(data && data.settings && data.settings.PACompany)] || "";
+const paViaProvider = (data) => !!paProviderOf(data);
+
 function portalPaTerm(data) {
   const d = data || {};
-  if (!paCoverOn(d) || paViaBrisk(d)) return 0;
+  if (!paCoverOn(d) || paViaProvider(d)) return 0;
   const years = Number(d.paCoverYears);
   return years === 1 || years === 5 ? years : null;
 }
 
-module.exports = { portalPaTerm, paViaBrisk, paCoverOn };
+module.exports = { portalPaTerm, paViaBrisk, paViaProvider, paProviderOf, paCoverOn };

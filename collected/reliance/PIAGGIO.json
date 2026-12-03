@@ -1,0 +1,314 @@
+{
+  "company": "Reliance",
+  "make": "PIAGGIO",
+  "collectedAt": "2026-12-03T08:41:07.414Z",
+  "linesRead": 61,
+  "count": 61,
+  "models": [
+    {
+      "make": "PIAGGIO",
+      "model": "FLY 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | FLY | 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 125 DUAL TONE. CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | 125 DUAL TONE. | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 125 STD CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | 125 STD | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 149 DUAL TONE. CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | 149 DUAL TONE. | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 150 ELEGANTE BS6 CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | 150 ELEGANTE BS6 | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 150 STANDARD CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | 150 STANDARD | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA 70TH AE CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | 70TH AE | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ELEGANTE CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | ELEGANTE | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ELEGANTE 150 BS6 CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | ELEGANTE 150 BS6 | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA LX 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | LX 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA LX 125 BS-VI CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | LX 125 BS-VI | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA LX 125 CBS BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | LX 125 CBS BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA LXI CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | LXI | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA NOTTE CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | NOTTE | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA QALA EDITION CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | QALA EDITION | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA QALA EDITION. CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | QALA EDITION. | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | S 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 125 DUAL TONE. CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | S 125 DUAL TONE. | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 125 GOLD SPECIAL EDITION. CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | S 125 GOLD SPECIAL EDITION. | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 125. CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | S 125. | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 149 GOLD SPECIAL EDITION. CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | S 149 GOLD SPECIAL EDITION. | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S 149. CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | S 149. | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S TECH CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | S TECH | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S TECH 150 CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | S TECH 150 | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA S150 STANDARD CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | S150 STANDARD | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SR 125 STORM BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | SR 125 STORM BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SR 125 STORM FL CBS DISC BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | SR 125 STORM FL CBS DISC BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SR 160 ABS BS6 CC/WATT 160",
+      "portalValue": "PIAGGIO | VESPA | SR 160 ABS BS6 | CC/WATT 160"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | SXL 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 125 CBS CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | SXL 125 CBS | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 125 RACING SIXTIES BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | SXL 125 RACING SIXTIES BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 150 CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | SXL 150 | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 150 ABS CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | SXL 150 ABS | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 150 ABS BS6 CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | SXL 150 ABS BS6 | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 150 FL ABS BS6 CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | SXL 150 FL ABS BS6 | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA SXL 150 RACING SIXTIES BS6 CC/WATT 149",
+      "portalValue": "PIAGGIO | VESPA | SXL 150 RACING SIXTIES BS6 | CC/WATT 149"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA TECH 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | TECH 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA TECH 150 CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | TECH 150 | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA UC 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | UC 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA URBAN CLUB BSVI CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | URBAN CLUB BSVI | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VE CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VE | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VX CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VX | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VX ELEGANTE CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VX ELEGANTE | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VX SPL EDT CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VX SPL EDT | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 BSVI CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 BSVI | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 CBS CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 CBS | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 CBS 75TH ANNIVERSARY EDITION CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 CBS 75TH ANNIVERSARY EDITION | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 CBS BSVI CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 CBS BSVI | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 125 FL CBS BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | VXL 125 FL CBS BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 150 CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | VXL 150 | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 150 ABS CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | VXL 150 ABS | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 150 ELEGANTE CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | VXL 150 ELEGANTE | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA VXL 150 ELEGANTE ABS CC/WATT 150",
+      "portalValue": "PIAGGIO | VESPA | VXL 150 ELEGANTE ABS | CC/WATT 150"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA X JUSTIN BIEBER CC/WATT 155",
+      "portalValue": "PIAGGIO | VESPA | X JUSTIN BIEBER | CC/WATT 155"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ZX 125 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | ZX 125 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ZX 125 BS6 CC/WATT 124",
+      "portalValue": "PIAGGIO | VESPA | ZX 125 BS6 | CC/WATT 124"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ZX 125 CBS CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | ZX 125 CBS | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "VESPA ZX 125 CBS BS6 CC/WATT 125",
+      "portalValue": "PIAGGIO | VESPA | ZX 125 CBS BS6 | CC/WATT 125"
+    },
+    {
+      "make": "PIAGGIO",
+      "model": "X10 500 CC/WATT 493",
+      "portalValue": "PIAGGIO | X10 | 500 | CC/WATT 493"
+    }
+  ]
+}

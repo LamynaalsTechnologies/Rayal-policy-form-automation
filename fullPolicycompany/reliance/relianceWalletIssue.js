@@ -532,6 +532,10 @@ async function checkSubmitGate(data = {}, jobId = "", { MongoClient } = {}) {
  */
 const BRISK_CERTIFICATE_FOLDER = "BriskCertificates/";
 const isBriskCertificateKey = (key) => String(key || "").startsWith(BRISK_CERTIFICATE_FOLDER);
+// A RoadZen PA certificate (2026-12-02, RoadZen as a PA Cover Company - the backend's roadzenCertificateService.js keeps
+// them under this folder) is not the policy's own PDF either: the insurer's PDF replaces it the same way.
+const ROADZEN_CERTIFICATE_FOLDER = "RoadzenCertificates/";
+const isCertificateKey = (key) => isBriskCertificateKey(key) || String(key || "").startsWith(ROADZEN_CERTIFICATE_FOLDER);
 
 function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {}) {
   return {
@@ -584,7 +588,7 @@ function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {
           const doc = await policy.findOne({ _id: policyDocId }, { projection: { policyFile: 1 } });
           const key = doc && doc.policyFile && doc.policyFile.key ? String(doc.policyFile.key) : "";
           // a Brisk certificate there is not the policy's own PDF: the recovery fetches and stores the PDF (2026-11-27)
-          return isBriskCertificateKey(key) ? "" : key;
+          return isCertificateKey(key) ? "" : key;
         });
       } catch (e) {
         return "";
@@ -692,8 +696,8 @@ function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {
         await withDb(MongoClient, async ({ onlinePolicy, policy }) => {
           if (policyDocId) {
             const doc = await policy.findOne({ _id: policyDocId }, { projection: { policyFile: 1 } });
-            if (doc && doc.policyFile && doc.policyFile.key && doc.policyFile.key !== key && isBriskCertificateKey(doc.policyFile.key)) {
-              // the Brisk certificate gives way to the policy's own PDF - only if it is still that same certificate
+            if (doc && doc.policyFile && doc.policyFile.key && doc.policyFile.key !== key && isCertificateKey(doc.policyFile.key)) {
+              // the Brisk / RoadZen certificate gives way to the policy's own PDF - only if it is still that same certificate
               const r = await policy.updateOne(
                 { _id: policyDocId, "policyFile.key": doc.policyFile.key },
                 { $set: { policyFile: file, updatedAt: new Date() } }
@@ -1884,6 +1888,7 @@ const recoveryWarning = (number, warnings) =>
 module.exports = {
   VIEW_POLICY_PATH,
   isBriskCertificateKey,
+  isCertificateKey,
   createPolicyPdfUploader,
   decideAfterGate,
   issuedNumberOf,

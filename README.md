@@ -1646,3 +1646,37 @@ the Make / Model collector's RTO pick uses it too. The rows an earlier run saved
 Tests: `test/nationalRtoCollect.test.js` (11). **Popups (same day, live log)**: National shows a Material dialog with a dark backdrop after some picks; it blocked every next click ("element click intercepted") and stopped 4 of 10 windows. The Make / Model collector now
 closes any popup (the portal's own close button by name, then Close / OK, last resort the first button - the same rules as `national.js dismissPortalDialog`), says its text in the log (the same text twice, then only counted; the totals list them),
 and repeats a click that a popup intercepted; a make that still fails is retried after the popup is closed.
+
+## RoadZen as a PA Cover Company: the RoadZen PA part (2026-12-02)
+The owner: "RoadZen exactly like Brisk". A policy whose PA Cover Company is RoadZen gets a job part `pa` of kind
+`roadzen`. The insurer's part runs first, then this part. It uses no browser and no portal login.
+
+- **`lib/roadzenAutomation.js`** sends `POST ${BRISK_V2_BACKEND_URL}/roadzen/automation/certificates` with the header
+  `x-brisk-automation-key`. It uses the same address, key and timeout as the Brisk V2 call; there is no new .env key, and
+  it does not read `BRISK_V2_AUTOMATION_ENABLED`. The server does the buying: the agency's RoadZen user, CPA-TW, the
+  price = what the policy paid the Zen Wallet, and the same certificate when asked again.
+  - Refused, or the server not reached: nothing was bought, and a re-run is safe.
+  - Timeout, an HTTP error, or the codes `UNKNOWN_OUTCOME` / `IN_PROGRESS` / `CANCEL_IN_PROGRESS` / `NEEDS_REVIEW`:
+    "unknown". The part fails WITHOUT buying again and tells the operator to check the RoadZen Certificate List.
+- **`lib/roadzenPartRunner.js`:**
+  - A certificate with its PDF already on the policy means done; the server is not asked.
+  - Otherwise it asks the server.
+  - Made but no PDF yet: it reads the policy 4 times, 25 s apart, logging each wait. The server keeps fetching the PDF
+    (30 s ... 15 min) and marks the part completed when it arrives. Until then the part ends "completed with errors"
+    carrying the number: "Do not buy it again".
+  - It never writes the policy. Messages are "RoadZen PA: ..." like "Brisk PA: ...".
+- **`lib/partRunner.js`:**
+  - `PROVIDER_LABELS` holds Brisk and RoadZen; a provider part skips the portal login.
+  - A roadzen part's form data has `paCoverCompany` "RoadZen", and results map like Brisk's (stage `roadzen`, error type
+    `RoadzenError`).
+  - `server.js` gives the API bucket "roadzen" its own budget (3 when not set). `lib/jobPartsCore.js` = the backend's copy.
+- **Insurer forms never buy a RoadZen PA:**
+  - KSHEMA full / KSHEMA TP enter their own nominee only for their own PA (`needsKshemaNominee`; the TP copy stays in
+    step).
+  - National TP (`tpPa.js` `paViaProvider`) and United India (`buysPaHere`) treat RoadZen like Brisk.
+  - `lib/paRouting.js` says when a policy's PA is not through RoadZen.
+  - `relianceWalletIssue.js` `isCertificateKey`: the insurer's PDF replaces a RoadZen certificate on the Policy List like
+    a Brisk one.
+- **Tests:** `test/roadzenPart.test.js` (23) covers the client, the runner, partRunner (bucket, form data, results,
+  success / failure / completed with errors / timeout), paRouting, National TP / United India, the KSHEMA nominee and the
+  certificate keys. Run `npm test` with the noRealWorld preload: the same 2 old failures only.
