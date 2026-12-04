@@ -780,15 +780,43 @@ test("the stop says what the KYC found: already done / done by Save / Save only"
   assert.match(handler.kycWords({ alreadyDone: true, stepSaved: true, closed: "button" }), /KYC step = completed, the CKYC window closed; what comes after the KYC/);
   assert.match(handler.kycWords({ kycDone: true, stepSaved: true, closed: "run" }), /KYC step = completed, the CKYC window closed \(by the run - its Close did not\); what comes after the KYC/);
 
-  // on a resume the handler stops with it
+  // on a resume with the KYC done the handler goes on to the PAYMENT (2026-12-04) with the proposal's number, and returns its result
   const calls = [];
+  const paid = [];
   const deps = resumeDeps({ skipProposal: true, proposalNumber: "202611131375485", referenceDate: "13/11/2026", startAt: "kyc" }, calls);
   deps.kyc = async () => ({ alreadyDone: true, kycDone: true, result: "Offline KYC Done", stepSaved: true, said: [] });
+  deps.pay = async (driver, data, how, o) => {
+    paid.push({ driver, data, how, log: typeof o.log, jobId: o.jobId, downloadDir: o.downloadDir });
+    return { success: true, stage: "completed", policyNumber: "2805003126P113789449" };
+  };
   const { opts } = handlerOptions({}, deps);
   const { ctx } = handlerCtx();
   await withEnv({ BREAKER_ENABLED: "false" }, async () => {
-    await assert.rejects(opts.body(ctx), (e) => {
-      assert.equal(e.message, `${handler.RESUME_BASE}, the CKYC window opened - the KYC was already done at United India (Offline KYC disabled, "Offline KYC Done"), KYC step = completed; what comes after the KYC is not built yet - proposal 202611131375485 of 13/11/2026`);
+    assert.deepEqual(await opts.body(ctx), { success: true, stage: "completed", policyNumber: "2805003126P113789449" });
+  });
+  assert.deepEqual(paid, [{ driver: ctx.driver, data: ctx.data, how: { proposalNumber: "202611131375485" }, log: "function", jobId: ctx.jobId, downloadDir: ctx.downloadDir }]);
+
+  // the owner's stop (BREAKER_STOP_AT=stopthis-location) is BEFORE the payment: with it nothing is paid
+  paid.length = 0;
+  const held = handlerOptions({}, deps);
+  await withEnv({ BREAKER_ENABLED: "true", BREAKER_STOP_AT: "stopthis-location" }, async () => {
+    await assert.rejects(held.opts.body(handlerCtx().ctx), (e) => {
+      assert.ok(require("../automationStopper").isAutomationStop(e));
+      assert.equal(e.details.checkpoint, "stopthis-location");
+      if (typeof e.acknowledge === "function") e.acknowledge();
+      return true;
+    });
+  });
+  assert.equal(paid.length, 0, "the Breaker stops before the payment");
+
+  // the KYC NOT done -> no payment, the stop as before
+  const deps2 = resumeDeps({ skipProposal: true, proposalNumber: "202611131375485", referenceDate: "13/11/2026", startAt: "kyc" }, []);
+  deps2.kyc = async () => ({ said: [] });
+  deps2.pay = async () => assert.fail("no payment without a done KYC");
+  const notDone = handlerOptions({}, deps2);
+  await withEnv({ BREAKER_ENABLED: "false" }, async () => {
+    await assert.rejects(notDone.opts.body(handlerCtx().ctx), (e) => {
+      assert.equal(e.message, `${handler.RESUME_BASE}, ${handler.KYC_DONE} - proposal 202611131375485 of 13/11/2026`);
       if (typeof e.acknowledge === "function") e.acknowledge();
       return true;
     });

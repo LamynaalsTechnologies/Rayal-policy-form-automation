@@ -89,6 +89,9 @@ const needsKshemaNominee = (data = {}) =>
 
 const rtoCode = (data) =>
   String(data.rtoCityLocation || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+/** The policy's RTO City (the master's, "ARANTHANGI"), spaces collapsed, in capitals as the portal writes it. */
+const rtoCityOf = (data) =>
+  String(data.RTOCity || "").replace(/\s+/g, " ").trim().toUpperCase();
 
 /**
  * The state, worked out from the RTO code's two-letter prefix.
@@ -426,33 +429,36 @@ const VEHICLE_FIELD_DEFS = [
     label: "RTO Location",
     type: "select",
     selectors: bySelectPlaceholder("+ RTO Location"),
-    // TYPE the code, MATCH on the code with the city.
+    // TYPE "TN55-ARANTHANGI" - the code, a hyphen, the policy's RTO City - as
+    // the portal writes the row, and MATCH on the same (owner 2026-12-04: the
+    // code alone lists many rows, the code with the city finds the one).
     //
-    // The two have to differ here. The portal's search box matches text
-    // literally, and the city half is spelt differently on the two sides often
-    // enough to sink a combined search — the policy has "CENTRAL-REDHILS"
-    // where the portal has "CENTRAL REDHILS". So the code, which is written
-    // identically everywhere, is what gets typed.
-    //
-    // But the code alone does not identify a row: the portal lists
-    // AP40-VIJAYAWADA, AP40-CHITTOOR and AP40-KADAPA. Picking the first of
-    // those would file the policy against the wrong RTO. So once the search
-    // has narrowed the list, the city decides which row.
+    // Only when the portal finds nothing for that is the code alone typed. The
+    // portal's search box matches text literally, and the city is now and then
+    // spelt differently on the two sides - the policy has "CENTRAL-REDHILS"
+    // where the portal has "CENTRAL REDHILS". Then the code narrows the list
+    // and the city decides which row: the code alone does not identify a row,
+    // the portal lists AP40-VIJAYAWADA, AP40-CHITTOOR and AP40-KADAPA, and the
+    // first of those would file the policy against the wrong RTO. The code
+    // alone is the last try, as before.
     //
     // ALL punctuation comes out of the code, not just spaces. The master stores
     // writing it solid — "AN01-PORT BLAIR", "AP40-VIJAYAWADA", where the only
     // hyphen is the one separating the code from the city. Typing "TN-55" into
     // the search box returns "No results found!".
-    searchValue: (data) => {
-      return rtoCode(data) || null;
-    },
     value: (data) => {
       const code = rtoCode(data);
-      const city = String(data.RTOCity || "").trim();
-      if (code && city) return [`${code} ${city}`, code];
+      const city = rtoCityOf(data);
+      if (code && city) return [`${code}-${city}`, `${code} ${city}`, code];
       return [code || city].filter(Boolean);
     },
-    searchValue: (data) => rtoCode(data),
+    // one search text per try above, same order: code-city, then the code (twice)
+    searchValue: (data) => {
+      const code = rtoCode(data);
+      const city = rtoCityOf(data);
+      if (code && city) return [`${code}-${city}`, code, code];
+      return code || null;
+    },
     required: true,
     searchable: true,
     fuzzy: true,

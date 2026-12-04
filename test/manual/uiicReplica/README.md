@@ -28,3 +28,15 @@ database); the handler's profile goes to a temporary folder that is removed afte
 
 It prints `PASS` / `FAIL` lines and ends with `RESULT: ALL PASS` (exit 0). The replica is built from what the owner's older download
 project reads, **not** from the live portal, so a pass means "the code does what it says on this page shape".
+
+## paymentCheck.js - the United India payment (2026-12-04)
+
+    node test/manual/uiicReplica/paymentCheck.js        (ONLY=cd-refused,link runs just those)
+
+A local proposal page built from the owner's markup (`select#payBankMode` CD / PAYMENT GATEWAY, `img#collct` with
+`fnSubmit('collectpremium');hideButton()`, the readonly `policyNumber` box, the `policy_Document.png` image). Collect Premium submits
+to the local server, which COUNTS every submit - the rule is exactly one. The real `collectPremium` runs in headless Chrome; the note
+store, the Payment step, the payment link and the PDF upload are in memory (no portal, no S3, no database). Cases: a 9 s answer with a
+5 s job page limit, a GSTIN confirm popup, an "Insufficient CD Balance" alert, no CD option, no answer (8 s limit), a number already on
+the page, the PDF as a download / a new window / this window, the link, no gateway option. Pictures and logs go to a temporary folder
+the run names; it ends with `RESULT: ALL PASS` (exit 0).

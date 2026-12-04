@@ -38,7 +38,12 @@
  *      its number, Reference Date, Transaction NO, Customer ID - and saved: the part's Proposal step = completed (History /
  *      Edit -> Status), onlinePolicy.unitedIndiaProposal, and proposalNumber when the policy has none yet.
  *  15. Breaker.checkpoint("stopthis-location") - the owner's own stop point (his .env: BREAKER_ENABLED=true,
- *      BREAKER_STOP_AT=stopthis-location) - and, when the Breaker lets it pass, a plain stop: the TP form is not built yet.
+ *      BREAKER_STOP_AT=stopthis-location), right after the KYC: with it, NOTHING is paid.
+ *  16. the PAYMENT when the KYC is done (./unitedIndiaPayment.js, the owner 2026-12-04): Payment Mode CD (wallet - the money
+ *      moves at United India) or PAYMENT GATEWAY (link), Collect Premium pressed ONCE behind a note, then the policy number
+ *      and the policy PDF (CD) or the payment page saved as the policy's payment link (PAYMENT GATEWAY) - the part completed.
+ *      A KYC not done = the plain stop as before. Its own dry-run stop: BREAKER_STOP_AT=united-india-collect-premium.
+ *      Every run first reads the part's CD note (paymentGate): a CD press already made is never made again.
  * Either way the run is "stopped on purpose": the product choice and (since 2026-11-13) the Risk Details for the More Covers
  * page were sent - no proposal number is known, nothing is paid - and it is not retried. Every failure AND every stop saves a screenshot of the page on the policy's Issues (screenshotOnStop below,
  * the owner 2026-11-13; a Hold does not), and with
@@ -79,6 +84,7 @@ const { openSavedProposal } = require("./unitedIndiaProposalModification");
 const { setHighRiskNo } = require("./unitedIndiaInsured");
 const { setPolicyStartToday } = require("./unitedIndiaDates");
 const { unitedIndiaKyc } = require("./unitedIndiaKyc");
+const { collectPremium, paymentGate } = require("./unitedIndiaPayment");
 const { MultiCompanyError } = require("../../common/errors");
 const { portalDataError } = require("./unitedIndiaNavigate");
 
@@ -115,7 +121,7 @@ const saidAfterSave = (kyc) => (kyc && kyc.said && kyc.said.length ? ` - United 
 /**
  * @param {Object} data the job payload (username / password / loginUrl resolved by lib/partRunner.js, plus the policy's
  *   form data with the TP part's vehicle)
- * @param {{ loadPlan?: Function, openModification?: Function, openSaved?: Function, saveDate?: Function, saveFresh?: Function, setStartDate?: Function, setHighRisk?: Function, kyc?: Function, openMenu?: Function, chooseProduct?: Function, fillRisk?: Function, fillDates?: Function, answerQuestions?: Function, fillInsured?: Function, fillPin?: Function, fillContact?: Function, chooseRto?: Function, openMore?: Function, fillTppd?: Function, fillPa?: Function, compute?: Function, quote?: Function, proposal?: Function }} [deps] tests replace the steps
+ * @param {{ loadPlan?: Function, openModification?: Function, openSaved?: Function, saveDate?: Function, saveFresh?: Function, setStartDate?: Function, setHighRisk?: Function, kyc?: Function, openMenu?: Function, chooseProduct?: Function, fillRisk?: Function, fillDates?: Function, answerQuestions?: Function, fillInsured?: Function, fillPin?: Function, fillContact?: Function, chooseRto?: Function, openMore?: Function, fillTppd?: Function, fillPa?: Function, compute?: Function, quote?: Function, proposal?: Function, gate?: Function, pay?: Function, markStage?: Function }} [deps] tests replace the steps
  */
 function fillUnitedIndiaTP(
   data = {},
@@ -143,6 +149,9 @@ function fillUnitedIndiaTP(
     compute = backAndComputePremium,
     quote = quoteAndWorksheet,
     proposal = updateAndSaveProposal,
+    gate = paymentGate,
+    pay = collectPremium,
+    markStage = (d, stage, status, extra, opts) => require("../../../fullPolicycompany/reliance/relianceStages").markStage(d, stage, status, extra, opts),
   } = {}
 ) {
   return runHandler({
@@ -153,6 +162,17 @@ function fillUnitedIndiaTP(
     screenshotOnStop: true,
     body: async (ctx) => {
       ctx.log(`✅ [${ctx.jobId}] United India - logged in`);
+      // a CD payment already pressed for this part is NEVER pressed again (./unitedIndiaPayment.js, the owner 2026-12-04):
+      // read before anything is done at United India
+      const paid = (await gate(ctx.data, { jobId: ctx.jobId })) || { action: "go" };
+      if (paid.action === "refuse") {
+        throw new MultiCompanyError("E401", paid.message, { company: COMPANY, stage: "post-submission", retryable: false });
+      }
+      if (paid.action === "done") {
+        await Promise.resolve(markStage(ctx.data, "payment", "completed", { mode: "wallet", method: "CD", policyNumber: paid.number }, { jobId: ctx.jobId, insurer: INSURER })).catch(() => false);
+        ctx.log(`✅ United India - policy ${paid.number} was issued from CD earlier and its PDF is stored - nothing is paid again, the run completes`);
+        return { success: true, stage: "completed", policyNumber: paid.number, walletAlreadyIssued: true };
+      }
       // a proposal made before is opened again, never made a second time (the owner, 2026-11-13)
       // United India's "Error In Data Entry" box the FIRST time = the steps once more (the portal sometimes shows a wrong one -
       // "(0)null", the owner's live run 2026-11-14); the SECOND time = the error. Only steps that save nothing at United India.
@@ -237,6 +257,8 @@ function fillUnitedIndiaTP(
         };
         const done = (await kyc(ctx.driver, ctx.data, { modify: true }, { log: ctx.log, jobId: ctx.jobId, onModified })) || {};
         Breaker.checkpoint("stopthis-location");
+        // the KYC done -> the payment (./unitedIndiaPayment.js); not done -> the stop as before, nothing paid
+        if (done.kycDone) return pay(ctx.driver, ctx.data, { proposalNumber: current }, { log: ctx.log, jobId: ctx.jobId, downloadDir: ctx.downloadDir });
         ctx.stop(`${RESUME_BASE}, ${kycWords(done)} - proposal ${current} of ${knownDate}${saidAfterSave(done)}`, { stage: "united-india-kyc" });
         return;
       }
@@ -271,6 +293,8 @@ function fillUnitedIndiaTP(
       // The owner's stop point (BREAKER_ENABLED=true + BREAKER_STOP_AT=stopthis-location), now after the KYC's Save.
       // It throws the stop itself; runHandler turns it into "stopped on purpose".
       Breaker.checkpoint("stopthis-location");
+      // the KYC done -> the payment (./unitedIndiaPayment.js); not done / no Update Ckyc button -> the stop as before
+      if (done && done.kycDone) return pay(ctx.driver, ctx.data, { proposalNumber: made.proposalNumber || "" }, { log: ctx.log, jobId: ctx.jobId, downloadDir: ctx.downloadDir });
       const which = made.proposalNumber ? ` - proposal ${made.proposalNumber}${made.referenceDate ? ` of ${made.referenceDate}` : ""}` : "";
       if (done) ctx.stop(`${NEW_BASE}, ${kycWords(done)}${which}${saidAfterSave(done)}`, { stage: "united-india-kyc" });
       ctx.stop(`${NOT_BUILT}${which} (no Update Ckyc button on the page after Update)`, { stage: "risk-details" });

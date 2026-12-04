@@ -223,8 +223,14 @@ async function fileFromButton(driver, { label, target, kind, downloadDir }, o = 
       if (page && !page.marked && page.ready === "complete") {
         got = await takePage(driver, downloadDir, kind, log).catch(() => null);
         if (got) {
-          await driver.navigate().back().catch(() => {});
-          log("   the file had opened in this window - went back to the page");
+          // o.backAfter === false (the policy PDF after Collect Premium): stay - going BACK to a page a form submit made can
+          // send that form again (a second payment). Otherwise back to the page, as before.
+          if (o.backAfter === false) {
+            log("   the file had opened in this window - taken; the run stays here (never back to the page Collect Premium made)");
+          } else {
+            await driver.navigate().back().catch(() => {});
+            log("   the file had opened in this window - went back to the page");
+          }
           break;
         }
       }

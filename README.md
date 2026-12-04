@@ -225,6 +225,18 @@ full suite 1919 of 1936 (16 skipped, 1 = the old captcha PNGs). Deployed `07c0f2
 Next (owner agreed, only after the live runs look clean): KSHEMA faster typing (all but the last character inserted at
 once, the last one typed, the existing read-back decides, the old typing on any difference).
 
+### KSHEMA RTO Location: the code WITH the city is searched (2026-12-04, owner's request)
+The owner: searching only the RTO code ("TN55") lists many rows, so the search box gets the code, a hyphen and the
+policy's RTO City, exactly as the portal writes the row: **"TN55-ARANTHANGI"**.
+- `kshemaQuoteForm.js` and the TP copy `kshemaTPQuoteForm.js` (the same lines): `rtoLocation` tries, in order,
+  "TN55-ARANTHANGI" (typed as is) -> "TN55 ARANTHANGI" (typed "TN55", the city picks the row) -> "TN55" (typed "TN55").
+  The 2nd and 3rd are typed ONLY when the portal finds nothing for the one before - the city spelt differently on the
+  two sides ("CENTRAL-REDHILS" against the portal's "CENTRAL REDHILS"), exactly the old way. No RTO City = "TN55" only.
+- `kshemaFields.selectMatOption`: `searchTerm` may be an array, one search text per fuzzy try (same order); a string
+  works as before for every other list.
+- Tests `test/kshemaRtoSearch.test.js` (a fake list that filters on what is typed): 7, five fail on the old code; all
+  KSHEMA tests 452/452; 9/9 deliberate breaks caught. Not run on the live portal.
+
 ### Fix after the speed rounds (2026-11-27): a KSHEMA dropdown was read before its list was drawn
 **What the owner saw** (policy OP911217797660, the first Brisk + KSHEMA bundled policy, 2026-11-26): the same policy
 stopped at different places with nothing wrong in it - "Reason for unselecting PA Cover ... (the portal offered:
@@ -1399,6 +1411,57 @@ checked or waited for stayed off the screen.)
   (`test/manual/uiicReplica/loginCheck.js`, S3 replaced by an in-memory fake): late manufacturer list, Model not in the list,
   a real `alert()` open at the picture, the handler's stop and error pictures (real PNGs): 65 of 65 pass. 15 of 15
   deliberate breaks caught in a scratch copy, plus the real-Chrome one (no retry -> no picture with a popup open).
+
+### United India: the payment - CD (wallet) or PAYMENT GATEWAY (link), the policy number, the policy PDF (the owner, 2026-12-04)
+"If the payment is a link select PAYMENT GATEWAY, wallet select CD ... this one is money based, so work carefully." Code:
+`multiCompany/tpCompany/unitedIndiaTP/unitedIndiaPayment.js`, called from `unitedIndiaTP.js` once the KYC is done in the run (a new
+proposal after Update + KYC, a resumed one after Modify + KYC), on the proposal page. The Breaker `stopthis-location` stays BEFORE
+it: with `BREAKER_STOP_AT=stopthis-location` nothing is paid. A KYC that is not done = the stop as before, nothing paid.
+- **Start of the run (before the browser opens)**: the TP part's note `walletPayment_tp` (the KSHEMA / Reliance note).
+  `submit-pressed` / `unconfirmed` = the run is refused, [E401] "Collect Premium (CD) was already pressed ... check the policy at
+  United India, then clear the walletPayment_tp note". `issued` with its number and PDF stored = the part completes at once,
+  nothing opened. `issued` without its PDF = refused: "download the policy PDF from United India and upload it by hand".
+- **Before the press**: the page scrolled to its end; the Policy Number box must be EMPTY (a number there = already issued: NOT
+  pressed, its number and PDF taken). Payment Mode `select#payBankMode`: wallet -> `CD`, link -> `PAYMENT GATEWAY` (value EP); a
+  blank method = wallet (the backend's default). The option missing -> the list is drawn OPEN on the page with a red frame (a
+  native dropdown never shows in a screenshot), the error's screenshot shows it, [E306] "the Payment Mode list has no "CD" option
+  for this login (it offers "PAYMENT GATEWAY" - see the screenshot) ... Nothing was paid." The option is read back, and read once
+  more right before the press.
+- **CD (wallet) = the money**: the note `submit-pressed` FIRST (a guarded write, refused when a blocking note is there; not saved =
+  not pressed); a Hold from then on waits until United India's answer is on the note. Collect Premium (`img#collct`) is pressed
+  ONCE: a real click; only a click refused BEFORE it happened (covered / not interactable) gets the portal-ready wait and one more
+  real click, then the page's own click(); anything else counts as pressed and is never repeated. The page-load limit = the whole
+  wait, then the time left (a slow answer is never cancelled). NEVER a refresh, NEVER a second press, NEVER back. Up to 60 s, a
+  line every 5 s. A popup is read first: a question (GSTIN / UIN / sure / confirm ...) -> OK (at most 2), a success -> OK,
+  anything else -> closed, its words kept.
+  - a number in `input[name=policyNumber]` (letters + digits, not the proposal number) -> note `issued` -> saved on the online
+    policy and the Policy List record (first writer wins) -> Payment step completed (wallet, CD, the number) -> the PDF.
+  - a CLEAR refusal popup (insufficient / low balance / please select / mandatory / not allowed / invalid) and the page never
+    started to leave (5 s) -> note `failed`, [E306] in United India's words; a re-run may pay.
+  - anything else (no number in 60 s, two numbers, the page changed without a number, "Error In Data Entry", a vague popup such
+    as "Error occurred", the run broke after the press) -> note `unconfirmed`, Payment step failed, [E401] "The money may have
+    been taken - check the policy at United India", never retried, and a re-run is refused.
+- **PAYMENT GATEWAY (link)**: the same press rule, no note. Up to 20 s for `MakePayment.do?method=payment&prm=...` (this window or a
+  new one) -> saved as the policy's `paymentLink` = the View page's "Make Payment Page" card; Payment step completed (link, the
+  link); the part completed. A two-insurer policy whose `paymentLink` already holds the OTHER insurer's link keeps it; United
+  India's link stays on its Payment step, with a warning. No payment page -> [E301], retried (nothing is paid). The policy number
+  and PDF after the customer pays: Edit -> Status by hand, until those steps are given.
+- **The policy PDF**: `img[src*=policy_Document.png]` -> the file (a download, a new window, or this window printed). The window is
+  NEVER sent back to the page Collect Premium made (`fileFromButton(..., { backAfter: false })`: going back can resend that form).
+  Stored as `Policy/<date>-<random>/<policy number>.pdf` -> `policyFile` (Policy List) + `mergedPolicyPdf` (View page) -> note
+  `pdfStoredAt`. No PDF -> the number stays saved, [E401] not retried: "download it from United India and upload it on the policy".
+- **Dry run**: `BREAKER_STOP_AT=united-india-collect-premium` = everything chosen and checked, NO note, NOT pressed.
+- Tests: `test/unitedIndiaPayment.test.js` (52: a fake proposal page with its own clock and a note store),
+  `test/unitedIndiaLogin.test.js` (the handler pays only when the KYC is done). 62 of 63 deliberate breaks caught in a scratch copy
+  (the 63rd changes nothing: a page that "changed" has always "left" too). Real headless Chrome
+  (`test/manual/uiicReplica/paymentCheck.js`: local pages built from the owner's markup, a server that counts every submit): 39 of
+  39 - exactly one submit in every case: a 9 s answer with a 5 s job page limit, a GSTIN confirm, an "Insufficient CD Balance"
+  alert (0 submits, note failed), no CD option (the list drawn open, 0), no answer (unconfirmed, still 1), the number already on
+  the page (0), the PDF as a download / a new window / this window (stays, no back), the link, no gateway option (0).
+- **Not seen live**: United India's real answer after CD (assumed from the owner's words: the same page with the number), its
+  popups' wording, how long CD takes, what Policy Document really does, whether the MakePayment link still works after our
+  browser closes, and the amount United India takes (not read: no Total Premium box was given). The financier is not entered
+  yet (its place is noted in the root README).
 
 ### Reliance's Appointee Name: only for a nominee under 18 (2026-11-11)
 The owner: on the Online Policy a Reliance nominee may now be under 18 (no 18+ limit on the Nominee DOB), and the Appointee

@@ -684,11 +684,14 @@ function unreadableListReason(label, count, waitMs) {
  *   pin code) is regularly not there on the first look.
  * @param {boolean} [opts.searchable] - the panel carries a search box and its
  *   list only fills in once something is typed there.
- * @param {string} [opts.searchTerm] - what to TYPE into that search box, when
- *   it differs from what is being matched. The RTO list needs this: the code
- *   is what narrows it reliably, but the code alone does not identify a row —
- *   the portal has AP40-VIJAYAWADA, AP40-CHITTOOR and AP40-KADAPA — so the
- *   code is searched and the code-with-city is matched.
+ * @param {string|string[]} [opts.searchTerm] - what to TYPE into that search box,
+ *   when it differs from what is being matched. An ARRAY gives each fuzzy
+ *   candidate its own search text (same order; a missing one = the candidate
+ *   itself). The RTO list needs this (owner 2026-12-04): "TN55-ARANTHANGI" is
+ *   typed first, as the portal writes the row; only when the portal finds
+ *   nothing for it (the city spelt differently) is the code alone typed and the
+ *   row picked by its city - the code alone does not identify a row, the
+ *   portal has AP40-VIJAYAWADA, AP40-CHITTOOR and AP40-KADAPA.
  * @param {Function} [opts.beforeClose] - awaited while the panel is STILL OPEN,
  *   just before it is dismissed on a failure. This is the only moment a
  *   screenshot can show the open dropdown, which for an empty list is the whole
@@ -862,12 +865,23 @@ async function selectMatOption(driver, selectSelectors, optionText, label, opts 
       .map((c) => String(c || "").trim())
       .filter(Boolean);
 
-    for (const candidate of candidates) {
+    // Each candidate's own search text: searchTerm[i] when an array is given (the RTO: code-city, then the code), else
+    // the one searchTerm, else the candidate itself. Paired with the candidate BEFORE empty ones are dropped.
+    const termOf = (i, candidate) => {
+      if (Array.isArray(searchTerm)) return String(searchTerm[i] || "").trim() || candidate;
+      return searchTerm || candidate;
+    };
+    const paired = (Array.isArray(optionText) ? optionText : [optionText])
+      .map((c, i) => ({ candidate: String(c || "").trim(), term: null, i }))
+      .filter((p) => p.candidate)
+      .map((p) => ({ ...p, term: termOf(p.i, p.candidate) }));
+
+    for (const { candidate, term } of paired) {
       // A searchable panel shows only what matches what is typed, so each
       // candidate needs its own search — the list from the previous one says
       // nothing about this one.
       if (searchable) {
-        const searched = await searchInPanel(driver, searchTerm || candidate);
+        const searched = await searchInPanel(driver, term);
         if (searched) {
           const refreshed = await collectOptions(driver, FIELD_WAIT_MS);
           if (refreshed.options.length) {
@@ -875,7 +889,7 @@ async function selectMatOption(driver, selectSelectors, optionText, label, opts 
             options = again.options;
             seen = again.texts;
           } else {
-            debug(`   · ${label}: the portal found nothing for "${candidate}"`);
+            debug(`   · ${label}: the portal found nothing for "${term}"`);
             continue;
           }
         }
@@ -894,7 +908,7 @@ async function selectMatOption(driver, selectSelectors, optionText, label, opts 
     triedCandidates = candidates;
   } else {
     if (searchable) {
-      const searched = await searchInPanel(driver, searchTerm || optionText);
+      const searched = await searchInPanel(driver, (Array.isArray(searchTerm) ? searchTerm[0] : searchTerm) || optionText);
       if (searched) {
         const refreshed = await collectOptions(driver, FIELD_WAIT_MS);
         if (refreshed.options.length) {
