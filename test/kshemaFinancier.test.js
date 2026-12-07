@@ -2,8 +2,9 @@
 //
 // KSHEMA's nominee page asks, below the nominee, whether the vehicle has a financier: "Yes" reveals a Financier Name
 // SEARCH dropdown (a mat-autocomplete) and an Additional Details box. The automation never entered them (2026-10-16).
-// fillFinancier answers the question, types the name, chooses the FIRST option KSHEMA lists for it and types the details;
-// when KSHEMA lists nothing, or the box is in error afterwards, the policy stops with a plain sentence.
+// fillFinancier answers the question, types the name, chooses the FIRST option KSHEMA lists for it and types the details.
+// When KSHEMA lists nothing, the typed name is kept as a NEW financier and the run goes on (the owner, 2026-12-07: KSHEMA's
+// portal takes it as new); only a box KSHEMA empties or marks invalid afterwards stops the policy with a plain sentence.
 // No browser and no waiting: a fake page, injected helpers and a fake clock.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -44,7 +45,7 @@ const withSwitch = async (value, fn) => {
  *   invalid      the read-back finds the box marked invalid (with `invalidMessage`)
  *   gone         the read-back finds no box
  */
-function fakePage({ list = [], boxAppears = true, yes = { ok: true }, detailsOk = true, cleared = 0, invalid = false, invalidMessage = "", gone = false, clickFails = false, typeFails = false, emptyAfterChoose = false, opened = true } = {}) {
+function fakePage({ list = [], boxAppears = true, yes = { ok: true }, detailsOk = true, cleared = 0, invalid = false, invalidMessage = "", gone = false, clickFails = false, typeFails = false, emptyAfterChoose = false, opened = true, wipesTyped = false } = {}) {
   const clock = { t: 0 };
   const state = { calls: [], value: "", clicked: null, details: null, reads: 0, typed: [] };
   const offered = () => {
@@ -64,7 +65,7 @@ function fakePage({ list = [], boxAppears = true, yes = { ok: true }, detailsOk 
     async sendKeys(x) {
       if (typeFails) throw new Error("element not interactable\nstacktrace");
       state.typed.push(String(x));
-      state.value = String(x);
+      state.value = wipesTyped ? "" : String(x); // wipesTyped: the portal empties what was typed at once
     },
     async getAttribute(name) {
       if (name === "value") return state.value;
@@ -231,16 +232,18 @@ test("a list that is still re-filtering is not trusted until the same first opti
   assert.equal(page.state.clicked, "SERA COM PVT. LTD.", "not the stale first row");
 });
 
-test("KSHEMA's own 'No results found' row and disabled rows are not financiers", async () => {
+test("KSHEMA's own 'No results found' row and disabled rows are not financiers: the typed name is kept, that row never clicked", async () => {
   const none = fakePage({ list: ["No results found"] });
   const r = await run(none, WITH);
-  assert.equal(r.ok, false);
-  assert.match(r.error, /showed no financier/);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.name, "SERA COM", "the typed name, as a new financier");
   assert.equal(none.state.clicked, null);
 
   for (const row of ["No data", "No records found", "Not found", "No matches", "No financier found"]) {
     const page = fakePage({ list: [row] });
-    assert.equal((await run(page, WITH)).ok, false, row);
+    const each = await run(page, WITH);
+    assert.equal(each.ok, true, row);
+    assert.equal(page.state.clicked, null, `"${row}" is not clicked`);
   }
 
   const mixed = fakePage({ list: [{ text: "HIDDEN ONE", shown: false }, { text: "DISABLED ONE", disabled: true }, "SERA COM PVT. LTD."] });
@@ -249,23 +252,61 @@ test("KSHEMA's own 'No results found' row and disabled rows are not financiers",
   assert.equal(mixed.state.clicked, "SERA COM PVT. LTD.", "the first row that can be chosen");
 });
 
-test("no data for what was typed: stops with a plain sentence, nothing is chosen, nothing else is typed", async () => {
+// The owner, 2026-12-07: "if the financier is not in the dropdown, do not show it as an error - KSHEMA's portal takes what is
+// typed as a new one and carries on". It used to stop here.
+test("not in KSHEMA's list: the typed name is KEPT as a new financier, nothing is chosen, the details are typed, the run goes on", async () => {
   const page = fakePage({ list: [] });
   const r = await run(page, WITH);
-  assert.equal(r.ok, false);
-  assert.match(r.error, /^Could not enter the financier on KSHEMA - KSHEMA's financier list showed no financier for "SERA COM"/);
-  assert.match(r.error, /given 12 seconds/);
-  assert.match(r.error, /check the financier name on the policy\.$/);
-  assert.equal(r.error.includes(":"), false, "no colon (beautifyError keeps only the text after the last one)");
-  assert.equal(page.state.clicked, null);
-  assert.equal(page.state.calls.some((c) => c[0] === "type"), false, "Additional Details was not typed on a financier that was not chosen");
-  assert.ok(page.clock.t >= 12000, "the list was given its full time before the verdict");
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.entered, true);
+  assert.equal(r.name, "SERA COM");
+  assert.equal(page.state.clicked, null, "nothing chosen from the list");
+  assert.deepEqual(page.state.typed, ["SERA COM"], "typed once");
+  assert.equal(page.state.details, "CHENNAI MAIN BRANCH", "Additional Details typed as usual");
+  assert.equal(page.state.reads, 1, "the box was read back and still held the name");
+  assert.deepEqual(r.warnings, [], "not a warning either");
+  assert.ok(page.clock.t >= 12000, "the list was given its full time before deciding the name is not on it");
 });
 
-test("a list that never opened says so", async () => {
+test("not in the list AND the box empty right after typing: stops and says so (nothing is passed on as a new name)", async () => {
+  const page = fakePage({ list: [], wipesTyped: true });
+  const r = await run(page, WITH);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /the Financier Name box is empty after "SERA COM" was typed \(it is not in KSHEMA's financier list\)\.$/);
+  assert.equal(r.error.includes(":"), false);
+  assert.equal(page.state.calls.some((c) => c[0] === "type"), false, "Additional Details not typed for a name that is not there");
+});
+
+test("a list that never opened: the typed name is kept too", async () => {
   const page = fakePage({ list: [], opened: false });
   const r = await run(page, WITH);
-  assert.match(r.error, /\(the list never opened\)/);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.name, "SERA COM");
+  assert.equal(page.state.clicked, null);
+});
+
+test("a new name KSHEMA does not keep: wiped twice, or marked invalid twice, stops with KSHEMA's words and says it is not on the list", async () => {
+  const wiped = await run(fakePage({ list: [], cleared: 2 }), WITH);
+  assert.equal(wiped.ok, false);
+  assert.match(wiped.error, /the Financier Name box is empty again after the financier details were entered, even on a second try\. "SERA COM" is not in KSHEMA's financier list and KSHEMA did not keep it as a new name\.$/);
+
+  const refused = await run(fakePage({ list: [], invalid: true, invalidMessage: "Select a financier from the list" }), WITH);
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /KSHEMA marks the financier name as invalid \(Select a financier from the list\)/);
+  assert.match(refused.error, /is not in KSHEMA's financier list/);
+  for (const r of [wiped, refused]) assert.equal(r.error.includes(":"), false, "no colon (beautifyError keeps only the text after the last one)");
+
+  // wiped once only: typed again and kept
+  const once = fakePage({ list: [], cleared: 1 });
+  const ok = await run(once, WITH);
+  assert.equal(ok.ok, true, ok.error);
+  assert.equal(once.state.typed.length, 2);
+});
+
+test("a chosen financier that KSHEMA refuses does NOT get the not-on-the-list words", async () => {
+  const r = await run(fakePage({ list: ["SERA COM PVT. LTD."], cleared: 2 }), WITH);
+  assert.equal(r.ok, false);
+  assert.doesNotMatch(r.error, /not in KSHEMA's financier list/);
 });
 
 test("an option that cannot be clicked, a box that stays empty, a box that cannot be typed into: each stops with its own sentence", async () => {

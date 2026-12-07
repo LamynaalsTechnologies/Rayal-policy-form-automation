@@ -16,9 +16,11 @@
  * The Financier Name is a SEARCH dropdown (a mat-autocomplete, `autoactivefirstoption`) that does not open for a single
  * character, so a name under MIN_NAME_LETTERS stops the run before the portal is touched. The name is typed, KSHEMA lists
  * the financiers that match (`mat-option data-iid="financier_name"`, e.g. " SERA COM PVT. LTD. ") and the FIRST one is
- * chosen. If KSHEMA lists nothing for what was typed the run stops with a plain sentence — it never types a name KSHEMA
- * does not know. After the details are entered the name box is read back again (it must still hold the choice and not be
- * marked invalid); a cleared one is entered once more. kshemaAfterFinalize.js reads the same box again if Save and Finalize
+ * chosen. If KSHEMA lists nothing for what was typed, the typed name is KEPT as a new financier and the run goes on (the
+ * owner, 2026-12-07: KSHEMA's portal takes a name that is not on its list as a new one and carries on, so this is not an
+ * error); nothing is chosen from the list. After the details are entered the name box is read back again (it must still
+ * hold the name and not be marked invalid); a cleared one is entered once more, and a name KSHEMA keeps refusing stops the
+ * run with KSHEMA's own words. kshemaAfterFinalize.js reads the same box again if Save and Finalize
  * does not get the page to KYC.
  *
  * The page's Yes/No wording is not known, so the Yes/No group is found by the words "financier" / "hypothecat" near it and
@@ -302,13 +304,15 @@ async function enterFinancierName(driver, wanted, { h, sleep, now }) {
 
   const offered = await waitForOptions(driver, { waitMs: OPTIONS_WAIT_MS, settleMs: OPTIONS_SETTLE_MS, sleep, now });
   if (!offered.length) {
-    const opened = String((await box.getAttribute("aria-expanded").catch(() => "")) || "") === "true";
-    return {
-      ok: false,
-      reason:
-        `KSHEMA's financier list showed no financier for "${oneLine(wanted)}" - the name was typed and the list was given ` +
-        `${Math.round(OPTIONS_WAIT_MS / 1000)} seconds${opened ? "" : " (the list never opened)"} - check the financier name on the policy`,
-    };
+    // Not on KSHEMA's list (the list was given its full time): KSHEMA takes the typed name as a NEW financier and goes on
+    // (the owner, 2026-12-07), so the name stays as typed and nothing is chosen. The box must still hold it; the caller
+    // reads it back after the Additional Details, and Save and Finalize's check reads it again.
+    const kept = String((await box.getAttribute("value").catch(() => "")) || "").trim();
+    if (!kept) {
+      return { ok: false, reason: `the Financier Name box is empty after "${oneLine(wanted)}" was typed (it is not in KSHEMA's financier list)` };
+    }
+    log(`   ✓ Financier Name: ${kept} (not in KSHEMA's financier list - entered as a new financier, as KSHEMA allows)`);
+    return { ok: true, value: kept, options: 0, alike: true, firstText: "", newName: true };
   }
 
   const first = offered[0];
@@ -397,7 +401,9 @@ async function fillFinancier(driver, data = {}, deps = {}) {
           : null;
     if (!problem) break;
     if (attempt === 2) {
-      return { ok: false, error: sentence(`${problem} after the financier details were entered, even on a second try.`) };
+      // a new name (not on KSHEMA's list) that KSHEMA would not keep: say so, it is the likely reason
+      const newWhy = named.newName ? ` "${oneLine(name)}" is not in KSHEMA's financier list and KSHEMA did not keep it as a new name` : "";
+      return { ok: false, error: sentence(`${problem} after the financier details were entered, even on a second try.${newWhy ? `${newWhy}.` : ""}`) };
     }
     log(`   ↺ Financier: ${problem} — entering it once more`);
   }

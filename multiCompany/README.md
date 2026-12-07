@@ -1255,8 +1255,11 @@ policy the Online Policy form now asks just the name and the Additional Details 
 - **Name:** the Financier Name is a SEARCH dropdown (a `mat-autocomplete`, `autoactivefirstoption`; its rows are
   `mat-option[data-iid="financier_name"]` in the overlay, e.g. ` SERA COM PVT. LTD. `). The name is typed, the list is waited for (up to 12 s — it may be
   fetched — and until the same first row has stood for 0.6 s, because it re-filters while the name is typed) and the **FIRST** row is clicked; its text
-  must land in the box. "No results found" and disabled rows are not options. **No data** = the run stops with *KSHEMA's financier list showed no
-  financier for "…"* (+ the `nominee_details_failed` screenshot); nothing is typed free-hand. When the first row does not look like the typed name
+  must land in the box. "No results found" and disabled rows are not options. **No data** (changed 2026-12-07, the owner: KSHEMA's portal takes a name
+  that is not on its list as a NEW financier and carries on, so it is not an error) = the typed name is KEPT in the box, nothing is clicked, the
+  Additional Details are typed and the run goes on; the log says *(not in KSHEMA's financier list - entered as a new financier, as KSHEMA allows)*.
+  It still stops when KSHEMA does not keep it: the box empty right after typing, or empty / marked invalid on both read-backs (the sentence then adds
+  *"…" is not in KSHEMA's financier list and KSHEMA did not keep it as a new name*). When the first row does not look like the typed name
   (Ltd = Limited, Pvt, Co ignored; score under 70) it is still chosen — as asked — and a warning says "please check it".
 - **Minimum 2 letters (spaces do not count):** KSHEMA's list does not open for a single character. The Online Policy form refuses a shorter name for any
   policy with a KSHEMA leg (`companyRules.js` `KSHEMA_FINANCIER_NAME_MIN_LETTERS`, a Yup test on `financierName`; a name of only spaces is "required"
