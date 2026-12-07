@@ -56,6 +56,23 @@ function portal(dir, over = {}) {
       st.onArrive = () => fs.writeFileSync(path.join(dir, `quote-${Date.now()}.pdf`), PDF); // the download, whole
       return;
     }
+    // the live run (2026-12-07): United India answered Generate Quote with a finished EMPTY file "gc_ashokleylandsecond.do"
+    if (kind === "quote" && over.quoteEmptyTimes && st.clicks.quote <= over.quoteEmptyTimes) {
+      const n = st.clicks.quote;
+      fs.writeFileSync(path.join(dir, `gc_ashokleylandsecond${n > 1 ? ` (${n - 1})` : ""}.do`), Buffer.alloc(0));
+      return;
+    }
+    // a 0-byte name reserved while the real data is still coming into its .crdownload (must NOT count as empty)
+    if (kind === "quote" && over.quotePlaceholder) {
+      const name = `quote-${Date.now()}.pdf`;
+      fs.writeFileSync(path.join(dir, name), Buffer.alloc(0));
+      fs.writeFileSync(path.join(dir, `${name}.crdownload`), PDF.slice(0, 5));
+      later(16, () => {
+        fs.unlinkSync(path.join(dir, `${name}.crdownload`));
+        fs.writeFileSync(path.join(dir, name), PDF);
+      });
+      return;
+    }
     if (as === "download") {
       const name = `${kind}-${Date.now()}.pdf`;
       fs.writeFileSync(path.join(dir, `${name}.crdownload`), PDF.slice(0, 5)); // half there
@@ -257,6 +274,51 @@ test("a Chrome that cannot print: the worksheet page itself is kept (.html), and
     const out = await go();
     assert.match(out.worksheetPdf.key, /\.html$/);
     assert.ok(lines.some((l) => /could not print the page to PDF .* keeping the page itself/.test(l)));
+  } finally {
+    w.done();
+  }
+});
+
+test("the LIVE case: Generate Quote gives an EMPTY file (0 bytes) - it is thrown away and the button pressed again in 3 s; the real PDF kept", async () => {
+  const w = world();
+  try {
+    const driver = portal(w.dir, { quoteEmptyTimes: 1 });
+    const { lines, go } = run(driver, w);
+    const out = await go();
+    assert.equal(driver.st.clicks.quote, 2, "pressed again once");
+    assert.ok(w.uploads[0].bytes.equals(PDF), "the real PDF, not the empty file");
+    assert.deepEqual(Object.keys(out), ["quotePdf", "worksheetPdf"]);
+    assert.ok(lines.some((l) => l.includes('↻ United India - "Generate Quote" gave an EMPTY file (0 bytes, "gc_ashokleylandsecond.do") - pressing it again in 3 s (1 of 3)')), lines.join("\n"));
+    assert.ok(!fs.readdirSync(w.dir).includes("gc_ashokleylandsecond.do"), "the empty file deleted");
+    assert.equal(driver.st.clicks.worksheet, 1, "the Worksheet as usual");
+  } finally {
+    w.done();
+  }
+});
+
+test("EMPTY every time: 3 more presses (3 s, 5 s, 8 s apart), then [E301] - never an endless wait, nothing saved", async () => {
+  const w = world();
+  try {
+    const driver = portal(w.dir, { quoteEmptyTimes: 9 });
+    const { c, go } = run(driver, w);
+    await assert.rejects(go(), (e) => e.code === "E301" && /"Generate Quote" gave an empty file \(0 bytes\) 4 times, so the run stopped there/.test(e.message));
+    assert.equal(driver.st.clicks.quote, 4);
+    assert.ok(c.at() < 40000, `stopped in ${c.at()} ms - well before the 40 s of one press`);
+    assert.equal(w.saved.length, 0);
+  } finally {
+    w.done();
+  }
+});
+
+test("a 0-byte name while its .crdownload is still being written is NOT empty - waited for, pressed once, the PDF kept", async () => {
+  const w = world();
+  try {
+    const driver = portal(w.dir, { quotePlaceholder: true });
+    const { lines, go } = run(driver, w);
+    await go();
+    assert.equal(driver.st.clicks.quote, 1);
+    assert.ok(w.uploads[0].bytes.equals(PDF));
+    assert.ok(!lines.some((l) => /EMPTY file/.test(l)), lines.join("\n"));
   } finally {
     w.done();
   }

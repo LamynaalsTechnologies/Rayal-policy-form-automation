@@ -37,8 +37,8 @@
  *  14. Update (./unitedIndiaProposal.js): the GSTIN/UIN question OK, the loader (40 s), then the PROPOSAL read off the page -
  *      its number, Reference Date, Transaction NO, Customer ID - and saved: the part's Proposal step = completed (History /
  *      Edit -> Status), onlinePolicy.unitedIndiaProposal, and proposalNumber when the policy has none yet.
- *  15. Breaker.checkpoint("stopthis-location") - the owner's own stop point (his .env: BREAKER_ENABLED=true,
- *      BREAKER_STOP_AT=stopthis-location), right after the KYC: with it, NOTHING is paid.
+ *  15. (no stop here any more: the owner's Breaker stop "stopthis-location" that sat right after the KYC was REMOVED from
+ *      the code on 2026-12-07 - "the CD and link options are done" - so the run goes on to the payment whatever .env says)
  *  16. the PAYMENT when the KYC is done (./unitedIndiaPayment.js, the owner 2026-12-04): Payment Mode CD (wallet - the money
  *      moves at United India) or PAYMENT GATEWAY (link), Collect Premium pressed ONCE behind a note, then the policy number
  *      and the policy PDF (CD) or the payment page saved as the policy's payment link (PAYMENT GATEWAY) - the part completed.
@@ -256,7 +256,6 @@ function fillUnitedIndiaTP(
           knownDate = date;
         };
         const done = (await kyc(ctx.driver, ctx.data, { modify: true }, { log: ctx.log, jobId: ctx.jobId, onModified })) || {};
-        Breaker.checkpoint("stopthis-location");
         // the KYC done -> the payment (./unitedIndiaPayment.js); not done -> the stop as before, nothing paid
         if (done.kycDone) return pay(ctx.driver, ctx.data, { proposalNumber: current }, { log: ctx.log, jobId: ctx.jobId, downloadDir: ctx.downloadDir });
         ctx.stop(`${RESUME_BASE}, ${kycWords(done)} - proposal ${current} of ${knownDate}${saidAfterSave(done)}`, { stage: "united-india-kyc" });
@@ -290,9 +289,6 @@ function fillUnitedIndiaTP(
       if (!kept) ctx.log("⚠️ United India - Generate Quote was not on the page before or after Update - the Quote PDF and Worksheet were not kept");
       // the KYC straight after the proposal when the page offers it (the Update Ckyc button); none = the stop as before
       const done = await kyc(ctx.driver, ctx.data, { modify: false, ifShown: true }, { log: ctx.log, jobId: ctx.jobId });
-      // The owner's stop point (BREAKER_ENABLED=true + BREAKER_STOP_AT=stopthis-location), now after the KYC's Save.
-      // It throws the stop itself; runHandler turns it into "stopped on purpose".
-      Breaker.checkpoint("stopthis-location");
       // the KYC done -> the payment (./unitedIndiaPayment.js); not done / no Update Ckyc button -> the stop as before
       if (done && done.kycDone) return pay(ctx.driver, ctx.data, { proposalNumber: made.proposalNumber || "" }, { log: ctx.log, jobId: ctx.jobId, downloadDir: ctx.downloadDir });
       const which = made.proposalNumber ? ` - proposal ${made.proposalNumber}${made.referenceDate ? ` of ${made.referenceDate}` : ""}` : "";

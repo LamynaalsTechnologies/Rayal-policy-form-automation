@@ -386,7 +386,7 @@ test("the handler runs inside runHandler as United India TP (the shared login, b
   assert.equal(typeof opts.body, "function");
 });
 
-test("with BREAKER_ENABLED=true and BREAKER_STOP_AT=stopthis-location it stops after the product's Submit (a Breaker stop)", async () => {
+test("BREAKER_ENABLED=true + BREAKER_STOP_AT=stopthis-location no longer stops United India (removed 2026-12-07): every step runs, then the KYC's own stop", async () => {
   const menuCalls = [];
   const { opts } = handlerOptions({}, {
     openMenu: async (driver, o) => menuCalls.push({ step: "menu", driver, log: typeof o.log }),
@@ -410,13 +410,14 @@ test("with BREAKER_ENABLED=true and BREAKER_STOP_AT=stopthis-location it stops a
   await withEnv({ BREAKER_ENABLED: "true", BREAKER_STOP_AT: "stopthis-location" }, async () => {
     await assert.rejects(opts.body(ctx), (e) => {
       const { isAutomationStop } = require("../automationStopper");
-      assert.ok(isAutomationStop(e), "a deliberate stop, not a failure");
-      assert.equal(e.details && e.details.breaker, true);
-      assert.equal(e.details.checkpoint, "stopthis-location");
+      assert.ok(isAutomationStop(e), "the KYC's plain stop, not a failure");
+      assert.notEqual(e.details && e.details.breaker, true, "NOT the Breaker - stopthis-location is gone from the code");
+      assert.ok(!/stopthis-location/.test(e.message), e.message);
       if (typeof e.acknowledge === "function") e.acknowledge();
       return true;
     });
   });
+  assert.ok(!lines.some((l) => /BREAKER|stopthis-location/.test(l)), "the Breaker is never reached");
   assert.ok(lines.some((l) => /United India - logged in$/.test(l)));
   assert.deepEqual(
     menuCalls,
@@ -438,8 +439,44 @@ test("with BREAKER_ENABLED=true and BREAKER_STOP_AT=stopthis-location it stops a
       { step: "proposal", driver: ctx.driver, data: ctx.data, log: "function", jobId: ctx.jobId },
       { step: "kyc", driver: ctx.driver, data: ctx.data, how: { modify: false, ifShown: true }, log: "function" },
     ],
-    "the menu, the product, Risk Details (with the job data), the dates, PUC / Delhi - NCR, the insured, the Pin Code, the contact details, the RTO, More Covers, then the TPPD Limit (with the job data), on the logged-in browser - before the Breaker"
+    "the menu, the product, Risk Details (with the job data), the dates, PUC / Delhi - NCR, the insured, the Pin Code, the contact details, the RTO, More Covers, then the TPPD Limit (with the job data), on the logged-in browser"
   );
+});
+
+test("a NEW proposal whose KYC is done goes straight on to the PAYMENT even with BREAKER_STOP_AT=stopthis-location (removed 2026-12-07)", async () => {
+  const paid = [];
+  const steps = [];
+  const step = (name, out = {}) => async () => (steps.push(name), out);
+  const { opts } = handlerOptions({}, {
+    openMenu: step("menu", { url: "menu-faked" }),
+    chooseProduct: step("product"),
+    fillRisk: step("risk"),
+    fillDates: step("dates"),
+    answerQuestions: step("questions"),
+    fillInsured: step("insured"),
+    fillPin: step("pin"),
+    fillContact: step("contact"),
+    chooseRto: step("rto"),
+    openMore: step("more-covers"),
+    fillTppd: step("tppd"),
+    fillPa: step("pa"),
+    compute: step("compute"),
+    quote: step("quote", true),
+    proposal: step("proposal", { proposalNumber: "202612071400001", referenceDate: "07/12/2026" }),
+    kyc: step("kyc", { kycDone: true, result: "Offline KYC Done", stepSaved: true, said: [] }),
+    pay: async (driver, data, how, o) => {
+      steps.push("pay");
+      paid.push({ driver, data, how, log: typeof o.log, jobId: o.jobId, downloadDir: o.downloadDir });
+      return { success: true, stage: "completed", paymentLink: "https://www.uiic.in/GCWebPortal/gcDealerMisc/MakePayment.do?method=payment&prm=X" };
+    },
+  });
+  const { ctx, lines } = handlerCtx();
+  await withEnv({ BREAKER_ENABLED: "true", BREAKER_STOP_AT: "stopthis-location" }, async () => {
+    assert.deepEqual(await opts.body(ctx), { success: true, stage: "completed", paymentLink: "https://www.uiic.in/GCWebPortal/gcDealerMisc/MakePayment.do?method=payment&prm=X" });
+  });
+  assert.deepEqual(steps.slice(-3), ["proposal", "kyc", "pay"], "the payment right after the KYC");
+  assert.deepEqual(paid, [{ driver: ctx.driver, data: ctx.data, how: { proposalNumber: "202612071400001" }, log: "function", jobId: ctx.jobId, downloadDir: ctx.downloadDir }]);
+  assert.ok(!lines.some((l) => /BREAKER|stopthis-location/.test(l)), "the Breaker is never reached");
 });
 
 test("Generate Quote not there after Compute Premium: the Quote / Worksheet tried again AFTER Update; never there = a warning, not a failure", async () => {
@@ -796,18 +833,14 @@ test("the stop says what the KYC found: already done / done by Save / Save only"
   });
   assert.deepEqual(paid, [{ driver: ctx.driver, data: ctx.data, how: { proposalNumber: "202611131375485" }, log: "function", jobId: ctx.jobId, downloadDir: ctx.downloadDir }]);
 
-  // the owner's stop (BREAKER_STOP_AT=stopthis-location) is BEFORE the payment: with it nothing is paid
+  // the owner's .env stop (BREAKER_STOP_AT=stopthis-location) was REMOVED from the code (2026-12-07): with it set, the
+  // payment STILL runs - new proposal and resume alike
   paid.length = 0;
-  const held = handlerOptions({}, deps);
+  const notHeld = handlerOptions({}, deps);
   await withEnv({ BREAKER_ENABLED: "true", BREAKER_STOP_AT: "stopthis-location" }, async () => {
-    await assert.rejects(held.opts.body(handlerCtx().ctx), (e) => {
-      assert.ok(require("../automationStopper").isAutomationStop(e));
-      assert.equal(e.details.checkpoint, "stopthis-location");
-      if (typeof e.acknowledge === "function") e.acknowledge();
-      return true;
-    });
+    assert.deepEqual(await notHeld.opts.body(handlerCtx().ctx), { success: true, stage: "completed", policyNumber: "2805003126P113789449" });
   });
-  assert.equal(paid.length, 0, "the Breaker stops before the payment");
+  assert.equal(paid.length, 1, "paid with the .env stop set - nothing in the code stops before the payment");
 
   // the KYC NOT done -> no payment, the stop as before
   const deps2 = resumeDeps({ skipProposal: true, proposalNumber: "202611131375485", referenceDate: "13/11/2026", startAt: "kyc" }, []);

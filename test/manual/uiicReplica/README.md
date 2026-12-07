@@ -17,7 +17,7 @@ It starts a local replica of the UIIC login page and runs the real login strateg
   real `alert()` after Submit reported in its words;
 - Risk Details: Vehicle Class, the customer's Registration State, New Vehicle, Chassis and Engine Number (their onchange /
   onclick fire, the loader is waited for), also when Submit opens a new window and when the tick resets the state;
-- the handler end to end with the Breaker on (stops at `stopthis-location`) and off (stops after the Engine Number);
+- the handler end to end with the Breaker on and off (the same run since 2026-12-07: `stopthis-location` is no longer in the code);
 - two real kept windows: closing one removes only its own profile (`lib/retainedBrowser.js`).
 
 The replica has read-only boxes that unlock on focus, a captcha picture, the `#loginError` box, and a dashboard behind a blockUI

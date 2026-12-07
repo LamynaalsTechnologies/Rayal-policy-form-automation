@@ -47,6 +47,23 @@ const FILE_WAIT_MS = 40000;
 const POLL_MS = 250;
 /** A new window is given this long to turn into a download (a PDF opened in a tab is saved, not shown) before it is read. */
 const WINDOW_SETTLE_MS = 3000;
+/**
+ * An EMPTY download (the live run, 2026-12-07): Generate Quote pressed 4 s after Compute Premium gave a finished 0-byte
+ * "gc_ashokleylandsecond.do"; the run ignored it (rightly - it is not the quote) but kept waiting, and only the owner's own
+ * press 34 s later brought the 78 KB PDF. Now a finished file still 0 bytes after EMPTY_SETTLE_MS = United India sent nothing:
+ * it is deleted and the button pressed again after these pauses (each press gets its own 40 s); after the last, [E301].
+ */
+const EMPTY_SETTLE_MS = 1000;
+const EMPTY_RETRY_PAUSES_MS = [3000, 5000, 8000];
+
+/** Is a download still being written in the folder (a partial .crdownload / .tmp / .part)? */
+function downloadsInProgress(dir) {
+  try {
+    return fs.readdirSync(dir).some((n) => /\.(crdownload|tmp|part)$/i.test(n));
+  } catch (e) {
+    return false;
+  }
+}
 
 /** The finished files in the download folder (no partial .crdownload / .tmp), with their sizes. */
 function filesIn(dir) {
@@ -159,12 +176,14 @@ async function fileFromButton(driver, { label, target, kind, downloadDir }, o = 
 
   const limitBefore = await nav.pageLoadLimit(driver, waitMs); // the file's page is waited for, not cancelled (see unitedIndiaNavigate.js)
   const sizes = {};
+  const emptySince = {}; // a new finished file at 0 bytes -> when it was first seen so
+  let empties = 0;
   let clicks = 1;
   let windowSince = null;
   let other = null; // the new window
   let got = null;
   try {
-    const start = now();
+    let start = now();
     const onItsWay = () => log(`   ${Math.round((now() - start) / 1000)} s after "${label}": its file is on its way - United India is still answering`);
     const everyMs = o.onItsWayLineMs || nav.ON_ITS_WAY_LINE_MS;
     let { pending } = await nav.sayWhileHeld(nav.clickOnce(driver, img, { label, stage: STAGE, log, o }), everyMs, onItsWay).catch(refuse);
@@ -178,8 +197,19 @@ async function fileFromButton(driver, { label, target, kind, downloadDir }, o = 
         throw alertRefusal(label, popup.text, STAGE);
       }
       // a download: a new finished file whose size held steady since the last look
+      let empty = null;
+      // a download still being written (.crdownload) = a 0-byte name may only be its placeholder: not "empty" yet
+      const writing = downloadsInProgress(downloadDir);
+      if (writing) for (const n of Object.keys(emptySince)) delete emptySince[n];
       for (const f of filesIn(downloadDir)) {
-        if (before.has(f.name) || f.size === 0) continue;
+        if (before.has(f.name)) continue;
+        if (f.size === 0) {
+          if (writing) continue;
+          if (!(f.name in emptySince)) emptySince[f.name] = now();
+          else if (now() - emptySince[f.name] >= EMPTY_SETTLE_MS) empty = f.name;
+          continue;
+        }
+        delete emptySince[f.name];
         if (sizes[f.name] === f.size) {
           got = { path: path.join(downloadDir, f.name), how: "downloaded" };
           break;
@@ -187,6 +217,34 @@ async function fileFromButton(driver, { label, target, kind, downloadDir }, o = 
         sizes[f.name] = f.size;
       }
       if (got) break;
+      // United India sent an EMPTY file: thrown away, the button pressed again (see EMPTY_RETRY_PAUSES_MS)
+      if (empty) {
+        try {
+          fs.unlinkSync(path.join(downloadDir, empty));
+        } catch (e) {
+          /* already gone */
+        }
+        before.add(empty);
+        delete emptySince[empty];
+        if (empties >= EMPTY_RETRY_PAUSES_MS.length) {
+          throw new MultiCompanyError(
+            "E301",
+            `United India - "${label}" gave an empty file (0 bytes) ${empties + 1} times, so the run stopped there. It will try again shortly.`,
+            { company: "united india", stage: STAGE }
+          );
+        }
+        const pause = EMPTY_RETRY_PAUSES_MS[empties];
+        empties += 1;
+        log(`↻ United India - "${label}" gave an EMPTY file (0 bytes, "${empty}") - pressing it again in ${pause / 1000} s (${empties} of ${EMPTY_RETRY_PAUSES_MS.length})`);
+        await sleep(driver, pause);
+        const again = await waitForShown(driver, target, 10000, o);
+        if (!again) throw notVisible(label, 10, STAGE);
+        await waitPortalReady(driver, again, { label, stage: STAGE }, o);
+        start = now(); // the new press gets its own time
+        ({ pending } = await nav.sayWhileHeld(nav.clickOnce(driver, again, { label, stage: STAGE, log, o }), everyMs, onItsWay).catch(refuse));
+        clicks += 1;
+        continue;
+      }
       // a new window
       if (!other) {
         const handles = await driver.getAllWindowHandles().catch(() => null);
@@ -246,7 +304,7 @@ async function fileFromButton(driver, { label, target, kind, downloadDir }, o = 
         );
       }
       // nothing at all after 5 s (no download starting, no window, no page change): once more
-      if (clicks === 1 && !pending && !other && !Object.keys(sizes).length && waited >= nav.RECLICK_AFTER_MS && page && page.marked) {
+      if (clicks === 1 && !empties && !pending && !other && !Object.keys(sizes).length && !Object.keys(emptySince).length && waited >= nav.RECLICK_AFTER_MS && page && page.marked) {
         const again = await waitForShown(driver, target, 1000, o);
         if (again) {
           log(`↻ United India - "${label}" was clicked but nothing came after ${nav.RECLICK_AFTER_MS / 1000} seconds - clicking it once more`);
@@ -346,4 +404,4 @@ async function quoteAndWorksheet(driver, data = {}, o = {}) {
   return kept;
 }
 
-module.exports = { LOOK_MS, quoteAndWorksheet, fileFromButton, keepOnPolicy, takePage, filesIn, pageKindInPage, fetchSelfInPage, pageHtmlInPage, QUOTE, WORKSHEET, FILE_WAIT_MS };
+module.exports = { EMPTY_RETRY_PAUSES_MS, LOOK_MS, quoteAndWorksheet, fileFromButton, keepOnPolicy, takePage, filesIn, pageKindInPage, fetchSelfInPage, pageHtmlInPage, QUOTE, WORKSHEET, FILE_WAIT_MS };

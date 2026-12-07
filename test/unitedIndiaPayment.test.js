@@ -116,6 +116,7 @@ function page(over = {}) {
       // a new window's page never carries the run's mark
       if (script === nav.pageStateInPage) return { marked: st.current === "main" && st.mark === args[0], leaving: st.leaving, ready: st.ready, url: st.url };
       if (script === nav.portalErrorsInPage) return st.errors.slice();
+      if (same(script, pay.makePaymentLinkInPage)) return st.innerLink || null;
       return null;
     },
     async getAllWindowHandles() {
@@ -714,6 +715,51 @@ test("LINK: PAYMENT GATEWAY chosen, pressed once, NO note, the MakePayment page 
   assert.ok(lines.some((l) => /payment link saved on the policy - the user sees it as the Make Payment Page/.test(l)));
 });
 
+// The live run (2026-12-07): PAYMENT GATEWAY opened gcDealerMisc/PaymentGatewayIntermediary.do ("UIIC - Payment Gateway"),
+// not MakePayment.do - it was waited for 20 s, called "did not open", and RETRIED (Collect Premium pressed again).
+const GATEWAY = "https://www.uiic.in/GCWebPortal/gcDealerMisc/PaymentGatewayIntermediary.do?param=strbtn&paymode=EP&s=R0MyMDI2MTIwNzAxNTc2MzEzOTR8MDcvMTIvMjAyNg==";
+const opensGateway = (ms, extra = {}) => (st, since) => {
+  if (since >= 100) st.leaving = true;
+  if (since >= ms) {
+    st.mark = null;
+    st.leaving = false;
+    st.url = GATEWAY;
+    Object.assign(st, extra);
+  }
+};
+
+test("LINK: the GATEWAY page (PaymentGatewayIntermediary, the live run) = the link - its own address saved, completed, pressed once", async () => {
+  const driver = page({ answer: opensGateway(1000) });
+  const dd = deps(driver);
+  const { out, lines, err } = await run(driver, LINK_DATA, dd);
+  assert.equal(err, undefined, err && err.message);
+  assert.deepEqual(out, { success: true, stage: "completed", paymentLink: GATEWAY });
+  assert.equal(driver.st.presses, 1);
+  assert.deepEqual(dd.calls.links, [GATEWAY]);
+  assert.deepEqual(dd.calls.marks, [{ stage: "payment", status: "completed", extra: { mode: "link", method: "Payment Gateway", link: GATEWAY } }]);
+  assert.ok(lines.some((l) => l.includes(`payment gateway page opened (no Make Payment link inside it) - its address taken as the link - ${GATEWAY}`)), lines.join("\n"));
+  assert.ok(!lines.some((l) => /did not open|timeout/.test(l)), "found at once, no 20 s wait");
+});
+
+test("LINK: the GATEWAY page holding a MakePayment.do link = THAT link saved (the owner's 12-04 form)", async () => {
+  const driver = page({ answer: opensGateway(1000, { innerLink: LINK }) });
+  const dd = deps(driver);
+  const { out, lines, err } = await run(driver, LINK_DATA, dd);
+  assert.equal(err, undefined, err && err.message);
+  assert.deepEqual(out, { success: true, stage: "completed", paymentLink: LINK });
+  assert.deepEqual(dd.calls.links, [LINK]);
+  assert.ok(lines.some((l) => l.includes(`payment gateway page opened - its Make Payment link taken - ${LINK}`)));
+});
+
+test("LINK: the GATEWAY page there but never 'complete' = still the link at 20 s (its address), not an error, not retried", async () => {
+  const driver = page({ answer: opensGateway(1000, { ready: "interactive" }) });
+  const dd = deps(driver);
+  const { out, err } = await run(driver, LINK_DATA, dd);
+  assert.equal(err, undefined, err && err.message);
+  assert.deepEqual(out, { success: true, stage: "completed", paymentLink: GATEWAY });
+  assert.equal(driver.st.presses, 1);
+});
+
 test("LINK: the payment page in a NEW window is followed and saved", async () => {
   const driver = page({ answer: (st, since) => { if (since >= 1000 && st.handles.length === 1) st.handles.push("gateway"); if (st.current === "gateway") st.url = LINK; } });
   // the new window shows the gateway: the page state there is not marked
@@ -767,6 +813,60 @@ test("LINK: a policy number that shows anyway is an issued policy - noted, saved
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* the gate                                                                                                            */
 /* ------------------------------------------------------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+// The financier (the owner, 2026-12-07): United India's financier step is not built, so a policy WITH a financier is never
+// paid by the automation - it stops before Payment Mode, nothing chosen, noted or pressed (CD and link alike).
+test("FINANCIER: a CD policy with a financier = [E306] before Payment Mode - nothing chosen, noted or pressed, the operator told what to do", async () => {
+  const driver = page({ answer: issuesAfter(1000) });
+  const dd = deps(driver);
+  const { err, out } = await run(driver, { ...DATA, hasFinancier: true, financierName: "  HDFC   BANK LTD " }, dd);
+  assert.equal(out, undefined);
+  assert.equal(err.code, "E306");
+  assert.equal(err.retryable, false);
+  assert.match(
+    err.friendly,
+    /this policy has a financier \(HDFC BANK LTD\), and the automation does not enter the financier at United India yet, so Collect Premium was not pressed\. Add the financier and collect the premium at United India by hand for proposal 202611131375485, then enter the policy number in Edit -> Status\. Nothing was paid\.$/
+  );
+  assert.ok(colonFree(err.friendly), err.friendly);
+  assert.deepEqual(dd.calls.select, [], "Payment Mode not touched");
+  assert.equal(dd.store.st.claims.length, 0, "no money note");
+  assert.equal(driver.st.presses, 0);
+  assert.equal(driver.st.realClicks + driver.st.scriptClicks, 0);
+  assert.deepEqual(dd.calls.marks, [], "no step marked");
+});
+
+test("FINANCIER: a LINK policy with a financier (\"true\" as text) = the same stop - no payment page, no link saved", async () => {
+  const driver = page({ answer: opensPaymentPage(1000) });
+  const dd = deps(driver);
+  const { err } = await run(driver, { ...LINK_DATA, hasFinancier: "TRUE" }, dd, { proposalNumber: "" });
+  assert.equal(err.code, "E306");
+  assert.match(err.friendly, /this policy has a financier, and the automation does not enter the financier at United India yet, so Collect Premium was not pressed\. Add the financier and collect the premium at United India by hand, then enter the policy number/);
+  assert.deepEqual(dd.calls.select, []);
+  assert.deepEqual(dd.calls.links, []);
+  assert.equal(driver.st.presses, 0);
+});
+
+test("FINANCIER: the policy number ALREADY on the page is still taken (issued before - nothing to stop), number + PDF saved", async () => {
+  const driver = page({ numberBefore: NUMBER });
+  const dd = deps(driver);
+  const { out, err } = await run(driver, { ...DATA, hasFinancier: true, financierName: "HDFC BANK" }, dd);
+  assert.equal(err, undefined, err && err.message);
+  assert.equal(out.policyNumber, NUMBER);
+  assert.equal(driver.st.presses, 0);
+  assert.equal(dd.calls.uploads[0].fileName, `${NUMBER}.pdf`);
+});
+
+test("FINANCIER: no financier (false / \"false\" / missing) = paid as before, pressed once", async () => {
+  for (const hasFinancier of [false, "false", undefined, null, ""]) {
+    const driver = page({ answer: issuesAfter(1000) });
+    const dd = deps(driver);
+    const { out, err } = await run(driver, { ...DATA, hasFinancier, financierName: "HDFC BANK" }, dd);
+    assert.equal(err, undefined, `${JSON.stringify(hasFinancier)}: ${err && err.message}`);
+    assert.equal(out.policyNumber, NUMBER, JSON.stringify(hasFinancier));
+    assert.equal(driver.st.presses, 1, JSON.stringify(hasFinancier));
+  }
+});
 
 test("the gate: no note / failed = go; pressed / unconfirmed / issued without PDF = REFUSE; issued with number + PDF = done", async () => {
   const at = new Date("2026-12-04T10:15:00Z");

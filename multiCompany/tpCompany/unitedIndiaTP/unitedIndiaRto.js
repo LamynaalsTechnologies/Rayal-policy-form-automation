@@ -10,7 +10,8 @@
  *     populateInvoiceZone() and loader waited for;
  *   - none: the run stops - not retried, with its screenshot - naming the nearest RTOs United India offers for that state,
  *     or, when the list has no RTO of that state at all, what it lists instead (the list follows the customer's state);
- *   - more than one: the run stops and lists them (never a guess).
+ *   - more than one (2026-12-07, the owner, after "TN55 PUDUKOTTAI" x2 + "TN55 PUDUKOTTAI - 622001" stopped a run): the FIRST
+ *     one in United India's list is chosen, and the others are named in the log.
  * A policy without a usable RTO code stops before the page is touched.
  */
 const { MultiCompanyError } = require("../../common/errors");
@@ -85,9 +86,7 @@ async function chooseRto(driver, data = {}, o = {}) {
 
   const hits = options.filter((x) => sameRto(x.rto, want));
   if (hits.length > 1) {
-    throw stop(
-      `United India - the RTO list has more than one ${want.code} - ${listOf(hits.map((x) => x.text))} - so the run stopped there rather than guess. Tell the developer which one this policy needs.`
-    );
+    log(`ℹ️ United India - the RTO list has ${hits.length} options for ${want.code} - ${listOf(hits.map((x) => x.text))} - the first one, "${hits[0].text}", is chosen`);
   }
   if (!hits.length) {
     const sameState = options.filter((x) => x.rto.state === want.state).sort((a, b) => Math.abs(a.rto.num - want.num) - Math.abs(b.rto.num - want.num));

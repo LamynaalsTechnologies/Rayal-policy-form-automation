@@ -78,9 +78,20 @@ const ERROR_WORDS = [
 /** Words that clearly mean it worked — checked first so "logged in successfully" is not caught by "success"-adjacent noise. */
 const SUCCESS_WORDS = ["success", "welcome", "logged in", "completed"];
 
+/**
+ * Messages that are NEVER a failure, wherever they show (the owner, 2026-12-07: "wherever this error comes, ignore it, the
+ * automation must keep going"). KSHEMA's premium calculator says "Could not compute the premium" while the form is still
+ * being filled - first seen after the Pin Code (2026-11-14, then only the customer details ignored it), then in the middle of
+ * the form (OD Loading / Discount), where it stopped the run. The checks after it still decide: Save's own answer, the
+ * premium read on the page, the wallet's premium check before Pay.
+ */
+const IGNORED_TOASTS = [/could not compute the premium/i];
+const isIgnoredToast = (text) => IGNORED_TOASTS.some((rx) => rx.test(String(text || "")));
+
 function classifyToast(text) {
   const t = String(text || "").trim().toLowerCase();
   if (!t) return { isError: false, isSuccess: false };
+  if (isIgnoredToast(t)) return { isError: false, isSuccess: false, ignored: true };
   const isError = ERROR_WORDS.some((w) => t.includes(w));
   // An explicit failure word wins: "login failed successfully" is not a thing,
   // but "Authentication failed" inside an itoast-SUCCESS container is.
@@ -285,6 +296,7 @@ module.exports = {
   TOAST_CONTAINER_SELECTORS,
   readToast,
   classifyToast,
+  isIgnoredToast,
   isRetryableToast,
   friendlyLoginError,
 };

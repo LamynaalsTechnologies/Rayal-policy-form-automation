@@ -41,9 +41,9 @@ function isFieldRecheckEnabled() {
  * only in the customer details; every other toast still rejects the field, and a premium refusal at Save / in the later
  * sections is still a refusal (kshemaToast.classifyToast is not changed).
  */
-const BENIGN_FIELD_TOASTS = [{ section: "customer details", text: /could not compute the premium/i }];
-const isBenignFieldToast = (sectionName, toastText) =>
-  BENIGN_FIELD_TOASTS.some((b) => b.section === sectionName && b.text.test(String(toastText || "")));
+// 2026-12-07 (the owner): not only the customer details any more - EVERY section (kshemaToast.isIgnoredToast, which also
+// makes readToast call it no error anywhere). Kept here for a toast handed over as an error by another reader.
+const isBenignFieldToast = (sectionName, toastText) => require("./kshemaToast").isIgnoredToast(toastText);
 
 /** driver -> Map(field key -> { field, data, expected, sectionName }): what has been filled on this job's form. */
 const filledByDriver = new WeakMap();
@@ -142,8 +142,8 @@ async function fillSection(driver, data, fields, sectionName, capture = null, de
       await waitForLoader(driver, 20000);
       // Check if an error toast appeared after the reload (e.g. "Quotation already converted to proposal")
       const toast = await readToast(driver);
-      if (toast && toast.isError && isBenignFieldToast(sectionName, toast.text)) {
-        warn(`   ℹ️ KSHEMA said "${toast.text}" after ${field.label} - not counted while the ${sectionName} are filled (it cannot compute a premium before the vehicle is entered).`);
+      if (toast && toast.text && (toast.ignored || (toast.isError && isBenignFieldToast(sectionName, toast.text)))) {
+        warn(`   ℹ️ KSHEMA said "${toast.text}" after ${field.label} (${sectionName}) - ignored, the run goes on.`);
       } else if (toast && toast.isError) {
         return { ...result, ok: false, rejected: true, reason: `Portal rejected the field update: "${toast.text}"` };
       }

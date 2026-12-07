@@ -226,3 +226,94 @@ test("missingTpDetails / freshTpDetails directly", () => {
   assert.deepEqual(gate.freshTpDetails(null), {});
   assert.deepEqual(gate.freshTpDetails({ existingTpPolicyNumber: " A1 ", existingTpEndDate: null }), { existingTpPolicyNumber: "A1" });
 });
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+// The owner, 2026-12-07 (the live run): United India TP went out as a payment LINK, the TP part "completed", and Reliance OD
+// started at once with an OLD test number still on the policy. Rule now: two insurers, a TP insurer with steps -> Reliance OD
+// only once the TP policy is ISSUED (CD number from our run, or by hand with its PDF, or typed by hand AFTER the payment).
+const uiicParts = () => [part("od", "portal", "Reliance", { dependsOn: "tp" }), part("tp", "portal", "united india")];
+const PAID_AT = new Date("2026-12-07T11:12:10.000Z"); // 07 Dec 2026 16:42 in India
+const STALE = {
+  existingTpPolicyNumber: "34567892311233",
+  existingTpInsurer: "United India",
+  existingTpStartDate: new Date("2026-11-13T18:30:00.000Z"), // 14-11-2026 in India
+  existingTpEndDate: new Date("2031-11-12T18:30:00.000Z"),
+  stageLog: [{ at: new Date("2026-11-14T06:00:00.000Z"), kind: "tpPolicy", part: "tp", tpPolicy: { from: {}, to: { existingTpPolicyNumber: "34567892311233" } } }],
+};
+const stagesWith = (payment) => ({ tp: { proposal: { status: "completed", proposalNumber: "202612070098564" }, kyc: { status: "completed" }, payment } });
+const LINK_PAID = { status: "completed", mode: "link", method: "Payment Gateway", link: "https://www.uiic.in/GCWebPortal/gcDealerMisc/MakePayment.do?method=payment&prm=X", at: PAID_AT };
+const CD_PAID = { status: "completed", mode: "wallet", method: "CD", policyNumber: "2805003126P113789449", at: PAID_AT };
+const odPart = (extra = {}) => part("od", "portal", "Reliance", { dependsOn: "tp", ...extra });
+
+test("ISSUED TP: the live case - a LINK payment + an OLD number saved before = Reliance OD WAITS, no login, says why", async () => {
+  const policy = { _id: "policy1", ...STALE, relianceStages: stagesWith(LINK_PAID) };
+  const { doc, calls } = await runOd({ jobData: NO_TP, policy, parts: uiicParts() });
+  const od = partOf(doc, "od");
+  assert.equal(calls.logins, 0, "no portal login");
+  assert.equal(calls.handlerData, null, "the Reliance form never ran");
+  assert.equal(od.stopped, true);
+  assert.equal(od.nextRetryAt, null, "no automatic retry loop");
+  assert.equal(od.stage, "waiting-tp-details");
+  assert.equal(od.lastErrorCode, "E101");
+  assert.match(od.lastError, /Reliance OD is waiting for the TP policy - United India's TP went out as a payment link, so the TP policy is not issued yet\. When the TP policy is issued, enter its number and dates in Edit then TP policy details, and the OD runs again/);
+  assert.doesNotMatch(od.lastError, /:/, "operator sentences carry no colon");
+});
+
+test("ISSUED TP: CD issued by our run = OD runs with THAT number, insurer United India, dates from the day it was issued (the old number ignored)", async () => {
+  const policy = { _id: "policy1", ...STALE, relianceStages: stagesWith(CD_PAID) };
+  const { doc, calls } = await runOd({ jobData: NO_TP, policy, parts: uiicParts() });
+  assert.equal(calls.logins, 1);
+  assert.equal(calls.handlerData.existingTpPolicyNumber, "2805003126P113789449");
+  assert.equal(calls.handlerData.existingTpInsurer, "United India");
+  assert.equal(calls.handlerData.existingTpStartDate, "07-12-2026", "the day it was issued (India)");
+  assert.equal(calls.handlerData.existingTpEndDate, "06-12-2027", "1 year, the day before the anniversary");
+  assert.equal(partOf(doc, "od").status, "completed");
+  const said = calls.logs.filter((l) => /issued by United India in this policy's run/.test(l));
+  assert.equal(said.length, 1);
+  assert.match(said[0], /the number saved before, 34567892311233, is not this TP's and is not used/);
+});
+
+test("ISSUED TP: the payment NOT completed (pending / failed) = OD waits", () => {
+  for (const status of ["pending", "failed", ""]) {
+    const out = gate.issuedTpFor(odPart(), { relianceStages: stagesWith({ status }), ...STALE }, { tpCompany: "united india" });
+    assert.ok(out && out.wait, status);
+    assert.match(out.wait.error, new RegExp(`United India's TP policy is not issued yet \\(its payment step is ${status || "pending"}\\)`));
+  }
+});
+
+test("ISSUED TP: a link, then the number TYPED BY HAND after the payment = OD runs with the typed details", () => {
+  const typed = { at: new Date("2026-12-08T05:00:00.000Z"), kind: "tpPolicy", part: "tp", tpPolicy: { to: { existingTpPolicyNumber: "2805003126P999" } } };
+  const policy = { ...STALE, existingTpPolicyNumber: "2805003126P999", stageLog: [...STALE.stageLog, typed], relianceStages: stagesWith(LINK_PAID) };
+  const out = gate.issuedTpFor(odPart(), policy, { tpCompany: "united india" });
+  assert.ok(out && out.fields, JSON.stringify(out));
+  assert.deepEqual(out.fields, { existingTpInsurer: "United India" });
+  assert.match(out.note, /TP policy 2805003126P999 \(typed by hand after United India's payment\)/);
+  // typed BEFORE the payment = still waiting
+  const before = { ...policy, stageLog: [{ ...typed, at: new Date("2026-12-07T10:00:00.000Z") }] };
+  assert.ok(gate.issuedTpFor(odPart(), before, { tpCompany: "united india" }).wait);
+});
+
+test("ISSUED TP: completed BY HAND with its PDF (issuedByHand.tp) = that number", () => {
+  const out = gate.issuedTpFor(odPart(), { ...STALE, relianceStages: stagesWith({ status: "completed", by: "u1" }), issuedByHand: { tp: { policyNumber: "UIIC/HAND/1", fileName: "x.pdf" } } }, { tpCompany: "united india" });
+  assert.equal(out.fields.existingTpPolicyNumber, "UIIC/HAND/1");
+  assert.match(out.note, /entered by hand with its PDF/);
+});
+
+test("ISSUED TP: CD number SAME as the saved one with saved dates = the saved dates kept; 5 years selected = end 5 years on", () => {
+  const same = gate.issuedTpFor(odPart(), { ...STALE, existingTpPolicyNumber: CD_PAID.policyNumber, relianceStages: stagesWith(CD_PAID) }, { tpCompany: "united india" });
+  assert.equal(same.fields.existingTpStartDate, "14-11-2026");
+  assert.equal(same.fields.existingTpEndDate, "13-11-2031");
+  const five = gate.issuedTpFor(odPart(), { relianceStages: stagesWith(CD_PAID) }, { tpCompany: "united india", years: 5 });
+  assert.equal(five.fields.existingTpStartDate, "07-12-2026");
+  assert.equal(five.fields.existingTpEndDate, "06-12-2031");
+  assert.equal(five.fields.existingTpInsurer, "United India");
+});
+
+test("ISSUED TP: KSHEMA TP (wallet number on its payment step) works the same; National (no steps) and OD only keep the old rule", () => {
+  const k = gate.issuedTpFor(odPart(), { relianceStages: stagesWith({ status: "completed", mode: "wallet", policyNumber: "KSH-9", at: PAID_AT }) }, { tpCompany: "kshema" });
+  assert.equal(k.fields.existingTpPolicyNumber, "KSH-9");
+  assert.equal(k.fields.existingTpInsurer, "KSHEMA");
+  assert.equal(gate.issuedTpFor(odPart(), { ...STALE }, { tpCompany: "national" }), null, "National: no steps = the saved details as before");
+  assert.equal(gate.issuedTpFor(part("od", "portal", "Reliance"), { relianceStages: stagesWith(LINK_PAID) }, { tpCompany: "united india" }), null, "OD only (no TP part)");
+  assert.equal(gate.issuedTpFor(part("tp", "portal", "united india"), { relianceStages: stagesWith(LINK_PAID) }, {}), null, "only the OD part");
+});

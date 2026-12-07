@@ -291,10 +291,17 @@ test("letters stuck to the number count: DL1 is DL01, not DL01C (and the other w
   assert.equal((await pick(driver, { rtoCityLocation: "DL1C" }).go()).value, "DL1C@1");
 });
 
-test("two options with the same code: stops and lists them - never a guess", async () => {
+test("two or more options with the same code: the FIRST one in United India's list is chosen, the others named in the log (the owner, 2026-12-07)", async () => {
   const driver = page({ rtos: [...TN_LIST, ["TN55 SALEM WEST@155", "TN55 SALEM WEST"]] });
-  await assert.rejects(pick(driver, { rtoCityLocation: "TN55" }).go(), (e) => e.retryable === false && /more than one TN55 - "TN55 SALEM", "TN55 SALEM WEST"/.test(e.message));
-  assert.equal(driver.state.rto.changes, 0);
+  const p = pick(driver, { rtoCityLocation: "TN55" });
+  const out = await p.go();
+  assert.equal(out.value, "TN55 SALEM@55", "the first TN55 in the list");
+  assert.ok(p.lines.some((l) => /the RTO list has 2 options for TN55 - "TN55 SALEM", "TN55 SALEM WEST" - the first one, "TN55 SALEM", is chosen/.test(l)), p.lines.join("\n"));
+
+  // the live case: "TN55 PUDUKOTTAI" twice + "TN55 PUDUKOTTAI - 622001" -> the first one
+  const live = [["", "Select"], ["TN55 PUDUKOTTAI@1", "TN55 PUDUKOTTAI"], ["TN55 PUDUKOTTAI@2", "TN55 PUDUKOTTAI"], ["TN55 PUDUKOTTAI - 622001@3", "TN55 PUDUKOTTAI - 622001"]];
+  const d2 = page({ rtos: live });
+  assert.equal((await pick(d2, { rtoCityLocation: "TN-55" }).go()).value, "TN55 PUDUKOTTAI@1");
 });
 
 test("no RTO code on the policy: stops before the page", async () => {

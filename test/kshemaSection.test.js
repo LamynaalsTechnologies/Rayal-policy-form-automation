@@ -139,7 +139,7 @@ test("missing data and a portal rejection are NOT retried (a retry cannot change
   });
 });
 
-test("\"Could not compute the premium\" after the Pin Code is not a failure of the customer details (owner's live run, 2026-11-14); every other toast still is", async () => {
+test("\"Could not compute the premium\" is never a failure - after the Pin Code (2026-11-14) and in EVERY later section (2026-12-07); every other toast still is", async () => {
   await withSwitch(undefined, async () => {
     // the owner's case: customer details, Pin Code, the rater's message
     const form = fakeForm();
@@ -161,14 +161,25 @@ test("\"Could not compute the premium\" after the Pin Code is not a failure of t
     assert.equal(other.ok, false);
     assert.match(other.failures[0].reason, /Portal rejected the field update/);
 
-    // the same message in the LATER sections is still a rejection (a real rater refusal there)
-    for (const section of ["vehicle details", "PA Cover details", "Premium details"]) {
+    // 2026-12-07 (the owner): the same message in the LATER sections is ignored too - wherever it shows, the run goes on
+    for (const section of ["vehicle details", "PA Cover details", "Premium details", "OD Loading/Discount"]) {
       const later = await run(fakeForm(), [text("PA Year", "1 Year", { settleMs: 2000 })], {
         readToast: async () => ({ text: "Could not compute the premium", isError: true }),
       }, section);
-      assert.equal(later.ok, false, section);
-      assert.match(later.failures[0].reason, /Portal rejected the field update: "Could not compute the premium"/);
+      assert.equal(later.ok, true, `${section}: ${later.error}`);
+      assert.deepEqual(later.failures, [], section);
+      // as the real reader hands it over (kshemaToast marks it ignored, not an error)
+      const real = await run(fakeForm(), [text("PA Year", "1 Year", { settleMs: 2000 })], {
+        readToast: async () => ({ text: "Could not compute the premium", isError: false, ignored: true }),
+      }, section);
+      assert.equal(real.ok, true, section);
     }
+    // another error in a later section is still a rejection
+    const otherLater = await run(fakeForm(), [text("PA Year", "1 Year", { settleMs: 2000 })], {
+      readToast: async () => ({ text: "Could not save the cover", isError: true }),
+    }, "PA Cover details");
+    assert.equal(otherLater.ok, false);
+    assert.match(otherLater.failures[0].reason, /Portal rejected the field update: "Could not save the cover"/);
     assert.equal(section.isBenignFieldToast("customer details", "System Error More than one rate found for rate"), false);
     assert.equal(section.isBenignFieldToast("customer details", ""), false);
   });
@@ -409,4 +420,16 @@ test("asLocator is exported (both Save and Continue checks call it; missing, the
   assert.equal(typeof kshemaFields.asLocator, "function");
   assert.equal(kshemaFields.asLocator("//div").using, "xpath");
   assert.equal(kshemaFields.asLocator("input.x").using, "css selector");
+});
+
+test("kshemaToast: 'Could not compute the premium' is NOT an error anywhere (2026-12-07) - every other 'could not' still is", () => {
+  const { classifyToast, isIgnoredToast } = require("../fullPolicycompany/kshema/kshemaToast");
+  for (const t of ["Could not compute the premium", "could not compute the premium", "  Error: Could not compute the premium for this quote "]) {
+    assert.deepEqual(classifyToast(t), { isError: false, isSuccess: false, ignored: true }, t);
+    assert.equal(isIgnoredToast(t), true, t);
+  }
+  for (const t of ["Could not save", "Could not compute the IDV", "Premium could not be saved", "Quotation already converted to proposal - error"]) {
+    assert.equal(classifyToast(t).isError, true, t);
+    assert.equal(isIgnoredToast(t), false, t);
+  }
 });

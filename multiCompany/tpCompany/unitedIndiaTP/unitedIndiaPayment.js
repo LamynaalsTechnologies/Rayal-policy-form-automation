@@ -75,6 +75,40 @@ const POLICY_DOCUMENT = {
 };
 /** United India's payment page (the owner's link, 2026-12-04). */
 const MAKE_PAYMENT = /\/MakePayment\.do(?:[?#]|$)/i;
+/**
+ * The page PAYMENT GATEWAY really opened on the first live run (2026-12-07, title "UIIC - Payment Gateway"):
+ * gcDealerMisc/PaymentGatewayIntermediary.do?param=strbtn&paymode=EP&s=... - it never went on to MakePayment.do by itself (20 s).
+ * Once loaded: a MakePayment.do link inside it is the link (the owner's 12-04 form), else this page's own address (the owner:
+ * "copy the link and save").
+ */
+const GATEWAY_PAGE = /\/PaymentGatewayIntermediary\.do(?:[?#]|$)/i;
+
+/** In the page: the first MakePayment.do?... link anywhere in it (links, forms, boxes, onclick, frames, the text), absolute. */
+function makePaymentLinkInPage() {
+  var RX = /((?:https?:\/\/[^\s'"<>()]+?)?[\w\-.\/]*MakePayment\.do\?[^\s'"<>()]+)/i;
+  function abs(u) {
+    try {
+      return new URL(u, location.href).href;
+    } catch (e) {
+      return null;
+    }
+  }
+  var els = document.querySelectorAll("a[href], form[action], input, textarea, [onclick], iframe[src]");
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var bits = [el.getAttribute("href"), el.getAttribute("action"), el.value, el.getAttribute("onclick"), el.getAttribute("src")];
+    for (var j = 0; j < bits.length; j++) {
+      var m = bits[j] ? String(bits[j]).match(RX) : null;
+      if (m) {
+        var u = abs(m[1]);
+        if (u) return u;
+      }
+    }
+  }
+  var text = document.body ? document.body.innerText || document.body.textContent || "" : "";
+  var m2 = text.match(RX);
+  return m2 ? abs(m2[1]) : null;
+}
 
 const TIMING = {
   walletMs: 60000, // CD: the policy number within 60 s, else "not confirmed" (the plan the owner OK'd)
@@ -97,6 +131,8 @@ const SUCCESS_WORDS = /success|collected|paid|issued|generated|completed/i;
 const QUESTION_WORDS = /GSTIN|\bUIN\b|sure|confirm|proceed|continue|collect|want\s+to/i;
 
 const norm = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+/** The job's hasFinancier (true / "true", read like KSHEMA's): the policy has a financier. */
+const hasFinancier = (data = {}) => data.hasFinancier === true || String(data.hasFinancier).toLowerCase() === "true";
 const noColon = (s) => norm(s).replace(/\s*:\s*/g, " - ");
 const secs = (ms) => `${Math.round(ms / 1000)} s`;
 
@@ -358,6 +394,11 @@ async function watchAnswer(driver, { mode, token, handlesBefore, maxMs, proposal
         log(`   the page changed ${secs(now() - startedAt)} after "${COLLECT.label}"`);
       }
       if (mode === "link" && !page.marked && MAKE_PAYMENT.test(page.url)) return result("link", { url: page.url });
+      // the gateway page (live 2026-12-07): loaded -> its MakePayment.do link, else its own address
+      if (mode === "link" && !page.marked && GATEWAY_PAGE.test(page.url) && page.ready === "complete") {
+        const inner = await driver.executeScript(makePaymentLinkInPage).catch(() => null);
+        return result("link", inner && MAKE_PAYMENT.test(inner) ? { url: inner, pageUrl: page.url } : { url: page.url, pageUrl: page.url });
+      }
       if (page.ready === "complete") {
         // the Policy Number - looked for in both modes (a number that shows is an issued policy, whatever was chosen)
         const boxes = await driver.executeScript(readPolicyNumbersInPage).catch(() => null);
@@ -373,7 +414,11 @@ async function watchAnswer(driver, { mode, token, handlesBefore, maxMs, proposal
     // refused in a popup and the page never started to leave: nothing was sent
     if (refusalAt !== null && !left && !changed && now() - refusalAt >= timing.refusalGraceMs) return result("refused");
     const waited = now() - startedAt;
-    if (waited >= maxMs) return result("timeout", { url: lastUrl });
+    if (waited >= maxMs) {
+      // the gateway page there but never "complete" (a slow image ...): its address is still the link
+      if (mode === "link" && GATEWAY_PAGE.test(lastUrl)) return result("link", { url: lastUrl, pageUrl: lastUrl });
+      return result("timeout", { url: lastUrl });
+    }
     if (Math.floor(waited / timing.lineMs) > reported) {
       reported = Math.floor(waited / timing.lineMs);
       const loader = await loaderUp(driver).catch(() => false);
@@ -591,6 +636,16 @@ async function collectPremium(driver, data = {}, { proposalNumber = "" } = {}, o
     return finishIssued(driver, data, { number: before.number, mode, store, how: "already on the page - nothing pressed" }, x);
   }
 
+  // 1b. a policy WITH a financier is not paid (the owner, 2026-12-07): the United India financier step is not built yet
+  //     (its place is only noted), and a policy issued without its financier would be wrong - stop before anything is chosen
+  if (hasFinancier(data)) {
+    const who = norm(data.financierName) ? ` (${norm(data.financierName)})` : "";
+    throw nothingPaid(
+      `this policy has a financier${who}, and the automation does not enter the financier at United India yet, so ${COLLECT.label} was not pressed. ` +
+        `Add the financier and collect the premium at United India by hand${proposalNumber ? ` for proposal ${proposalNumber}` : ""}, then enter the policy number in Edit -> Status`
+    );
+  }
+
   // 2. Payment Mode = the policy's option, read back
   const chosen = await choosePaymentMode(driver, mode, x);
   log(`✓ United India - Payment Mode = "${chosen.text}" (${want.words})`);
@@ -699,7 +754,9 @@ async function collectPremium(driver, data = {}, { proposalNumber = "" } = {}, o
     return finishIssued(driver, data, { number: verdict.number, mode, store, how: `after ${COLLECT.label} with ${want.option}` }, x);
   }
   if (mode === "link" && verdict.kind === "link") {
-    log(`🔗 United India - payment page opened - ${verdict.url}`);
+    if (verdict.pageUrl && verdict.pageUrl !== verdict.url) log(`🔗 United India - payment gateway page opened - its Make Payment link taken - ${verdict.url}`);
+    else if (verdict.pageUrl) log(`🔗 United India - payment gateway page opened (no Make Payment link inside it) - its address taken as the link - ${verdict.url}`);
+    else log(`🔗 United India - payment page opened - ${verdict.url}`);
     const saved = (await Promise.resolve(x.savePaymentLink(data, verdict.url)).catch((e) => ({ saved: false, why: noColon((e && e.message) || e) }))) || {};
     await Promise.resolve(x.markStage(data, "payment", "completed", { mode: "link", method: want.method, link: verdict.url })).catch(() => false);
     if (saved.saved) log("✅ United India - payment link saved on the policy - the user sees it as the Make Payment Page");
@@ -761,6 +818,8 @@ module.exports = {
   POLICY_DOCUMENT,
   PAY_MODE,
   MAKE_PAYMENT,
+  GATEWAY_PAGE,
+  makePaymentLinkInPage,
   TIMING,
   STAGE,
 };

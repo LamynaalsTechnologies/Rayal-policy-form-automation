@@ -454,7 +454,7 @@ Detail for the first four is in `multiCompany/README.md`: §13 (TP-only flow; §
 - **Known failing / flaky (not caused by recent work):** `the captcha file is named per job and is gone afterwards` (`test/multiCompanyRelianceLogin.test.js`) fails while a stray
   `reliance_captcha_VASANTHI_*.png` from a real run sits in this folder — it is the owner's file, delete it to make the test pass; `download: a file over the size ceiling is refused and not kept`
   (`test/kshemaKycDocument.test.js`) is a timing flake under load (passes alone). On 2026-10-16: 798 tests, 782 pass, 1 fail, 15 skipped.
-- **Shell tips:** parallel tool calls that `cd` race each other (use absolute paths); `Breaker.checkpoint("stopthis-location")` lines are the owner's debug marks — leave them unless asked (none is in `relianceForm.js` any more, checked 2026-10-19).
+- **Shell tips:** parallel tool calls that `cd` race each other (use absolute paths); `Breaker.checkpoint("stopthis-location")` lines are the owner's debug marks — leave them unless asked (none is in `relianceForm.js` any more, checked 2026-10-19; the United India ones were removed on the owner's word 2026-12-07, so no code uses `stopthis-location` now).
 
 ## 8. Open items for this repo
 
@@ -684,6 +684,21 @@ backend's job builder).
 - **Filled on Reliance's form** since 2026-10-23: `multiCompany/README.md` §15.11 (`[MC] 12`).
 - Tests: `test/existingTpGate.test.js` (15; the fake policy read honours the projection like MongoDB). `test/helpers.js formData()` now
   carries TP details, since every two-insurer test job runs Reliance OD. 5 of 5 deliberate breaks in a copy were caught.
+- **2026-12-07: the TP policy must be ISSUED first** (`lib/existingTpGate.js issuedTpFor`, called by `lib/partRunner.js` before the
+  rest of this gate). The live run: United India TP went out as a payment LINK, the TP part "completed" and Reliance OD started at
+  once with an OLD test number still saved on the policy. The owner: "only after the CD payment finished and the policy file
+  downloaded, then Reliance OD - it needs the TP policy number and date". For the OD part of a two-insurer job (`dependsOn: "tp"`)
+  whose TP insurer keeps steps (United India, KSHEMA):
+  1. the TP Payment step completed WITH a policy number (our CD / wallet run) -> THAT number, insurer = the TP company, dates =
+     the day it was issued (India) + the "No of Year" selection (dates saved for that same number are kept); an older saved number
+     is named in the log as not used;
+  2. `issuedByHand.tp` (Edit -> Status, number + PDF) -> that number;
+  3. otherwise the OD STOPS (E101, `waiting-tp-details`, no retry): "Reliance OD is waiting for the TP policy - United India's TP
+     went out as a payment link, so the TP policy is not issued yet. When the TP policy is issued, enter its number and dates in
+     Edit then TP policy details, and the OD runs again" - it runs once the details are typed AFTER the TP payment (the step
+     log's `tpPolicy` line is newer than the payment step); that save re-queues the OD as before.
+  National TP (no steps) and OD only keep the old rule. The policy read adds `relianceStages`, `issuedByHand`, `stageLog`.
+  Tests: 7 more in `test/existingTpGate.test.js` (the live case first).
 
 ## KSHEMA link and wallet are separate, and a wallet policy is PAID from CD Balance (2026-10-22 / 23)
 KSHEMA's "Choose Payment Method" page (what Make Payment opens) has two cards: **Razorpay** ("Secure payment via Razorpay", the customer's QR) and **CD Balance** ("Pay directly from your CD account", the broker's own deposit = the wallet). For both `fullPolicycompany/kshemaForm.js` (KSHEMA OD+TP) and the TP copy `multiCompany/tpCompany/kshemaTP/kshemaTPForm.js` (byte-identical change, drift guard green; the full flow's Brisk line is the only difference, as before).
@@ -976,11 +991,15 @@ Pin Code; the Breaker is now after the RTO.
   = TN05) and letters stuck to it (DL1C is not DL1). The option's code is the start of its text ("TN55 SALEM", "TN-56
   PERUNDURAI", "TN 57 DINDIGUL"); the bare "PY" option is not an RTO.
   - one option with the code: chosen by its exact value, read back, `populateInvoiceZone()` + loader waited for;
+  - **more than one** (2026-12-07, the owner, after "TN55 PUDUKOTTAI" twice + "TN55 PUDUKOTTAI - 622001" stopped a run): the
+    FIRST one in United India's list is chosen the same way; the log names the others (`ℹ️ ... the first one, "...", is chosen`).
+    It used to stop ("more than one ... rather than guess");
   - none: `[E306] United India - the RTO TN58 (the policy's RTO "TN-58") is not in United India's RTO list, so the run stopped
     there. The nearest TN RTOs United India offers are "TN57 DINDIGUL", "TN59 MADURAI", ... Correct the policy, then run it
     again.` - not retried, with its screenshot. When the list has no RTO of that state at all (it follows the Vehicle
     Registration State = the customer's state), it says so and shows what it lists;
-  - two with the same code: stops and lists them (never a guess); no usable code on the policy: stops before the page.
+  - two with the same code: the first one (see "more than one" above - it stopped before 2026-12-07); no usable code on the policy:
+    stops before the page.
 - Tests: `test/unitedIndiaContactRto.test.js` (24). Replica: the owner's markup with a `getRegNoRta()` that fills the RTO list
   from the chosen state (his Pondicherry list, a Tamil Nadu one), `validateEmail` / `checkDateValidation` /
   `populateInvoiceZone` recorded: TN-55 -> TN55 SALEM, PY-01 -> PY01 PONDICHERRY, validateEmail ran once, the calendar never
@@ -1282,6 +1301,13 @@ proposal is saved, and without the Breaker the run stops with "... Update presse
   cannot print), the same window (taken, then back). The worksheet window is closed, the run is back on the main page. Uploaded to
   S3 `proposals/united-india/` and saved on the policy as **`quotePdf`** / **`worksheetPdf`** - the View page lists them in Files
   ("Quote PDF", "Worksheet"; frontend + backend model).
+  **An EMPTY download (2026-12-07, live)**: Generate Quote pressed 4 s after Compute Premium gave a finished 0-byte
+  `gc_ashokleylandsecond.do`; the run ignored it but waited on (its "press once more" needs "nothing happened"), until the owner
+  pressed by hand 34 s later and got the 78 KB PDF. Now a finished file still 0 bytes after 1 s, with no `.crdownload` being written
+  (a 0-byte name can be the placeholder of a running download), is deleted and the button pressed again after 3 s / 5 s / 8 s,
+  each press with its own 40 s (`EMPTY_RETRY_PAUSES_MS`, `↻ ... gave an EMPTY file (0 bytes, "...") - pressing it again in 3 s
+  (1 of 3)`); empty a 4th time = `[E301]`. Same helper for the policy PDF after Collect Premium (pressing Policy Document again is
+  safe - it pays nothing).
 - **Update** (`#updt`, `fnSubmit('update')`): the GSTIN/UIN question OK (read first), the loader at most 40 s. Then the
   **proposal** read off the page by its labels (the owner's markup): Proposal Number, Transaction NO (or the hidden
   `#transactionId`), Reference Date, Customer ID. No number = `[E301]`. Saved:
@@ -1415,14 +1441,20 @@ checked or waited for stayed off the screen.)
 ### United India: the payment - CD (wallet) or PAYMENT GATEWAY (link), the policy number, the policy PDF (the owner, 2026-12-04)
 "If the payment is a link select PAYMENT GATEWAY, wallet select CD ... this one is money based, so work carefully." Code:
 `multiCompany/tpCompany/unitedIndiaTP/unitedIndiaPayment.js`, called from `unitedIndiaTP.js` once the KYC is done in the run (a new
-proposal after Update + KYC, a resumed one after Modify + KYC), on the proposal page. The Breaker `stopthis-location` stays BEFORE
-it: with `BREAKER_STOP_AT=stopthis-location` nothing is paid. A KYC that is not done = the stop as before, nothing paid.
+proposal after Update + KYC, a resumed one after Modify + KYC), on the proposal page. **2026-12-07: the Breaker `stopthis-location`
+that sat before it was REMOVED from the code** (owner: "the .env stopper stays, remove it from the code - CD and link are done"):
+the run goes on to the payment whatever `.env` says; only the dry-run stop below remains. A KYC that is not done = the stop as
+before, nothing paid.
 - **Start of the run (before the browser opens)**: the TP part's note `walletPayment_tp` (the KSHEMA / Reliance note).
   `submit-pressed` / `unconfirmed` = the run is refused, [E401] "Collect Premium (CD) was already pressed ... check the policy at
   United India, then clear the walletPayment_tp note". `issued` with its number and PDF stored = the part completes at once,
   nothing opened. `issued` without its PDF = refused: "download the policy PDF from United India and upload it by hand".
 - **Before the press**: the page scrolled to its end; the Policy Number box must be EMPTY (a number there = already issued: NOT
-  pressed, its number and PDF taken). Payment Mode `select#payBankMode`: wallet -> `CD`, link -> `PAYMENT GATEWAY` (value EP); a
+  pressed, its number and PDF taken). **A policy WITH a financier (2026-12-07)** (`hasFinancier` true / "true") is never paid:
+  the United India financier step is not built (its place is only noted), so the run stops here, before Payment Mode - nothing
+  chosen, noted or pressed, CD and link alike - [E306] "this policy has a financier (<name>), and the automation does not enter
+  the financier at United India yet, so Collect Premium was not pressed. Add the financier and collect the premium at United India
+  by hand for proposal <n>, then enter the policy number in Edit -> Status. Nothing was paid." Payment Mode `select#payBankMode`: wallet -> `CD`, link -> `PAYMENT GATEWAY` (value EP); a
   blank method = wallet (the backend's default). The option missing -> the list is drawn OPEN on the page with a red frame (a
   native dropdown never shows in a screenshot), the error's screenshot shows it, [E306] "the Payment Mode list has no "CD" option
   for this login (it offers "PAYMENT GATEWAY" - see the screenshot) ... Nothing was paid." The option is read back, and read once
@@ -1442,7 +1474,10 @@ it: with `BREAKER_STOP_AT=stopthis-location` nothing is paid. A KYC that is not 
     as "Error occurred", the run broke after the press) -> note `unconfirmed`, Payment step failed, [E401] "The money may have
     been taken - check the policy at United India", never retried, and a re-run is refused.
 - **PAYMENT GATEWAY (link)**: the same press rule, no note. Up to 20 s for `MakePayment.do?method=payment&prm=...` (this window or a
-  new one) -> saved as the policy's `paymentLink` = the View page's "Make Payment Page" card; Payment step completed (link, the
+  new one) - or, as the first LIVE run showed (2026-12-07), `gcDealerMisc/PaymentGatewayIntermediary.do?param=strbtn&paymode=EP&s=...`
+  ("UIIC - Payment Gateway", it does not go on by itself; that run waited 20 s, called it "did not open" and was retried = Collect
+  Premium pressed again): once loaded, a `MakePayment.do?...` link inside it (link, form, box, onclick, text) is taken, else the
+  page's own address; not "complete" by 20 s = its address -> saved as the policy's `paymentLink` = the View page's "Make Payment Page" card; Payment step completed (link, the
   link); the part completed. A two-insurer policy whose `paymentLink` already holds the OTHER insurer's link keeps it; United
   India's link stays on its Payment step, with a warning. No payment page -> [E301], retried (nothing is paid). The policy number
   and PDF after the customer pays: Edit -> Status by hand, until those steps are given.
@@ -1451,7 +1486,7 @@ it: with `BREAKER_STOP_AT=stopthis-location` nothing is paid. A KYC that is not 
   Stored as `Policy/<date>-<random>/<policy number>.pdf` -> `policyFile` (Policy List) + `mergedPolicyPdf` (View page) -> note
   `pdfStoredAt`. No PDF -> the number stays saved, [E401] not retried: "download it from United India and upload it on the policy".
 - **Dry run**: `BREAKER_STOP_AT=united-india-collect-premium` = everything chosen and checked, NO note, NOT pressed.
-- Tests: `test/unitedIndiaPayment.test.js` (52: a fake proposal page with its own clock and a note store),
+- Tests: `test/unitedIndiaPayment.test.js` (56, 4 of them the financier stop: a fake proposal page with its own clock and a note store),
   `test/unitedIndiaLogin.test.js` (the handler pays only when the KYC is done). 62 of 63 deliberate breaks caught in a scratch copy
   (the 63rd changes nothing: a page that "changed" has always "left" too). Real headless Chrome
   (`test/manual/uiicReplica/paymentCheck.js`: local pages built from the owner's markup, a server that counts every submit): 39 of
@@ -1570,6 +1605,11 @@ DETAILS are filled (there is no vehicle yet); `kshemaSection.js` read it as the 
 that ONE message, in the customer details only (`BENIGN_FIELD_TOASTS`), is logged (`ℹ️ KSHEMA said ... not counted`) and ignored. Every other
 toast still rejects the field, the same message in the vehicle / PA / premium sections still does, and `classifyToast` and the Save-time
 checks are unchanged (a premium refusal at Save stays a refusal). Both quote forms share the code (one edit).
+**2026-12-07 - now ignored EVERYWHERE** (the owner, after it stopped a run in the middle of the form, OD Loading / Discount: "wherever
+this error comes, don't care, keep going"): `kshemaToast.classifyToast` calls it `{ isError: false, ignored: true }` (`IGNORED_TOASTS`),
+so no section, Save, saved-page or wallet check stops on it; `kshemaSection` logs `ℹ️ KSHEMA said "Could not compute the premium" after
+<field> (<section>) - ignored, the run goes on`. Every other toast is unchanged. What decides after it: Save's own answer, the premium
+read on the page, the wallet's premium check before Pay.
 
 **2. The collector** - run ONCE by hand, not part of the server, no .env switch:
 

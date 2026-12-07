@@ -1317,7 +1317,8 @@ async function loginScenario(name, port, run) {
   process.chdir(tmp);
   try {
     for (const [breaker, expect, withKyc] of [
-      ["true", /Stopped on purpose at checkpoint "stopthis-location"/],
+      // the owner's .env stop "stopthis-location" was removed from the code (2026-12-07): Breaker ON = the same plain stop as OFF
+      ["true", /Update pressed and the proposal saved, the KYC is not built yet - proposal \d+ of [\d/]+ \(no Update Ckyc button on the page after Update\)$/],
       ["false", /Date of Purchase, Month and Year of Manufacture, Valid PUC \(Yes\), Delhi - NCR \(No\), Client Type, High Risk \(No\), Title, Insured Name, Address, Pin Code \(State and District filled\), Mobile, Email, Date of Birth and RTO entered, More Covers N Info opened, TPPD Limit and PA Cover set, back on Risk Details and Compute Premium done, Quote PDF and Worksheet kept, Update pressed and the proposal saved, the KYC is not built yet - proposal \d+ of [\d/]+ \(no Update Ckyc button on the page after Update\)$/],
       // a NEW proposal whose page offers Update Ckyc after Update: the KYC straight after the proposal (the owner, 2026-11-13)
       ["false", /Update pressed and the proposal saved, the CKYC window opened, Offline KYC with the Aadhaar card \(Verified, Same as above\) entered and Save pressed - the KYC is done \(United India says "Offline data saved successfully"\), the KYC step could NOT be saved \(set it to Completed in Edit -> Status\), the CKYC window closed; what comes after the KYC is not built yet - proposal \d+ of [\d/]+ - United India said "KYC details saved successfully"$/, "kyc-new"],
