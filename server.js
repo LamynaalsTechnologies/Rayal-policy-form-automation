@@ -1766,6 +1766,9 @@ const runPolicyJobOnce = async (rawJob) => {
           completedAt: new Date(),
           completedAttempt: job.attempts + 1,
           processingTimeMs: processingTimeMs,
+          // the RoadZen PA's own outcome (normal queue, 2026-12-08): the policy's PA reads Failed with this reason, or
+          // clears it when this run made the certificate (backend shared/jobParts.js legacyJobsToParts)
+          ...(roadzenPa ? { roadzenCertificateError: roadzenPa.success ? null : roadzenPa.warning } : {}),
           ...(completionWarnings.length && {
             completionWarnings: completionWarnings,
             briskCertificateError: result.briskCertificateError || null,

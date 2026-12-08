@@ -129,3 +129,13 @@ test("server.js: bought only after the insurer's work SUCCEEDED, before the job'
   assert.equal(serverSrc.split("buyRoadzenPaAfterJob(").length - 1, 1, "called in one place only");
   assert.ok(at('require("./lib/roadzenAfterJob")') > 0);
 });
+
+test("server.js: the job keeps the RoadZen PA's own outcome (2026-12-08) - its reason when not made, cleared when made, untouched when not tried", () => {
+  const call = at('const roadzenPa = await buyRoadzenPaAfterJob(job, { policies: db.collection("onlinePolicy") });');
+  const updateDoc = at("const updateDoc = {");
+  const saved = at("...(roadzenPa ? { roadzenCertificateError: roadzenPa.success ? null : roadzenPa.warning } : {}),");
+  const statusSet = serverSrc.indexOf("status: finalStatus,", updateDoc);
+  const push = serverSrc.indexOf("$push:", updateDoc);
+  assert.ok(call < updateDoc && updateDoc < statusSet && statusSet < saved && saved < push, "in the same $set as the job's final status");
+  assert.equal(serverSrc.split("roadzenCertificateError").length - 1, 1, "written in one place only");
+});
