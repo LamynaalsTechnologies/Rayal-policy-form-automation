@@ -280,6 +280,7 @@ const holdRequest = require("./lib/holdRequest");
 // OD waits for its policy's TP job (the old two-job shape) — see lib/jobSequence.js.
 const jobSequence = require("./lib/jobSequence");
 const { runBriskPart } = require("./lib/briskPartRunner");
+const { buyRoadzenPaAfterJob } = require("./lib/roadzenAfterJob");
 
 mongoose.connect(process.env.MONGODB_URI);
 
@@ -1746,6 +1747,10 @@ const runPolicyJobOnce = async (rawJob) => {
       if (result.briskCertificateError) {
         completionWarnings.push(`Brisk certificate creation failed: ${result.briskCertificateError}`);
       }
+      // PA Cover through RoadZen, the normal queue (2026-12-08, "RoadZen same as Brisk"): bought now, after the insurer's
+      // work succeeded, through our server (lib/roadzenAfterJob.js; never throws, never bought twice). A parts job has its own part.
+      const roadzenPa = await buyRoadzenPaAfterJob(job, { policies: db.collection("onlinePolicy") });
+      if (roadzenPa && !roadzenPa.success) completionWarnings.push(roadzenPa.warning);
       if (result.documentUploadError) {
         completionWarnings.push(result.documentUploadError);
       }
