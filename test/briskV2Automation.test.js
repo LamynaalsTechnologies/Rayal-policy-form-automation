@@ -113,8 +113,10 @@ test("briskCertificate.js: the switch is checked first, and off falls through to
     .slice(1)
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("//"));
-  assert.equal(firstCode[0], 'const briskV2 = require("./lib/briskV2Automation");');
-  assert.equal(firstCode[1], "if (briskV2.isEnabled()) return briskV2.createViaBackend(data);");
+  // only the in-memory note "this run asked Brisk" comes before it (lib/briskCallLog.js, 2026-12-08): no network, no money
+  assert.equal(firstCode[0], 'require("./lib/briskCallLog").noteCall(data && data._jobId);');
+  assert.equal(firstCode[1], 'const briskV2 = require("./lib/briskV2Automation");');
+  assert.equal(firstCode[2], "if (briskV2.isEnabled()) return briskV2.createViaBackend(data);");
   assert.match(body, /coreapi\.rayalbrokers\.com\/api\/createBriskCertificate/, "the old production call is still there");
 });
 

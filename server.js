@@ -281,6 +281,8 @@ const holdRequest = require("./lib/holdRequest");
 const jobSequence = require("./lib/jobSequence");
 const { runBriskPart } = require("./lib/briskPartRunner");
 const { buyRoadzenPaAfterJob } = require("./lib/roadzenAfterJob");
+const { buyBriskPaAfterJob } = require("./lib/briskAfterJob");
+const briskCallLog = require("./lib/briskCallLog");
 
 mongoose.connect(process.env.MONGODB_URI);
 
@@ -1688,6 +1690,9 @@ const runPolicyJobOnce = async (rawJob) => {
       console.warn(`[${queueName}] could not check for an existing Brisk certificate: ${e.message}`);
     }
 
+    // A new run of this job: what an earlier attempt asked Brisk does not count for it (lib/briskCallLog.js)
+    briskCallLog.start(job._id);
+
     // Route to appropriate form filling function based on Companyname
     let fillFormPromise;
     const policyType = String(job.formData.policyType || "").toLowerCase();
@@ -1747,6 +1752,15 @@ const runPolicyJobOnce = async (rawJob) => {
       if (result.briskCertificateError) {
         completionWarnings.push(`Brisk certificate creation failed: ${result.briskCertificateError}`);
       }
+      // PA Cover through Brisk, the normal queue (2026-12-08, OP266716972367 waited forever): a form that did not ask Brisk
+      // itself (KSHEMA wallet, the TP-only forms) leaves it to this step, which buys it now with the parts queue's own
+      // lib/briskPartRunner.js (lib/briskAfterJob.js; never throws, never bought twice). A parts job has its own part.
+      const briskPa = await buyBriskPaAfterJob(job, result, {
+        policies: db.collection("onlinePolicy"),
+        certificates: db.collection("briskV2Certificate"),
+      });
+      if (briskPa && !briskPa.success) completionWarnings.push(briskPa.warning);
+      const briskCertificateError = result.briskCertificateError || (briskPa && !briskPa.success ? briskPa.error : null);
       // PA Cover through RoadZen, the normal queue (2026-12-08, "RoadZen same as Brisk"): bought now, after the insurer's
       // work succeeded, through our server (lib/roadzenAfterJob.js; never throws, never bought twice). A parts job has its own part.
       const roadzenPa = await buyRoadzenPaAfterJob(job, { policies: db.collection("onlinePolicy") });
@@ -1769,9 +1783,12 @@ const runPolicyJobOnce = async (rawJob) => {
           // the RoadZen PA's own outcome (normal queue, 2026-12-08): the policy's PA reads Failed with this reason, or
           // clears it when this run made the certificate (backend shared/jobParts.js legacyJobsToParts)
           ...(roadzenPa ? { roadzenCertificateError: roadzenPa.success ? null : roadzenPa.warning } : {}),
+          // the Brisk PA's outcome when this step ran: the policy's PA reads Failed with this reason, or loses an old
+          // run's error when this run made the certificate (backend shared/jobParts.js legacyJobsToParts)
+          ...(briskPa ? { briskCertificateError } : {}),
           ...(completionWarnings.length && {
             completionWarnings: completionWarnings,
-            briskCertificateError: result.briskCertificateError || null,
+            briskCertificateError,
             documentUploadError: result.documentUploadError || null,
           })
         },

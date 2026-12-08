@@ -319,6 +319,8 @@ const resolveBriskVehicle = async (make, model, jobId = "") => {
 };
 
 async function createBriskCertificate(data) {
+  // This run asked Brisk itself, so lib/briskAfterJob.js does not buy the PA again after the job (2026-12-08).
+  require("./lib/briskCallLog").noteCall(data && data._jobId);
   // BRISK_V2_AUTOMATION_ENABLED=true: through our server's new Brisk API code (lib/briskV2Automation.js). Off (the
   // default): the production call below, unchanged.
   const briskV2 = require("./lib/briskV2Automation");
