@@ -1646,12 +1646,26 @@ async function fillRelianceMultiForm( // [MC] 6
     try {
       if (!resume.skipProposal) { // stage 1 - the proposal (part B, Form 60 and the customer)
       await stopIfHeld(data, "before Form 60");
-      const ispCheckbox = await driver.wait(
-        until.elementLocated(By.id("ISPANNotAvailable")),
-        5000
-      );
-      await driver.executeScript("arguments[0].click();", ispCheckbox);
-      console.log("Checked ISPANNotAvailable checkbox");
+      // Live 2026-12-10: "Could not find the 'PAN Not Available' checkbox" - the Agency dropdown's change above makes the
+      // portal redraw this part of the form, and a slow portal took longer than the old 5 s. Waited for (20 s, and
+      // looked for again once if it is replaced while we click). A click TOGGLES it, so it is clicked only while
+      // unticked, then read back.
+      let panTicked = false;
+      for (let tryNo = 1; tryNo <= 2 && !panTicked; tryNo += 1) {
+        try {
+          const ispCheckbox = await driver.wait(until.elementLocated(By.id("ISPANNotAvailable")), 20000);
+          const already = await driver.executeScript("return !!arguments[0].checked;", ispCheckbox);
+          if (!already) await driver.executeScript("arguments[0].click();", ispCheckbox);
+          panTicked = await driver.wait(
+            async () => driver.executeScript("var e = document.getElementById('ISPANNotAvailable'); return !!(e && e.checked);"),
+            5000
+          ).catch(() => false);
+        } catch (e) {
+          if (tryNo === 2) throw e;
+          console.log(`ISPANNotAvailable not ready yet (${e && e.name}) — looking again`);
+        }
+      }
+      console.log(panTicked ? "Checked ISPANNotAvailable checkbox" : "⚠️ ISPANNotAvailable did not read back as ticked — the Form 60 window decides");
 
       const iframeEl = await driver.wait(
         until.elementLocated(By.css("#ClientForm60DetailsWindow iframe")),

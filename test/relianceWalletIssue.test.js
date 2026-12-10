@@ -598,6 +598,16 @@ test("waitForDownloadedPdf: a Chrome download still in progress is waited for, t
   assert.ok(folder.clock >= 6000);
 });
 
+test("waitForDownloadedPdf: a stuck partial file left by the failed first try does not block the View Policy PDF", async () => {
+  const folder = makeFolder();
+  folder.add("GenerateMotorSchedule.pdf.crdownload", Buffer.from("%PDF-1.4 stuck"), 1); // there before, never changes
+  const opts = waitOpts(folder);
+  folder.at(2000, () => folder.add("ViewPolicy.pdf", PDF));
+  const got = await issue.waitForDownloadedPdf(opts);
+  assert.equal(got.ok, true);
+  assert.equal(got.name, "ViewPolicy.pdf");
+});
+
 test("waitForDownloadedPdf: while ANOTHER download is still in progress nothing is taken (it could be the one)", async () => {
   const folder = makeFolder();
   const opts = waitOpts(folder);
@@ -937,7 +947,9 @@ function makeWorld(o = {}) {
       const row = w.view.results[i];
       log(`result-click:${row.text}`);
       w.resultClicks.push(row.text);
-      if (row.text === NUMBER && o.viewDownloads !== false) folder.at(1500, () => addPdf("Policy_" + NUMBER + ".pdf"));
+      // viewDownloadsFrom: Reliance gives the PDF only from that click of the number on (it is still being made before)
+      const ready = !o.viewDownloadsFrom || w.resultClicks.length >= o.viewDownloadsFrom;
+      if (row.text === NUMBER && o.viewDownloads !== false && ready) folder.at(1500, () => addPdf("Policy_" + NUMBER + ".pdf"));
     },
   });
 
@@ -1350,10 +1362,25 @@ test("View Policy: a Search click that does nothing is helped once by the page's
 
   // a search that finds nothing is nudged once, then reported
   const empty = makeWorld({ linkDownloads: false, results: [] });
-  const e = await runFlow(empty, { deps: { timing: { searchResultWaitMs: 3000 } } });
+  const e = await runFlow(empty, { deps: { timing: { searchResultWaitMs: 3000, viewPolicyRetries: 0 } } });
   assert.equal(e.error.code, "PDF_MISSING");
   assert.match(e.error.message, /did not list that policy number \(Reliance said no records were found\)/);
   assert.equal(empty.nudges, 1);
+});
+
+test("View Policy right after issue gives no PDF (live 2026-12-10): it is tried again after a wait, and the PDF taken", async () => {
+  const w = makeWorld({ linkDownloads: false, viewDownloadsFrom: 3 });
+  const r = await runFlow(w, { deps: { timing: { viewPolicyRetryWaitMs: 30000, pdfWaitMs: 5000 } } });
+  assert.ok(!r.error, r.error && r.error.message);
+  assert.equal(r.result.pdf.via, "view-policy");
+  assert.deepEqual(w.resultClicks, [NUMBER, NUMBER, NUMBER]);
+
+  // never ready: tried 1 + viewPolicyRetries times, then the same PDF_MISSING as before, saying so
+  const never = makeWorld({ linkDownloads: false, viewDownloads: false });
+  const e = await runFlow(never, { deps: { timing: { viewPolicyRetries: 2, viewPolicyRetryWaitMs: 1000, pdfWaitMs: 3000 } } });
+  assert.equal(e.error.code, "PDF_MISSING");
+  assert.equal(never.resultClicks.length, 3);
+  assert.match(e.error.message, /View Policy tried 3 times, 1 s apart/);
 });
 
 test("View Policy: the search option already says Policy Number — no list is opened; a list click that does nothing falls back to the Kendo API", async () => {

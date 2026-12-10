@@ -85,6 +85,11 @@ const TIMING = {
   searchPageWaitMs: 20000,
   searchResultWaitMs: 30000,
   settleMs: 1000,
+  // 2026-12-10 (live: three policies in a row): right after issue Reliance's schedule is not ready - the link and View
+  // Policy open the schedule PAGE and no PDF comes; the same View Policy search a while later downloads it at once. So
+  // View Policy is tried again, after a wait, before the run gives up.
+  viewPolicyRetries: 3,
+  viewPolicyRetryWaitMs: 30000,
 };
 
 const isBlockingState = (state) => BLOCKING_STATES.includes(String(state == null ? "" : state));
@@ -906,7 +911,9 @@ async function waitForDownloadedPdf({ dir, before = [], timeoutMs, pollMs = 500,
   let notPdf = "";
   for (;;) {
     const files = listFiles(dir, fsImpl);
-    const partial = files.some((f) => PARTIAL_DOWNLOAD.test(f.name));
+    // only a download still MOVING blocks: a partial file left unchanged by the failed first try (it was in `before`)
+    // must not stop the View Policy PDF from being taken (owner, 2026-12-10: the fallback never finished)
+    const partial = files.some((f) => PARTIAL_DOWNLOAD.test(f.name) && isNew(f));
     const fresh = files
       .filter((f) => !PARTIAL_DOWNLOAD.test(f.name) && f.size > 0 && isNew(f))
       .sort((a, b) => b.mtimeMs - a.mtimeMs);
@@ -1402,6 +1409,29 @@ async function pdfFromViewPolicy(ctx) {
   return { ...got, via: "view-policy" };
 }
 
+/**
+ * View Policy, and again after a wait while it gives no PDF (2026-12-10: right after issue Reliance's schedule is not
+ * ready yet). Only ever searches and downloads - nothing here pays. Returns the last result, with every distinct
+ * failure in `messages` (the last one says how many times it was tried).
+ */
+async function pdfFromViewPolicyWithRetries(pdfCtx) {
+  const { log, sleep, timing } = pdfCtx;
+  const tries = Math.max(0, timing.viewPolicyRetries || 0);
+  const seen = [];
+  let pdf = await pdfFromViewPolicy(pdfCtx);
+  for (let retry = 1; !pdf.ok && retry <= tries; retry += 1) {
+    if (!seen.includes(pdf.message)) seen.push(pdf.message);
+    log(`View Policy gave no PDF (${pdf.message}) — Reliance may still be making it; View Policy again in ${Math.round(timing.viewPolicyRetryWaitMs / 1000)} s (${retry} of ${tries})`);
+    await sleep(timing.viewPolicyRetryWaitMs);
+    pdf = await pdfFromViewPolicy(pdfCtx);
+  }
+  if (pdf.ok) return pdf;
+  if (!seen.includes(pdf.message)) seen.push(pdf.message);
+  const last = seen.pop();
+  const said = tries ? ` (View Policy tried ${tries + 1} times, ${Math.round(timing.viewPolicyRetryWaitMs / 1000)} s apart)` : "";
+  return { ...pdf, message: last + said, messages: [...seen, last + said] };
+}
+
 /* -------------------------------------------------------------------------- */
 /* The flow                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -1720,8 +1750,8 @@ async function payWithCdtAndIssue(o = {}) {
   if (!pdf.ok) {
     attempts.push(pdf.message);
     log(`the PDF did not come from the link (${pdf.message}) — trying View Policy`);
-    pdf = await pdfFromViewPolicy(pdfCtx);
-    if (!pdf.ok) attempts.push(pdf.message);
+    pdf = await pdfFromViewPolicyWithRetries(pdfCtx);
+    if (!pdf.ok) attempts.push(...pdf.messages);
   }
   if (!pdf.ok) {
     throw new PaymentStepError(
@@ -1811,7 +1841,7 @@ async function recoverIssuedPolicyPdf(o = {}) {
   const folderThere = !!downloadDir && (fsImpl.existsSync ? fsImpl.existsSync(downloadDir) : true);
   let pdf = { ok: false, message: "this job has no download folder to take the PDF into" };
   if (folderThere) {
-    pdf = await pdfFromViewPolicy({ driver, data, jobId, proposalNumber, paise: 0, number, downloadDir, fsImpl, log, sleep, now, timing });
+    pdf = await pdfFromViewPolicyWithRetries({ driver, data, jobId, proposalNumber, paise: 0, number, downloadDir, fsImpl, log, sleep, now, timing });
   }
   if (!pdf.ok) {
     if (storedKey) {

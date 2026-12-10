@@ -11,7 +11,7 @@ const fields = require("../fullPolicycompany/kshema/kshemaFields");
 
 let now = 0;
 const realNow = Date.now;
-const realSwitch = process.env.KSHEMA_FAST_TYPING;
+const realSwitch = process.env.KSHEMA_FAST_TYPING; 
 test.beforeEach(() => {
   now = 1000;
   Date.now = () => now;
