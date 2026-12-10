@@ -1104,6 +1104,60 @@ async function selectOtherMatOption(driver, selectSelectors, opts = {}) {
   return { ok: true, value: after, reason: null, chose: texts[index] };
 }
 
+/* ------------------------------------ fast typing (2026-12-09, speed round 5) ------------------------------------ */
+
+const FAST_TYPING_OFF_WORDS = new Set(["false", "0", "no", "off"]);
+/** A value shorter than this is typed key by key as before (nothing to gain). */
+const FAST_TYPING_MIN_LENGTH = 4;
+
+/**
+ * KSHEMA_FAST_TYPING: on unless set to false / 0 / no / off. Read at call time, so setting it in .env and restarting the
+ * server brings back the old key-by-key typing everywhere, with no code change.
+ */
+function fastTypingEnabled() {
+  return !FAST_TYPING_OFF_WORDS.has(String(process.env.KSHEMA_FAST_TYPING ?? "").trim().toLowerCase());
+}
+
+/**
+ * In the page: put `prefix` (the value without its last character) into the box at once, the way Angular hears typing
+ * (the native value setter + one "input" event - no "change", which typing does not fire either). Only on a plain,
+ * editable text box whose maxlength the whole value fits; anything else answers used:false and is typed key by key.
+ */
+function setAllButLastInPage(el, prefix, fullLength) {
+  if (!el || el.tagName !== "INPUT") return { used: false, why: "not a text input" };
+  var type = String(el.type || "text").toLowerCase();
+  if (["text", "email", "tel", "search", "url"].indexOf(type) < 0) return { used: false, why: "type " + type };
+  if (el.readOnly || el.disabled) return { used: false, why: "read-only" };
+  if (el.maxLength > 0 && fullLength > el.maxLength) return { used: false, why: "maxlength " + el.maxLength };
+  var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  setter.call(el, prefix);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  if (el.value === prefix) return { used: true };
+  // the page changed it (an uppercase / format handler): empty the box again, so the key-by-key typing that follows
+  // starts from an empty box exactly as before - never on top of the changed text (found in real Chrome, 2026-12-09)
+  setter.call(el, "");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  return { used: false, why: "the page changed the value" };
+}
+
+/**
+ * KSHEMA's page re-checks its whole form on EVERY key (~0.5 s a field on the server's slow CPU, speed round 3), so a long
+ * value is put in at once and only its LAST character is really typed - one real key, so KSHEMA's own key / input
+ * handlers run once, on the whole value. The caller's read-back decides exactly as before; a box that does not hold the
+ * value is typed key by key on its next try (the old way). Returns true when the prefix went in (the caller then types
+ * only the last character), false = type the whole value key by key as before.
+ */
+async function fillAllButLast(driver, el, text) {
+  if (!fastTypingEnabled() || text.length < FAST_TYPING_MIN_LENGTH) return false;
+  try {
+    const r = await driver.executeScript(setAllButLastInPage, el, text.slice(0, -1), text.length);
+    return !!(r && r.used === true);
+  } catch (e) {
+    if (isAutomationStop(e)) throw e;
+    return false; // could not run in the page: key by key, as before
+  }
+}
+
 /**
  * Type into a Material text input and CONFIRM the value landed.
  *
@@ -1167,7 +1221,12 @@ async function typeIntoField(driver, selectors, value, label, opts = {}) {
     try {
       await clickElement(driver, found.element, `the "${label}" box`);
       await found.element.clear();
-      await found.element.sendKeys(text);
+      // first try: all but the last character at once, the last one typed (speed round 5); a later try = key by key
+      if (attempt === 1 && (await fillAllButLast(driver, found.element, text))) {
+        await found.element.sendKeys(text.slice(-1));
+      } else {
+        await found.element.sendKeys(text);
+      }
       // Let Angular finish whatever the keystrokes set off before reading back. (2026-11-23: read at once; a value that
       // is already there must still be there 100 ms later - Angular replacing the box right after typing shows up as a
       // stale or different second reading. Anything else waits the old 250 ms and is read again, as before.)
@@ -1738,6 +1797,9 @@ module.exports = {
   dumpAvailableControls,
   LOCATION_NOISE,
   typeIntoField,
+  fastTypingEnabled,
+  setAllButLastInPage,
+  fillAllButLast,
   readMatSelectValue,
   findVisible,
   clickElement,

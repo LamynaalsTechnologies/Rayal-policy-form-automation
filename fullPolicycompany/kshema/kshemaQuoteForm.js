@@ -2045,7 +2045,9 @@ async function proceedToPayment(driver, capture = null, jobId = "", { paymentMet
         log("   ✓ Razorpay already selected");
       } else {
         await clickElement(driver, razorpayOption, "Razorpay Option");
-        await driver.sleep(1000); // short wait for selection UI
+        // until the dot shows Razorpay chosen (two readings 200 ms apart), at most the old 1 s; the check below decides as
+        // before (2026-12-09 speed round 5)
+        await kshemaSettle.untilReady(driver, isRazorpaySelected, { capMs: 1000, everyMs: 100, quietMs: 200 });
 
         // Verify rather than assume. A click that lands but does not select
         // leaves the Pay button disabled, and the run would sail on believing
@@ -2053,7 +2055,7 @@ async function proceedToPayment(driver, capture = null, jobId = "", { paymentMet
         if (!(await isRazorpaySelected())) {
           debug("   … Razorpay did not take, clicking it once more");
           await clickElement(driver, razorpayOption, "Razorpay Option");
-          await driver.sleep(1200);
+          await kshemaSettle.untilReady(driver, isRazorpaySelected, { capMs: 1200, everyMs: 100, quietMs: 200 }); // at most the old 1.2 s
         }
 
         if (await isRazorpaySelected()) {
