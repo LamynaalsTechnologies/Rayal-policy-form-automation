@@ -2378,6 +2378,50 @@ db.once("open", async () => {
     console.log("[Job Queue] No pending jobs found on startup.");
   }
 
+  // RELIANCE CHECK (owner, 2026-12-11; lib/relianceCheckJob.js): the Check button on a client's Reliance card. Not a
+  // policy: one at a time on this server, only while a browser window is free, and it counts as a Reliance window while
+  // it runs so policy jobs never open more windows than allowed.
+  {
+    const relianceCheck = require("./lib/relianceCheckJob");
+    const sm = require("./sessionManager");
+    relianceCheck.startRelianceCheckPoller(
+      {
+        collection: () => (db.readyState === 1 ? db.collection(relianceCheck.COLLECTION) : null),
+        workerCollection: () => (db.readyState === 1 ? db.collection(relianceCheck.WORKER_COLLECTION) : null),
+        resolvePortalCredentials,
+        createRelianceJobBrowser: sm.createRelianceJobBrowser,
+        cleanupJobBrowser: sm.cleanupJobBrowser,
+        performLogin: sm.performLogin,
+        // folders of checks cut off by a server stop (only reliance_job_check_* / job_check_*, none in use)
+        sweepDirs: () =>
+          relianceCheck.sweepOldCheckDirs({
+            bases: [require("./browserv2").PATHS.CLONED_PROFILE_BASE, require("path").join(__dirname, "reliance_pdf")],
+            isHeld: (dir) => require("./lib/jobDirs").holdersOf(dir) > 0,
+            log: (l) => console.log(`[Reliance Check] ${l}`),
+          }),
+        // clients whose Reliance policy run is going on now (their check waits: same login, same CD list)
+        busyClientIds: async () =>
+          jobQueueCollection
+            ? (await jobQueueCollection.distinct("formData.clientId", { status: JOB_STATUS.PROCESSING })).map(String)
+            : [],
+      },
+      {
+        intervalMs: 10000,
+        workerId: `${require("os").hostname()}:${process.pid}`,
+        canStart: () => activeRelianceJobs < MAX_PARALLEL_JOBS,
+        onStart: (job) => {
+          activeRelianceJobs++;
+          console.log(`[Reliance Check] Starting check ${job._id} for client ${job.clientId}; active=${activeRelianceJobs}`);
+        },
+        onEnd: () => {
+          activeRelianceJobs--;
+          void processRelianceQueue();
+        },
+      }
+    );
+    console.log("[Reliance Check] Waiting for Check presses (every 10s)");
+  }
+
   // PERIODIC SWEEP: every QUEUE_POLL_INTERVAL_MS, look for pending jobs and
   // start them.
   //

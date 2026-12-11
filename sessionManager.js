@@ -1068,14 +1068,15 @@ async function createJobBrowser(jobId, clientId = null, credentials = null) {
 /**
  * Cleanup job browser and profile
  */
-async function cleanupJobBrowser(jobBrowserInfo, { hadError = false } = {}) {
+async function cleanupJobBrowser(jobBrowserInfo, { hadError = false, forceClose = false } = {}) {
   try {
     const jobId = jobBrowserInfo.jobId;
 
     // Testing aid: leave a FAILED job's browser open so the page can be looked
     // at. The profile is kept too — deleting it out from under a live Chrome
     // would break the very window we are trying to preserve.
-    if (shouldKeepBrowserOpen(hadError)) {
+    // forceClose: the Reliance Check (lib/relianceCheckJob.js) always closes its window and removes its folders
+    if (!forceClose && shouldKeepBrowserOpen(hadError)) {
       logRetainedBrowser(
         `Job ${jobId}`,
         jobBrowserInfo.profileInfo && jobBrowserInfo.profileInfo.userDataDir
