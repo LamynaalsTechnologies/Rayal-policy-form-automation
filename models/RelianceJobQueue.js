@@ -96,11 +96,17 @@ const RelianceJobQueueSchema = new mongoose.Schema(
         "failed_post_submission",
         "failed_validation",
         "failed_duplicate",
+        // An admin cancelled the policy before it was paid (2026-12-11, backend service/policyChargeService.js): its
+        // reserved money is released and it is never started again. The automation only claims "pending".
+        "cancelled",
       ],
       default: "pending",
       required: true,
       index: true,
     },
+    // Set with status "cancelled" by an admin's Cancel (backend): such a job is never re-queued
+    cancelledByAdmin: { type: Boolean },
+    cancelledAt: { type: Date },
 
     // ── One job per policy, a separate status per part ─────────────────────
     // Created by the backend when POLICY_JOB_PARTS_ENABLED is on; absent on

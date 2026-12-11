@@ -553,6 +553,9 @@ function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {
           { _id: policyId, [`${field}.state`]: { $nin: BLOCKING_STATES } },
           { $set: { [field]: marker, updatedAt: new Date() } }
         );
+        // United India writes "issued" straight through claim (a policy already on the page, or a link payment): the
+        // server is told the same way as after outcome() - fired after the write, never awaited, never throws.
+        if (result.modifiedCount === 1) require("../../lib/settlePayment").settlePaymentLater(policyId);
         return { matched: result.matchedCount, modified: result.modifiedCount };
       });
     },
@@ -607,6 +610,10 @@ function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {
           const set = { updatedAt: new Date() };
           for (const [k, v] of Object.entries(patch)) set[`${field}.${k}`] = v;
           const result = await onlinePolicy.updateOne({ _id: policyId }, { $set: set });
+          // the note is written: tell the server to charge the reserved money if the insurer is now paid (owner,
+          // 2026-12-11). Fired after the write, never awaited, never throws - the payment steps here do not change, and
+          // a call that never arrives is caught by the server's one-minute sweep.
+          if (result.matchedCount === 1) require("../../lib/settlePayment").settlePaymentLater(policyId);
           return { ok: result.matchedCount === 1 };
         });
       } catch (e) {
