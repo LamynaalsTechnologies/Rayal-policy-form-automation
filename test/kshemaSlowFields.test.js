@@ -19,8 +19,9 @@ const QUOTE_ORIGINAL = path.join(ROOT, "fullPolicycompany", "kshema", "kshemaQuo
 const QUOTE_COPY = path.join(ROOT, "multiCompany", "tpCompany", "kshemaTP", "kshemaTPQuoteForm.js");
 const read = (file) => fs.readFileSync(file, "utf8");
 
-const BUNDLED = "Two Wheeler-Bundled";
-const LIABILITY = "Two Wheeler-Long term Liability only";
+// The portal's wording since December 2026 (it was "Two Wheeler-Bundled" / "Two Wheeler-Long term Liability only").
+const BUNDLED = "1 Year OD +5 Years TP";
+const LIABILITY = "5 Years TP Only";
 const PRODUCTS = [BUNDLED, LIABILITY, "Two Wheeler-Standalone OD"];
 const REASON = "Already have personal accident policy With 15L Sum Insured";
 // what the KSHEMA portal's premium calculation answered on 2026-10-15
@@ -307,8 +308,9 @@ function fakePortal(opts = {}) {
       if (value === 'input[type="checkbox"]') return [checkboxInput];
       if (isXpath && value.includes('"reason"')) return reasonVisible() ? [reasonSelect] : [];
       if (isXpath && value.includes('"unselecting"')) return reasonVisible() ? [reasonSelect] : [];
-      if (isXpath && value.includes('"tenure"')) return yearVisible() ? [yearSelect] : [];
-      if (isXpath && value.includes('"year"')) return yearVisible() ? [yearSelect] : [];
+      if (value.includes("cpa_tenure")) return yearVisible() ? [yearSelect] : [];
+      // what the real page does now: "any dropdown with the word year" is the Product Type
+      if (isXpath && value.includes('"year"')) return [productSelect];
       return []; // spinner, toast, radio groups, page dumps ...
     },
   };
@@ -423,8 +425,8 @@ test("IDV: the portal ignores Bundled -> one try, the reason says the product wa
     const result = await fillIdv(driver);
     assert.equal(result.ok, false);
     assert.deepEqual(driver.state.productClicks, [LIABILITY, BUNDLED], "no second try on a product that will not go back");
-    assert.match(result.reason, /box was not on the page and the Product Type was left on "Two Wheeler-Long term Liability only"/);
-    assert.match(result.reason, /could not be set back to "Two Wheeler-Bundled"/);
+    assert.match(result.reason, /box was not on the page and the Product Type was left on "5 Years TP Only"/);
+    assert.match(result.reason, /could not be set back to "1 Year OD \+5 Years TP"/);
     assert.ok(!result.reason.includes(":"));
   });
 });

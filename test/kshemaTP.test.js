@@ -188,7 +188,7 @@ test("the original KSHEMA flow is untouched: no [TP], no Breaker, no TP product 
     assert.ok(!/Breaker\./.test(text), `${path.basename(file)} must not carry Breaker checkpoints`);
     assert.ok(!/tpProduct|KSHEMA_TP_/.test(text), `${path.basename(file)} must not know about the TP handler`);
   }
-  assert.match(read(QUOTE_ORIGINAL), /value: \(\) => "Two Wheeler-Bundled"/, "the full-company flow still buys Bundled");
+  assert.match(read(QUOTE_ORIGINAL), /value: \(\) => "1 Year OD \+5 Years TP"/, "the full-company flow still buys OD + TP");
 });
 
 /* ----------------------- 3. the Product Type step ----------------------- */

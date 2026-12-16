@@ -1040,6 +1040,9 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // next phase gets written from. Until its first dropdown (Customer Category) is on screen and stays there; old: a
     // flat 4 s, never longer now (speed round 4).
     await kshemaSettle.untilQuoteScreen(driver, 4000);
+    // KSHEMA sometimes opens this page without its Product Type box: loaded again here, while nothing is filled yet.
+    const quotePage = require("./kshema/kshemaQuotePage");
+    await quotePage.ensureCompleteQuotePage(driver, { waitForLoader: waitForKshemaLoaderToDisappear });
     quoteUrl = await driver.getCurrentUrl();
     quoteTitle = await driver.getTitle();
     log("✅ Two-Wheeler opened.");
@@ -1534,6 +1537,10 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // ── Step 3, payment ──────────────────────────────────────────────────────────
     // Before the Brisk certificate too: a Hold here buys nothing.
     await stopIfHeld(data, "before the payment (the KYC is done)");
+    // KSHEMA's Customer Consent page (December 2026): the link is sent once and the policy waits on hold for the customer's
+    // OTP. Nothing is bought or paid below unless Make Payment is really there (kshema/kshemaConsent.js).
+    const { passCustomerConsent } = require("./kshema/kshemaConsent");
+    const consent = await passCustomerConsent(driver, data, { capture, jobId });
     // ── Payment Details ──────────────────────────────────────────────────────────
     // ── Brisk CPA/RSA certificate ──────────────────────────────────────────
     // Raised HERE, once KYC has passed, and not before.
@@ -1553,7 +1560,9 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // server.js turns briskCertificateError into completed_with_errors.
     // A wallet policy is paid from CD Balance below; nothing is bought before the policy is issued - the Brisk PA part makes
     // the certificate after this part completes (lib/partRunner.js paUpdateAfterBundled leaves it pending for that).
-    const briskDecision = isWalletPayment(data.Paymentmethod)
+    const briskDecision = !consent.ok
+      ? { create: false, reason: "KSHEMA has not opened the payment yet" }
+      : isWalletPayment(data.Paymentmethod)
       ? { create: false, reason: "the payment method is wallet - the Brisk part makes it after the policy is issued from CD Balance" }
       : shouldCreateBriskCertificate(data);
     let briskCertificateError = null;
@@ -1588,7 +1597,7 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     }
 
     const { proceedToPayment } = require("./kshema/kshemaQuoteForm");
-    const paymentResult = await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
+    const paymentResult = !consent.ok ? consent : await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
     // Done = the payment page was reached (the QR is the customer's to pay); a failure is recorded with its reason.
     const paymentStage = paymentStageOf(paymentResult);
     await markStage(data, "payment", paymentStage.status, paymentStage.extra, { jobId }); // step 3

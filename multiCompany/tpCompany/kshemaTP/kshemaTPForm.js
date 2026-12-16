@@ -1056,6 +1056,9 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // next phase gets written from. Until its first dropdown (Customer Category) is on screen and stays there; old: a
     // flat 4 s, never longer now (speed round 4).
     await kshemaSettle.untilQuoteScreen(driver, 4000);
+    // KSHEMA sometimes opens this page without its Product Type box: loaded again here, while nothing is filled yet.
+    const quotePage = require("../../../fullPolicycompany/kshema/kshemaQuotePage"); // [TP] 1
+    await quotePage.ensureCompleteQuotePage(driver, { waitForLoader: waitForKshemaLoaderToDisappear });
     quoteUrl = await driver.getCurrentUrl();
     quoteTitle = await driver.getTitle();
     log("✅ Two-Wheeler opened.");
@@ -1551,6 +1554,10 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // ── Step 3, payment ──────────────────────────────────────────────────────────
     // Before the Brisk certificate too: a Hold here buys nothing.
     await stopIfHeld(data, "before the payment (the KYC is done)");
+    // KSHEMA's Customer Consent page (December 2026): the link is sent once and the policy waits on hold for the customer's
+    // OTP. Nothing is bought or paid below unless Make Payment is really there (kshema/kshemaConsent.js).
+    const { passCustomerConsent } = require("../../../fullPolicycompany/kshema/kshemaConsent");
+    const consent = await passCustomerConsent(driver, data, { capture, jobId });
     // ── Payment Details ──────────────────────────────────────────────────────────
     // ── Brisk CPA/RSA certificate ──────────────────────────────────────────
     // Raised HERE, once KYC has passed, and not before.
@@ -1602,7 +1609,7 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
 
     const { proceedToPayment } = require("./kshemaTPQuoteForm");
     Breaker.checkpoint("KSHEMA TP/payment"); // [TP] 8
-    const paymentResult = await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
+    const paymentResult = !consent.ok ? consent : await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
     // Done = the payment page was reached (the QR is the customer's to pay); a failure is recorded with its reason.
     const paymentStage = paymentStageOf(paymentResult);
     await markStage(data, "payment", paymentStage.status, paymentStage.extra, { jobId }); // step 3

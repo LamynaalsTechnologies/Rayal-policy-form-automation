@@ -151,6 +151,8 @@ async function readLanding(driver, resume, { loaderVisible } = {}) {
   if (loaderVisible && (await loaderVisible())) return null;
   const { KYC_BUTTON_XPATH } = require("./kshemaAfterFinalize");
   const pay = await shownButton(driver, MAKE_PAYMENT_XPATH, { mustBeEnabled: true });
+  // The Customer Consent page comes after the KYC: the payment step reads it (kshemaConsent.js)
+  if (await require("./kshemaConsent").readConsent(driver)) return "payment";
   if (pay && resume && resume.skipKyc) return "payment";
   if (await shownButton(driver, KYC_BUTTON_XPATH)) return "kyc";
   return pay ? "payment" : null;
@@ -211,7 +213,7 @@ async function openSavedProposal(driver, resume, deps = {}) {
     const landedOn = await readLanding(driver, resume, { loaderVisible });
     if (landedOn) {
       const step = await readStep(driver);
-      log(`   ✓ The saved proposal page opened - ${landedOn === "kyc" ? "the KYC button" : "Make Payment"} is showing${step ? ` (step "${step}")` : ""}`);
+      log(`   ✓ The saved proposal page opened - ${landedOn === "kyc" ? "the KYC button" : "Make Payment or the customer consent"} is showing${step ? ` (step "${step}")` : ""}`);
       return { ok: true, url: link, landedOn, step };
     }
     if (now() - started >= waitMs) break;
@@ -239,6 +241,8 @@ async function openSavedProposal(driver, resume, deps = {}) {
  */
 function paymentStageOf(paymentResult) {
   const r = paymentResult || {};
+  // The customer has still to confirm (kshemaConsent.js): not a failure, and the next run must know the link was sent.
+  if (r.waitingForConsent) return { status: "pending", extra: { note: noColon(r.error), consentLinkSentAt: r.consentLinkSentAt } };
   // A WALLET policy: the payment page was reached and the CD Balance card tried (kshemaWalletPayment.js), but nothing is paid,
   // so the step stays pending - recorded as a wallet payment with the page's address and what happened.
   if (r.ok && r.wallet) {
@@ -279,6 +283,7 @@ module.exports = {
   keepProposalPage,
   keepPaymentPage,
   readLanding,
+  shownButton,
   openSavedProposal,
   savedPageNotOpenMessage,
   savedPageRefusedMessage,

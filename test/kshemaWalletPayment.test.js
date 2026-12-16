@@ -478,7 +478,7 @@ for (const [name, src, full] of FORMS) {
 
   test(`${name}: ${full ? "no Brisk certificate is raised for a wallet policy (money - once the wallet steps exist)" : "still never raises the Brisk certificate inline ([TP] 6)"}`, () => {
     if (full) {
-      assert.match(flow, /const briskDecision = isWalletPayment\(data\.Paymentmethod\)\s*\?\s*\{ create: false,[^}]*\}\s*:\s*shouldCreateBriskCertificate\(data\);/);
+      assert.match(flow, /const briskDecision = !consent\.ok\s*\?\s*\{ create: false,[^}]*\}\s*:\s*isWalletPayment\(data\.Paymentmethod\)\s*\?\s*\{ create: false,[^}]*\}\s*:\s*shouldCreateBriskCertificate\(data\);/);
     } else {
       assert.match(flow, /const briskDecision = \{ create: false,/);
       assert.ok(!/isWalletPayment\(data\.Paymentmethod\)/.test(flow));

@@ -193,7 +193,7 @@ function pickOtherOption(optionTexts, avoidText) {
     candidates.push({ index, t });
   });
   if (!candidates.length) return -1;
-  const liability = candidates.find((c) => c.t.includes("liab"));
+  const liability = candidates.find((c) => /liab|\btp only\b/.test(c.t)); // "5 Years TP Only" since December 2026
   return (liability || candidates[0]).index;
 }
 

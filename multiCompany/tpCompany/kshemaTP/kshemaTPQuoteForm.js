@@ -316,12 +316,15 @@ const VEHICLE_FIELD_DEFS = [
     // — and it could never work: on a fresh form there IS no value, only the
     // "* Product Type" placeholder, so the anchor matched nothing and the field
     // was reported missing.
-    selectors: byIid("product_type", "mat-select"),
+    // KSHEMA renamed it in December 2026 (product_type -> product_type_new); the old name is kept as the second try.
+    selectors: [...byIid("product_type_new", "mat-select"), ...byIid("product_type", "mat-select")],
     // Bundled — one year own-damage plus five years third-party — is what a new
     // two-wheeler is sold with.
-    value: () => "Two Wheeler-Bundled",
+    // (Was "Two Wheeler-Bundled" until December 2026.) EXACT text, never fuzzy: "5 Years TP Only" is 56% like it, so a
+    // fuzzy pick would file a TP-only policy when this option is missing.
+    value: () => "1 Year OD +5 Years TP",
     required: true,
-    fuzzy: true,
+    fuzzy: false,
     // The Insured Declared Value box only exists once this is set, which is
     // why IDV follows it immediately in VEHICLE_FIELD_ORDER.
     settleMs: 1500,
@@ -687,11 +690,7 @@ const PA_COVER_FIELDS = [
     key: "paCoverYear",
     label: "PA Cover Year",
     type: "select",
-    selectors: [
-      '//mat-select[.//span[contains(translate(., "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "tenure")]]',
-      '//mat-select[.//span[contains(translate(., "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "year")]]',
-      '//input[@type="checkbox"]/ancestor::mat-checkbox/following::mat-select[1]'
-    ],
+    selectors: require("../../../fullPolicycompany/kshema/kshemaPaYear").PA_YEAR_SELECTORS, // [TP] 1
     value: (data) => {
       const paCoverVal = String(data.paCover).toLowerCase() === "true" || data.paCover === true;
       const paCompanyVal = String(data.paCoverCompany || "").toLowerCase();
@@ -750,7 +749,9 @@ async function fillPaCoverDetails(driver, data, capture = null) {
     label: "PA Cover",
     sectionLabel: "PA Cover details",
   });
-  return tppdRefusal(driver, data, section, capture);
+  // A PA year KSHEMA does not offer stops the run with a plain sentence (kshemaPaYear.js) - never changed by itself.
+  const checked = require("../../../fullPolicycompany/kshema/kshemaPaYear").paYearNotOffered(data, section); // [TP] 1
+  return tppdRefusal(driver, data, checked, capture);
 }
 
 /**

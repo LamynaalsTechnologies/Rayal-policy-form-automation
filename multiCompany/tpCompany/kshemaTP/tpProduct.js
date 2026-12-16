@@ -1,7 +1,7 @@
 /**
  * KSHEMA TP — choosing the Product Type.
  *
- * The full-company KSHEMA form picks "Two Wheeler-Bundled" in the Product Type mat-select (data-iid="product_type")
+ * The full-company KSHEMA form picks "1 Year OD +5 Years TP" in the Product Type mat-select (data-iid="product_type")
  * through selectMatOption(), which falls back to a CONTAINS match when the exact text is missing. For a
  * third-party-only policy that fallback is dangerous: if the liability-only option is not offered, "contains" can land
  * on a longer neighbour and quietly quote the wrong product. Here the option text must EQUAL the wanted text (spaces and
@@ -12,9 +12,10 @@
  */
 const { By, until } = require("selenium-webdriver");
 
+// KSHEMA renamed it in December 2026 (product_type -> product_type_new), the old name still works.
 // The same hook the form's own Product Type field uses (kshemaQuoteForm.js: byIid("product_type", "mat-select")).
-const PRODUCT_SELECT = By.css('mat-select[data-iid="product_type"]');
-const PRODUCT_ANY = By.css('[data-iid="product_type"]');
+const PRODUCT_SELECT = By.css('mat-select[data-iid="product_type_new"], mat-select[data-iid="product_type"]');
+const PRODUCT_ANY = By.css('[data-iid="product_type_new"], [data-iid="product_type"]');
 const OPTION = By.css("mat-option");
 // The chosen value inside a mat-select (Angular Material MDC, with the older class as a fallback).
 const SELECTED_TEXT = By.css(".mat-mdc-select-value-text, .mat-select-value-text, .mat-mdc-select-min-line");

@@ -149,6 +149,7 @@ const resolveText = (value) => (typeof value === "function" ? value() : value);
  * @param {string[]|Function} cfg.productSelectors - the Product Type mat-select
  * @param {string|Function} cfg.productText - the product the policy is filed with ("Two Wheeler-Bundled")
  * @param {string} [cfg.label]
+ * @param {boolean} [cfg.exact] - put the product back by its exact text, never by a close match
  * @param {Object} [deps] - test seam
  */
 function idvRecovery(cfg, deps = {}) {
@@ -187,7 +188,7 @@ function idvRecovery(cfg, deps = {}) {
       // Back to the product — also after a failed switch (then it is a no-op).
       let back;
       try {
-        back = await d.selectMatOption(driver, selectors, product, label, { fuzzy: true });
+        back = await d.selectMatOption(driver, selectors, product, label, { fuzzy: cfg.exact !== true });
       } catch (e) {
         back = { ok: false, value: null, reason: plain(e && e.message) };
       }

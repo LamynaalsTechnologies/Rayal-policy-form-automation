@@ -305,7 +305,7 @@ are in the last column (they are *his* settings, not the code defaults).
 | `FLOW_LOG_PREFIX_ENABLED` | true | the Reliance `Reliance TP \|` tag **and** the word in the KSHEMA bracket | true |
 | `BREAKER_ENABLED`, `BREAKER_STOP_AT` | off | debug checkpoints (`breaker.js`): a job stops "on purpose" (nothing submitted, no retry) at a named `Breaker.checkpoint("...")` | **true**, `stopthis-location` — the owner's own debug setup. **Checked 2026-10-19: `relianceForm.js` / `relianceMultiForm.js` no longer contain a `stopthis-location` checkpoint** (the owner removed it; KSHEMA's went on 2026-10-16), so these two lines stop nothing today. Never leave the Breaker on in production. |
 | `RECORDING_ENABLED`, `RECORDING_FOLLOW_TAB_ENABLED`, `RECORDING_MAX_MS`, `RECORDING_RETENTION_DAYS` | off, true, job timeout + 2 min, — | job video (section 4) | false, true, —, 10 |
-| `KSHEMA_TP_FORM_ENABLED`, `KSHEMA_TP_PRODUCT_TYPE` | true, "" | KSHEMA TP-only form and its exact Product Type text (`multiCompany/README.md` §13) | true, `Two Wheeler-Long term Liability only` |
+| `KSHEMA_TP_FORM_ENABLED`, `KSHEMA_TP_PRODUCT_TYPE` | true, "" | KSHEMA TP-only form and its exact Product Type text (`multiCompany/README.md` §13) | true, `5 Years TP Only` (KSHEMA renamed it in December 2026; was `Two Wheeler-Long term Liability only`) |
 | `KSHEMA_FIELD_RECHECK_ENABLED` | true | second try / read-back of every field (§19) | true |
 | `KSHEMA_FINANCIER_ENABLED` | true | enter the financier on the nominee page (§20) | true |
 | `KSHEMA_AFTER_FINALIZE_ENABLED`, `KSHEMA_AFTER_FINALIZE_WAIT_SECONDS` | true, 60 (15-300) | loader wait + diagnosed KYC-button timeout (§21) | true, — |
