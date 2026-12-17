@@ -354,11 +354,11 @@ test("relianceForm.js: the refusal check sits after Get Coverage Details has ans
   const wait = at("await waitForCoverDetails(driver);", check);
   const refusal = at('coverOutcome.state === "rejected"', wait);
   const thrown = at("throw new Error(coverDetailsFailureMessage(coverOutcome.text, sentDetails(data)));", refusal);
-  const paLookup = at('until.elementLocated(By.id("ChkBox24"))', thrown);
+  const paLookup = at("ownerPa.findPaBox(driver)", thrown);
 
   assert.ok(clicked < loader && loader < check && check < wait && wait < refusal && refusal < thrown && thrown < paLookup);
   // there is exactly one ChkBox24 lookup in the flow, and the check is before it
-  assert.equal(formSrc.split('By.id("ChkBox24")').length - 1, 1);
+  assert.equal(formSrc.split("ownerPa.findPaBox(driver)").length - 1, 1);
 });
 
 test("relianceForm.js: the error-screenshot handler looks in #DivCoverDetails only when #containerMain gave nothing", () => {

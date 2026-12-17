@@ -67,6 +67,7 @@ const {
   isPortalSuccessMessage,
 } = require("./reliance/relianceCoverDetails");
 const { fillAppointeeIfMinor } = require("./reliance/relianceAppointee");
+const ownerPa = require("./reliance/relianceOwnerPa"); // the PA box, its licence question, Tenure and Sum Insured
 // Get Coverage Details is fired four ways, so Reliance answers four times, in any order, and every answer redraws
 // the cover table and re-ticks PA to Owner Driver. Wait for the last answer; check PA is really off.
 const {
@@ -2301,11 +2302,9 @@ async function fillRelianceForm(
         const isCompanyPA = data.paCover === true && (String(data.paCoverCompany).toLowerCase() === "company" || String(data.paCoverCompany).toLowerCase() === "reliance");
 
         console.log("Checking PA to Owner Driver checkbox state...");
-        const paOwnerDriverCheckbox = await driver.wait(
-          until.elementLocated(By.id("ChkBox24")),
-          10000
-        );
-        const isChecked = await paOwnerDriverCheckbox.isSelected();
+        const paOwnerDriverCheckbox = await ownerPa.findPaBox(driver); // null = Reliance does not offer the cover here
+        if (!paOwnerDriverCheckbox && isCompanyPA) throw new Error(ownerPa.paNotOfferedMessage(data));
+        const isChecked = paOwnerDriverCheckbox ? await paOwnerDriverCheckbox.isSelected() : false;
         console.log(`Current checkbox state: ${isChecked}, Wanted PA: ${isCompanyPA}`);
 
         let modalOpened = false;
@@ -2316,17 +2315,19 @@ async function fillRelianceForm(
             await driver.executeScript("arguments[0].click();", paOwnerDriverCheckbox);
             modalOpened = true;
             // Until the PA question (valid Driving License? Yes / No) is on screen; old: a flat 2 s (speed round 4)
-            await relianceSettle.untilShown(driver, ["#OnYesofDL", "#OnNoofDL"], { capMs: 2000, everyMs: 150, quietMs: 200 });
+            await relianceSettle.untilShown(driver, [ownerPa.LICENCE_YES_CSS, ownerPa.LICENCE_NO_CSS], { capMs: 2000, everyMs: 150, quietMs: 200 });
           } else {
             console.log("PA already checked. Not clicking checkbox as per user manual.");
           }
+        } else if (!paOwnerDriverCheckbox) {
+          console.log("PA not wanted and Reliance shows no PA box - nothing to switch off.");
         } else {
           // paCover is false - only click if we want to explicitly opt-out/No in modal
           console.log("PA not wanted. Clicking checkbox to handle opt-out...");
           await driver.executeScript("arguments[0].click();", paOwnerDriverCheckbox);
           modalOpened = true;
           // Until the PA question (valid Driving License? Yes / No) is on screen; old: a flat 2 s (speed round 4)
-          await relianceSettle.untilShown(driver, ["#OnYesofDL", "#OnNoofDL"], { capMs: 2000, everyMs: 150, quietMs: 200 });
+          await relianceSettle.untilShown(driver, [ownerPa.LICENCE_YES_CSS, ownerPa.LICENCE_NO_CSS], { capMs: 2000, everyMs: 150, quietMs: 200 });
         }
 
         // Wait for modal to open and click "Yes" or "No" checkbox ONLY if we triggered it
@@ -2337,7 +2338,7 @@ async function fillRelianceForm(
               // If PA Cover is with Reliance/Company, we must have valid DL (Yes)
               console.log("PA Cover with Company enabled. Clicking 'Yes' for valid DL...");
               const yesCheckbox = await driver.wait(
-                until.elementLocated(By.id("OnYesofDL")),
+                until.elementLocated(By.css(ownerPa.LICENCE_YES_CSS)),
                 5000
               );
               await driver.executeScript("arguments[0].click();", yesCheckbox);
@@ -2346,16 +2347,23 @@ async function fillRelianceForm(
               // PA not wanted: Click 'No'
               console.log("Clicking 'No' checkbox in PA to Owner Driver modal...");
               const noCheckbox = await driver.wait(
-                until.elementLocated(By.id("OnNoofDL")),
+                until.elementLocated(By.css(ownerPa.LICENCE_NO_CSS)),
                 5000
               );
               await driver.executeScript("arguments[0].click();", noCheckbox);
               console.log("Clicked 'No' checkbox in PA to Owner Driver modal");
+              if (!(await ownerPa.closeLicenceQuestions(driver))) console.log("⚠️ The 'valid Driving License?' question is still open.");
             }
             await relianceSettle.idleOrPause(driver, 1000); // the answer's requests done; old: a flat 1 s (speed round 4)
           } catch (err) {
             console.log("No modal appeared or error handling modal:", err.message);
           }
+        }
+
+        if (isCompanyPA) {
+          const terms = await ownerPa.setPaTerms(driver, data);
+          if (!terms.ok) throw new Error(terms.error);
+          if (terms.tenure) console.log(`✅ PA cover Tenure ${terms.tenure} year(s), Sum Insured ${ownerPa.SUM_INSURED}`);
         }
 
         // No PA cover with Reliance: do not take the opt-out above on trust — a late answer from Reliance re-ticks
@@ -3163,6 +3171,9 @@ async function fillRelianceForm(
             if (isAutomationStop(nomErr)) throw nomErr;
             console.error("❌ Error in ultimate nominee block:", nomErr.message);
           }
+          // The steps since can make Reliance redraw the cover table, which empties Tenure and Sum Insured: last look.
+          const terms = await ownerPa.setPaTerms(driver, data);
+          if (!terms.ok) throw new Error(terms.error);
         }
 
         // Last look before the premium is calculated: everything above (Helmet, TPPD, Zero Depreciation, financier,

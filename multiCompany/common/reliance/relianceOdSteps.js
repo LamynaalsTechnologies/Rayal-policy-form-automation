@@ -1548,7 +1548,7 @@ function readCoverSummaryInPage() {
   return {
     helmet: box("ChkBox500"),
     zeroDep: box("ChkBox10"),
-    pa: box("ChkBox24"),
+    pa: document.getElementById("ChkBox1822") ? box("ChkBox1822") : box("ChkBox24"),
     nilDepRate: rate ? String(rate.value == null ? "" : rate.value).trim() : null,
   };
 }

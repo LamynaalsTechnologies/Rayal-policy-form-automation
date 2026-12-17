@@ -348,7 +348,7 @@ test("relianceForm.js: the idle wait comes after the four Get Coverage Details c
   const idle = at("await waitForPortalIdle(driver);", gate);
   const old = at("await driver.sleep(1500);", idle); // the switch-off branch keeps the old sleep
   const refusal = at("if (isCoverDetailsCheckEnabled()) {", old);
-  const paLookup = at('until.elementLocated(By.id("ChkBox24"))', refusal);
+  const paLookup = at("ownerPa.findPaBox(driver)", refusal);
   assert.ok(clicked < loader && loader < gate && gate < idle && idle < old && old < refusal && refusal < paLookup);
   // the old sleep sits in the else branch, not on the normal path
   assert.match(formSrc.slice(idle, old), /\}\s*else\s*\{\s*$/);

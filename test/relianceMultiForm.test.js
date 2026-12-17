@@ -311,7 +311,7 @@ test("[MC] 8: the PA Cover block is skipped for OD — the PA click, its opt-out
 
   // what OD must not do is INSIDE the skipped block ...
   const inside = code.slice(open, close);
-  for (const needle of ["paOwnerDriverCheckbox", "OnNoofDL", "OnYesofDL", "ensureOwnerDriverPaOff(driver)", "ownerDriverPaStillOnMessage"]) {
+  for (const needle of ["paOwnerDriverCheckbox", "LICENCE_NO_CSS", "LICENCE_YES_CSS", "setPaTerms(driver, data)", "ensureOwnerDriverPaOff(driver)", "ownerDriverPaStillOnMessage"]) {
     assert.ok(inside.includes(needle), `${needle} is inside the block OD skips`);
   }
   // ... what the block declares is used nowhere else (block-scoped), and what it must NOT hide stays outside it

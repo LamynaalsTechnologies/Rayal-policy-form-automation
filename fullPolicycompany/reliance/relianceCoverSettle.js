@@ -93,20 +93,20 @@ async function waitForPortalIdle(
 
 /** Runs IN THE PAGE: is PA to Owner Driver on the page, and is it ticked? */
 function readOwnerDriverPaInPage() {
-  var pa = document.getElementById("ChkBox24");
+  var pa = document.getElementById("ChkBox1822") || document.getElementById("ChkBox24");
   return { exists: !!pa, checked: !!(pa && pa.checked) };
 }
 
 /** Runs IN THE PAGE: step 1 of the portal's opt-out — click the ticked PA box, which opens "valid Driving License?". */
 function clickOwnerDriverPaInPage() {
-  var pa = document.getElementById("ChkBox24");
+  var pa = document.getElementById("ChkBox1822") || document.getElementById("ChkBox24");
   if (pa) pa.click();
   return { exists: !!pa };
 }
 
 /** Runs IN THE PAGE: step 2 — answer NO. The portal's OnNo() unticks PA, hides its nominee block, closes the dialog. */
 function answerNoToLicenseInPage() {
-  var no = document.getElementById("OnNoofDL");
+  var no = document.getElementById("OnNoofDLTP") || document.getElementById("OnNoofDL");
   if (no) no.click();
   return { found: !!no };
 }
@@ -169,6 +169,11 @@ async function ensureOwnerDriverPaOff(
     }
     if (!answered) log("⚠️ The 'valid Driving License?' question did not appear.");
     await sleep(800);
+    try {
+      await driver.executeScript(require("./relianceOwnerPa").closeLicenceQuestionsInPage); // the new page opens it more than once
+    } catch (e) {
+      /* the page was busy re-drawing */
+    }
 
     // 3) let whatever that triggered finish, then look again
     await waitForPortalIdle(driver, { timeoutMs: 15000, stableMs: 1000, now, sleep });

@@ -1,7 +1,7 @@
 /**
  * Reliance full-company — what the portal answered to "Get Coverage Details".
  *
- * Reliance answers inside #DivCoverDetails: either the cover table (PA to Owner Driver ChkBox24, Zero Depreciation
+ * Reliance answers inside #DivCoverDetails: either the cover table (PA to Owner Driver ChkBox24 / ChkBox1822 since December 2026, Zero Depreciation
  * ChkBox10, Helmet ChkBox500, the TPPD list ...) or, when it refuses, ONLY a sentence, e.g.
  *
  *   <div class="blocks" id="DivCoverDetails" style="display: block;">No Discount available for mentioned
@@ -51,7 +51,7 @@ function readCoverDetailsInPage() {
   var info = {
     exists: !!box,
     shown: false,
-    hasPaCheckbox: !!document.getElementById("ChkBox24"),
+    hasPaCheckbox: !!(document.getElementById("ChkBox1822") || document.getElementById("ChkBox24")),
     controls: 0,
     text: "",
   };
