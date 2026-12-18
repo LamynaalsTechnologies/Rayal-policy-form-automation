@@ -131,6 +131,8 @@ const {
 // "Hold" pressed while this runs: stop at the next safe step, close the window, Release continues from the step
 const { stopIfHeld, isHoldStop, armLiveHold, disarmLiveHold, liveHoldStopOf } = require("../lib/holdStop");
 const sharedDb = require("../lib/sharedDb");
+const { centerOnScreen, openNomineeSection } = require("./reliance/relianceScroll"); // a box is brought to the centre of the window before it is filled
+const { confirmPremiumCalculated } = require("./reliance/relianceCalcPremium"); // Calculate Premium must show the Save button, else say why
 const relianceSettle = require("./reliance/relianceSettle"); // speed round 4: "ready, or the old pause"
 // Reliance in three stages — proposal, KYC, payment — each remembered on the policy, so a later run does not redo a
 // finished one; the payment only after the KYC is finished; a failed KYC stops at the KYC.
@@ -1121,111 +1123,9 @@ function beautifyError(error) {
   return beautifyErrorShared(error, 'reliance');
 }
 
-/**
- * Verified Kendo autocomplete fill: types the text, polls until a matching
- * suggestion is actually visible, clicks it, verifies the input took a value,
- * and retries the whole cycle. Throws after all attempts fail (pre-submission
- * stages are safe to fail — the job queue retries them).
- */
-async function selectKendoAutocomplete(driver, inputId, searchText, options = {}) {
-  const {
-    label = inputId,
-    attempts = 3,
-    suggestionTimeoutMs = 10000,
-    matchText = searchText,
-    // Reliance's list shows a line as "HONDA | unicorn | 160" (the Make, then the model words, divided by bars). When the
-    // whole "make model" text finds nothing, the next attempts type the Make alone and pick the line by its model words.
-    fallbackSearchText = "",
-  } = options;
-
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    const typedText = attempt > 1 && fallbackSearchText ? fallbackSearchText : searchText;
-    console.log(`${label} attempt ${attempt}/${attempts}: typing "${typedText}"...`);
-    const input = await driver.wait(until.elementLocated(By.id(inputId)), 10000);
-    await driver.wait(until.elementIsVisible(input), 5000);
-    await driver.wait(until.elementIsEnabled(input), 5000);
-    await driver.executeScript(
-      "arguments[0].scrollIntoView({block: 'center'});",
-      input
-    );
-
-    // Clear and re-type with events so the autocomplete re-triggers
-    await driver.executeScript(
-      "arguments[0].value = ''; arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
-      input
-    );
-    await driver.sleep(200);
-    await input.click();
-    await input.sendKeys(typedText);
-    await driver.executeScript(
-      `
-      var el = arguments[0];
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('keyup', { bubbles: true }));
-      `,
-      input
-    );
-
-    // Poll for a VISIBLE suggestion, preferring one that matches the text. The bars of "HONDA | unicorn | 160" and extra
-    // spaces do not count on either side (lib/relianceModelCollect.js withoutBars does the same).
-    let item = null;
-    const deadline = Date.now() + suggestionTimeoutMs;
-    while (Date.now() < deadline && !item) {
-      item = await driver.executeScript(
-        `
-        var plain = function (x) { return String(x || '').toUpperCase().replace(/\\|/g, ' ').replace(/\\s+/g, ' ').trim(); };
-        var match = plain(arguments[0]);
-        var listSelector = '#' + arguments[1] + '_listbox li, .k-animation-container li, ul.k-list li, .k-list-container li';
-        var els = document.querySelectorAll(listSelector);
-        var firstVisible = null;
-        for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          if (el.offsetParent === null) continue;
-          if (!firstVisible) firstVisible = el;
-          var t = plain(el.textContent);
-          if (t.indexOf(match) !== -1) return el;
-        }
-        // The Make-alone retry lists every model of the make: there a line that does not match is never taken as "the first
-        // one" (that would be another vehicle) - no match = nothing picked, the attempt fails.
-        return arguments[2] ? null : firstVisible;
-        `,
-        matchText,
-        inputId,
-        typedText !== searchText
-      );
-      if (!item) await driver.sleep(400);
-    }
-
-    if (!item) {
-      console.log(`⚠️ No suggestions appeared for "${typedText}" (${label}, attempt ${attempt})`);
-      continue;
-    }
-
-    try {
-      await driver.executeScript("arguments[0].click();", item);
-    } catch (clickErr) {
-      await input.sendKeys(Key.ARROW_DOWN);
-      await driver.sleep(300);
-      await input.sendKeys(Key.ENTER);
-    }
-    await driver.sleep(500);
-
-    // Verify the input actually holds a selection now
-    const valueNow = await driver.executeScript(
-      "var el = document.getElementById(arguments[0]); return el ? el.value : '';",
-      inputId
-    );
-    if (valueNow && valueNow.trim() !== "") {
-      console.log(`✅ ${label} selected: "${valueNow}" (attempt ${attempt})`);
-      return valueNow;
-    }
-    console.log(`⚠️ ${label} input empty after selection (attempt ${attempt}), retrying...`);
-  }
-
-  throw new Error(
-    `${label}: no suggestion could be selected for "${searchText}" after ${attempts} attempts`
-  );
-}
+// Verified Kendo autocomplete fill (Make/Model, RTO city): lib/kendoAutocomplete.js - waits for late lists, ignores "No data" lines,
+// searches again when the list stays empty, never picks a line that is not the wanted one, and says which case it was.
+const { selectKendoAutocomplete } = require("../lib/kendoAutocomplete");
 
 async function fillRelianceForm(
   // data = { username: "TNAGAR2W", password: "Pass@123" }
@@ -1948,6 +1848,7 @@ async function fillRelianceForm(
           {
             label: "Vehicle make/model",
             matchText: data.vehicleModel || vehicleSearchText,
+            strict: true, // never "the first line" for another vehicle
             fallbackSearchText: data.vehicleModel ? String(data.vehicleMake || "").trim() : "",
           }
         );
@@ -2363,7 +2264,7 @@ async function fillRelianceForm(
         if (isCompanyPA) {
           const terms = await ownerPa.setPaTerms(driver, data);
           if (!terms.ok) throw new Error(terms.error);
-          if (terms.tenure) console.log(`✅ PA cover Tenure ${terms.tenure} year(s), Sum Insured ${ownerPa.SUM_INSURED}`);
+          if (terms.tenure) console.log(`✅ PA cover Tenure ${terms.tenure} year(s), Sum Insured ${terms.sum || ownerPa.SUM_INSURED}`);
         }
 
         // No PA cover with Reliance: do not take the opt-out above on trust — a late answer from Reliance re-ticks
@@ -3056,27 +2957,30 @@ async function fillRelianceForm(
         if (isCompanyPA) {
           console.log("PA Cover enabled. Filling nominee details at ULTIMATE final stage (post-calculation)...");
           try {
-            // Check if nominee section needs expansion
-            const needsExpansion = await driver.executeScript(`
-      var expandBtn = document.getElementById('ImgExpand1');
-      return expandBtn && expandBtn.style.display !== 'none';
-    `);
-
-            if (needsExpansion) {
-              console.log("Nominee section collapsed. Clicking expand button (ImgExpand1)...");
-              try {
-                const expandBtn = await driver.findElement(By.id("ImgExpand1"));
-                await driver.executeScript("arguments[0].click();", expandBtn);
-                await driver.sleep(1000);
-              } catch (expandErr) {
-                console.log("Could not find or click expand button:", expandErr.message);
-              }
+            // Every nominee box is scrolled to the CENTRE of the window before it is filled, so a screen recording follows the typing.
+            // The other fields are typed with the keyboard, which makes Chrome scroll to them; these are set by script, which does
+            // not - so each one is scrolled to the centre by hand (and looked at again until the page holds still).
+            const centerEl = (el, label) => centerOnScreen(driver, el, { label });
+            const centerId = (id, label) => centerOnScreen(driver, id, { label: label || id });
+            // (No scroll here: while the section is closed the name box is hidden. It is centred once the section is open.)
+            // The Nominee Details section is CLOSED until its own open button is pressed (ImgExpandTP on this page, ImgExpand1 on an
+            // older one); typing into the closed section filled hidden boxes. Open it, whichever button it has.
+            // Order (the owner, 2026-12-18): the PA Tenure and Sum Insured are chosen FIRST (a redraw of the cover table empties them),
+            // and only then the plus icon opens the nominee details. Set again here, read back, before the icon is pressed.
+            {
+              const termsBeforeNominee = await ownerPa.setPaTerms(driver, data);
+              if (!termsBeforeNominee.ok) throw new Error(termsBeforeNominee.error);
+              if (termsBeforeNominee.tenure) console.log(`✅ Before the nominee: PA Tenure ${termsBeforeNominee.tenure} year(s), Sum Insured ${termsBeforeNominee.sum}`);
             }
+            await openNomineeSection(driver);
 
+            // The section is open (or was): the name box is centred whatever the way here.
+            await centerId("txtPAOwnerCoverNomineeName", "Nominee section");
             // Fill Nominee Name
             if (data.nomineeName) {
               try {
                 const nomineeNameInput = await driver.findElement(By.id("txtPAOwnerCoverNomineeName"));
+                await centerEl(nomineeNameInput, "Nominee Name");
                 await driver.executeScript("arguments[0].value = arguments[1];", nomineeNameInput, data.nomineeName);
                 await driver.executeScript("arguments[0].dispatchEvent(new Event('blur'));", nomineeNameInput);
                 console.log("✅ Filled Nominee Name:", data.nomineeName);
@@ -3087,13 +2991,16 @@ async function fillRelianceForm(
             if (data.nomineeDob) {
               try {
                 const nomineeDobInput = await driver.findElement(By.id("Nominee_Date_Birth"));
+                await centerEl(nomineeDobInput, "Nominee DOB");
                 await driver.executeScript("arguments[0].value = arguments[1];", nomineeDobInput, data.nomineeDob);
                 await driver.executeScript("arguments[0].dispatchEvent(new Event('change'));", nomineeDobInput);
 
                 const age = calculateAge(data.nomineeDob);
                 const ageInput = await driver.findElement(By.id("txtNomineeAge"));
+                await centerEl(ageInput, "Nominee Age");
                 await driver.executeScript("arguments[0].value = arguments[1];", ageInput, age);
                 console.log(`✅ Filled Nominee DOB: ${data.nomineeDob}, Calculated Age: ${age}`);
+                await centerEl(ageInput, "Nominee Age (after the portal's change handler)");
               } catch (e) { console.log("Failed to fill Nominee DOB/Age:", e.message); }
             }
 
@@ -3117,6 +3024,7 @@ async function fillRelianceForm(
 
                 let targetIndex = relationIndexMap[data.nomineeRelation?.toLowerCase()] || 6;
                 console.log(`Selecting relation index: ${targetIndex} for ${data.nomineeRelation}...`);
+                await centerId("Nominee_RelationshipOwnerDriver", "Nominee Relationship");
 
                 await driver.executeScript(`
                   var w = $("#Nominee_RelationshipOwnerDriver").data("kendoDropDownList");
@@ -3213,6 +3121,12 @@ async function fillRelianceForm(
         await waitForLoaderToDisappear(driver);
         await relianceSettle.idleOrPause(driver, 2000, { stableMs: 500 });
         console.log("Premium calculation completed!");
+        // The click must have WORKED: the Save button is on the page after it. A click that did nothing (an alert(), a
+        // refusing message, a lost click) is pressed again or reported in Reliance's own words - never "completed" on faith.
+        // (The OD part's own reading of Reliance's refusal, [MC] 15, comes first in the generated copy.)
+        const calcCheck = await confirmPremiumCalculated(driver);
+        if (!calcCheck.ok) throw new Error(calcCheck.message);
+        if (calcCheck.presses > 1) console.log(`Calculate Premium had to be pressed ${calcCheck.presses} times`);
 
         // === STEP 10: Handle post-calculation elements ===
         console.log("Handling post-calculation elements...");

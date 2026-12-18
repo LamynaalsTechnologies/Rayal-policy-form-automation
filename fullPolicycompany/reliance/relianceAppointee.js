@@ -49,6 +49,7 @@ const typeInto = (driver, value) =>
   driver.executeScript(
     `var e = document.getElementById("${APPOINTEE_ID}");
      if (!e) return false;
+     e.scrollIntoView({ block: "center" }); // centred in the window, so a recording shows it
      e.focus();
      e.value = arguments[0];
      e.dispatchEvent(new Event("input", { bubbles: true }));

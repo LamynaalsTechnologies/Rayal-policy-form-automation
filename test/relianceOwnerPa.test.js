@@ -30,12 +30,31 @@ const newPage = (years = ["", "1", "2", "3", "4", "5"]) => ({
 test("Tenure = the policy's PA years (1 when empty), Sum Insured = 15 lakh; a second look changes nothing", async () => {
   for (const [years, want] of [[undefined, "1"], [1, "1"], ["5", "5"]]) {
     const els = newPage();
-    assert.deepEqual(await pa.setPaTerms(page(els), { paCoverYears: years }), { ok: true, tenure: want });
+    assert.deepEqual(await pa.setPaTerms(page(els), { paCoverYears: years }), { ok: true, tenure: want, sum: "1500000" });
     assert.equal(els.A2kTPTenureList1822.value, want);
     assert.equal(els.A2kTPSumInsuredList1822.value, "1500000");
     await pa.setPaTerms(page(els), { paCoverYears: years });
     assert.equal(els.A2kTPTenureList1822.changes, 1);
   }
+});
+
+test("Sum Insured is the policy's choice: 15 lakh or 20 lakh (numbers or text), 15 lakh when none is given", async () => {
+  for (const [given, want] of [[2000000, "2000000"], ["2000000", "2000000"], ["20,00,000".replace(/,/g, ""), "2000000"], ["1500000", "1500000"], [undefined, "1500000"], ["", "1500000"], [null, "1500000"]]) {
+    const els = newPage();
+    const r = await pa.setPaTerms(page(els), { paCoverYears: 3, paSumInsured: given });
+    assert.deepEqual(r, { ok: true, tenure: "3", sum: want });
+    assert.equal(els.A2kTPSumInsuredList1822.value, want);
+    assert.equal(els.A2kTPTenureList1822.value, "3");
+  }
+});
+
+test("a Sum Insured Reliance does not offer is refused in words, nothing is chosen, no colon in the sentence", async () => {
+  const els = newPage();
+  const r = await pa.setPaTerms(page(els), { paCoverYears: 1, paSumInsured: 1000000 });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /1000000 is not one Reliance offers \(1500000 or 2000000\)/);
+  assert.ok(!r.error.includes(":"));
+  assert.equal(els.A2kTPSumInsuredList1822.value, "");
 });
 
 test("a year Reliance does not offer, or a list that is not there, stops the run - never another value", async () => {

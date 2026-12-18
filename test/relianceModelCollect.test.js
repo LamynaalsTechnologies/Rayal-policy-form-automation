@@ -55,13 +55,14 @@ test("the saved model finds the Reliance line: bars and spaces do not matter", (
   assert.equal(lib.optionMatches("HONDA DIO 125 SMART OBD2B", "HONDA", "DIO 125"), true); // a line with no bar, as before
 });
 
-test("the page's own match (relianceForm.js) ignores the bars the same way", () => {
-  const src = fs.readFileSync(path.join(__dirname, "..", "fullPolicycompany", "relianceForm.js"), "utf8");
-  assert.match(src, /plain = function[^;]*replace\(\/\\\\\|\/g, ' '\)/, "the suggestion text is compared without its bars");
+test("the page's own match (lib/kendoAutocomplete.js, used by relianceForm.js) ignores the bars the same way", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "lib", "kendoAutocomplete.js"), "utf8");
+  assert.match(src, /plain = [^;]*replace\(\/\\\|\/g, " "\)/s, "the suggestion text is compared without its bars");
   assert.match(src, /fallbackSearchText/, "the Make alone is typed when the whole text finds nothing");
-  // the generated OD/TP copy carries the same
-  const copy = fs.readFileSync(path.join(__dirname, "..", "multiCompany", "common", "reliance", "relianceMultiForm.js"), "utf8");
-  assert.match(copy, /plain = function/);
+  // the full flow and its generated OD/TP copy both use that one function
+  for (const file of [["fullPolicycompany", "relianceForm.js"], ["multiCompany", "common", "reliance", "relianceMultiForm.js"]]) {
+    assert.match(fs.readFileSync(path.join(__dirname, "..", ...file), "utf8"), /require\("[./]+\/lib\/kendoAutocomplete"\)/, file.join("/"));
+  }
 });
 
 test("the names are kept the way the backend keeps them", (t) => {
@@ -373,9 +374,10 @@ test("saving: the same model name under HERO HONDA and HERO MOTOCORP is two rows
 test("the Make-alone retry never takes 'the first suggestion' when no line matches (that would be another vehicle)", () => {
   for (const file of [["fullPolicycompany", "relianceForm.js"], ["multiCompany", "common", "reliance", "relianceMultiForm.js"]]) {
     const src = fs.readFileSync(path.join(__dirname, "..", ...file), "utf8");
-    assert.match(src, /return arguments\[2\] \? null : firstVisible;/, file.join("/"));
-    assert.match(src, /typedText !== searchText\n/, file.join("/"));
+    assert.match(src, /strict: true/, file.join("/") + ": the vehicle box is strict");
   }
+  const lib2 = fs.readFileSync(path.join(__dirname, "..", "lib", "kendoAutocomplete.js"), "utf8");
+  assert.match(lib2, /acceptFirst: !strict && !makeOnly/);
 });
 
 test("saveModels with another pair of collections writes only there (National's 'Not able to Find' lists); the default is unchanged", async () => {

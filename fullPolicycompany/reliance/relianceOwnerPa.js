@@ -17,7 +17,15 @@ const { By, until } = require("selenium-webdriver");
 const PA_BOX_CSS = "#ChkBox1822, #ChkBox24";
 const LICENCE_YES_CSS = "#OnYesofDLTP, #OnYesofDL";
 const LICENCE_NO_CSS = "#OnNoofDLTP, #OnNoofDL";
-const SUM_INSURED = "1500000";
+const SUM_INSURED = "1500000"; // the default: the compulsory 15 lakh cover
+const SUM_INSURED_CHOICES = ["1500000", "2000000"]; // what Reliance's Sum Insured list offers (15 lakh / 20 lakh)
+
+/** The policy's chosen Sum Insured (data.paSumInsured), 15 lakh when none is given; anything else is returned as it is so it can be refused. */
+const sumInsuredOf = (data = {}) => {
+  const raw = data && data.paSumInsured;
+  const text = String(raw == null ? "" : raw).replace(/[,\s]/g, "").trim();
+  return text && text !== "0" ? text : SUM_INSURED;
+};
 
 /** The PA box, or null when Reliance did not put one on the page. */
 async function findPaBox(driver, { timeoutMs = 10000 } = {}) {
@@ -65,9 +73,16 @@ function setPaTermsInPage(tenure, sumInsured) {
  */
 async function setPaTerms(driver, data = {}) {
   const tenure = String(data.paCoverYears || 1).trim();
-  const r = await driver.executeScript(setPaTermsInPage, tenure, SUM_INSURED);
+  const sum = sumInsuredOf(data);
+  if (!SUM_INSURED_CHOICES.includes(sum)) {
+    return {
+      ok: false,
+      error: `Reliance's Personal Accident Sum Insured ${sum} is not one Reliance offers (${SUM_INSURED_CHOICES.join(" or ")}). Nothing was saved. Choose 15 lakh or 20 lakh on the policy`,
+    };
+  }
+  const r = await driver.executeScript(setPaTermsInPage, tenure, sum);
   if (!r || !r.present) return { ok: true };
-  for (const [name, wanted, got] of [["Tenure", tenure, r.tenure], ["Sum Insured", SUM_INSURED, r.sum]]) {
+  for (const [name, wanted, got] of [["Tenure", tenure, r.tenure], ["Sum Insured", sum, r.sum]]) {
     if (got.found && got.value === wanted) continue;
     return {
       ok: false,
@@ -77,7 +92,7 @@ async function setPaTerms(driver, data = {}) {
         "Check the PA cover on the policy",
     };
   }
-  return { ok: true, tenure };
+  return { ok: true, tenure, sum };
 }
 
 /**
@@ -107,4 +122,4 @@ async function closeLicenceQuestions(driver) {
   return false;
 }
 
-module.exports = { closeLicenceQuestionsInPage, closeLicenceQuestions, PA_BOX_CSS, LICENCE_YES_CSS, LICENCE_NO_CSS, SUM_INSURED, findPaBox, paNotOfferedMessage, setPaTermsInPage, setPaTerms };
+module.exports = { closeLicenceQuestionsInPage, closeLicenceQuestions, PA_BOX_CSS, LICENCE_YES_CSS, LICENCE_NO_CSS, SUM_INSURED, SUM_INSURED_CHOICES, sumInsuredOf, findPaBox, paNotOfferedMessage, setPaTermsInPage, setPaTerms };

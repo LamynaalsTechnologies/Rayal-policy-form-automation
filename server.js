@@ -684,6 +684,7 @@ const buildFormDataFromPolicy = async (data) => {
       nomineeGender: data?.nomineeGender,
       nomineeAge: data?.nomineeAge,
       paCoverYears: data?.paCoverYears,
+      paSumInsured: data?.paSumInsured, // Reliance's PA Sum Insured (1500000 / 2000000); empty = the old 15 lakh
       otherRelationName: data?.otherRelationName,
       appointeeName: data?.appointeeName,
       nomineeDob: formatPolicyDate(data?.nomineeDob),
