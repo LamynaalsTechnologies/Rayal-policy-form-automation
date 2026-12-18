@@ -1201,6 +1201,7 @@ const runQueuePass = async () => {
               startedAt: new Date(),
               lastHeartbeatAt: new Date(),
             },
+            $unset: { waitingForConsent: "" }, // running now: the run puts it back when the customer has still not agreed
           }
         );
         claimed = claim && (claim.value !== undefined ? claim.value : claim);
@@ -1396,6 +1397,13 @@ const hydrateJobFormData = async (job) => {
  *
  * @returns {Promise<{run: Promise}>}
  */
+/** How long a job waits between two looks at KSHEMA's Customer Consent page (minutes, 5 to 1440; default 60). */
+function consentCheckMs(env = process.env) {
+  const n = Number(env.KSHEMA_CONSENT_CHECK_MINUTES);
+  const minutes = Number.isFinite(n) && n > 0 ? Math.min(1440, Math.max(5, n)) : 60;
+  return Math.round(minutes * 60000);
+}
+
 const dispatchBundled = async (
   formData,
   { companyName, creds, jobId, jobIdentifier, attemptNumber, queueName }
@@ -1719,7 +1727,10 @@ const runPolicyJobOnce = async (rawJob) => {
       });
     } else {
       // The bundled flows: National, KSHEMA, Reliance (the default).
-      ({ run: fillFormPromise } = await dispatchBundled(job.formData, {
+      // KSHEMA waiting for the customer's consent: "Send the link again" was asked from the policy list - this ONE run presses
+      // Send Consent Link again (the flag was on the job when it was claimed; the claim removed it, so no later run repeats it).
+      const consentResend = !!(job.waitingForConsent && job.waitingForConsent.resend === true);
+      ({ run: fillFormPromise } = await dispatchBundled(consentResend ? { ...job.formData, _consentResend: true } : job.formData, {
         companyName,
         creds,
         jobId: job._id,
@@ -1834,6 +1845,50 @@ const runPolicyJobOnce = async (rawJob) => {
       });
 
     } else {
+      // ⏳ KSHEMA is waiting for the CUSTOMER's consent (OTP) - not a failure and not a hold. The job goes back to "pending"
+      // with its next check an hour away (KSHEMA_CONSENT_CHECK_MINUTES): the queue starts it by itself then, the run only
+      // LOOKS at the consent page (the link is never sent twice) and goes on to the payment once the customer has agreed.
+      // No attempt is counted, no error is recorded, no red banner, no audit entry. `waitingForConsent` is what the
+      // policy list reads to say "Waiting for customer consent".
+      if (result && result.waitingForConsent === true) {
+        const note = result.error || "Waiting for the customer to confirm KSHEMA's consent link";
+        const now = new Date();
+        const everyMs = consentCheckMs();
+        const nextCheckAt = new Date(now.getTime() + everyMs);
+        await jobQueueCollection.updateOne(
+          { _id: job._id },
+          {
+            $set: {
+              status: JOB_STATUS.PENDING,
+              nextRetryAt: nextCheckAt,
+              processingTimeMs,
+              waitingForConsent: {
+                since: (job.waitingForConsent && job.waitingForConsent.since) || now,
+                sentAt: result.consentLinkSentAt || (job.waitingForConsent && job.waitingForConsent.sentAt) || null,
+                lastCheckedAt: now,
+                nextCheckAt,
+                note,
+              },
+            },
+            $unset: { lastHeartbeatAt: "" },
+            $push: {
+              statusHistory: {
+                from: JOB_STATUS.PROCESSING,
+                to: JOB_STATUS.PENDING,
+                note,
+                kind: "waiting",
+                by: null,
+                timestamp: now,
+              },
+            },
+          }
+        );
+        console.log(`\n${queueName} ⏳ WAITING for the customer's consent - ${job.formData.firstName}. Checked again at ${nextCheckAt.toLocaleTimeString()} (every ${Math.round(everyMs / 60000)} min)`);
+        console.log(`${queueName} 📋 ${note}\n`);
+        // the queue starts it again at that time (its next pass, at the latest the poll interval later)
+        return;
+      }
+
       // ❌ FAILURE - Handle based on failure type
       const newAttemptCount = job.attempts + 1;
 
@@ -2343,7 +2398,8 @@ db.once("open", async () => {
   // Clear stale retry backoff on restart — otherwise "will start processing" waits
   // silently until an old nextRetryAt (1-16 min backoff) expires + next 30s poll tick
   const clearedBackoff = await jobQueueCollection.updateMany(
-    { status: JOB_STATUS.PENDING, ...partRunner.LEGACY_JOBS, nextRetryAt: { $exists: true } },
+    // a job waiting for the customer's consent keeps its hourly check time (it only looks at a page)
+    { status: JOB_STATUS.PENDING, ...partRunner.LEGACY_JOBS, nextRetryAt: { $exists: true }, waitingForConsent: { $exists: false } },
     { $unset: { nextRetryAt: "" } }
   );
   // Jobs with parts keep a Date job-level nextRetryAt; only the backoff is zeroed.

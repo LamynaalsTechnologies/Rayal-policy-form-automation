@@ -1017,6 +1017,40 @@ async function fillAddonsDetails(driver, data, capture = null) {
   return fillSection(driver, { ...data, zeroDepreciation: false }, ADDON_FIELDS, "Add-ons details", capture); // [TP] 4 no Nil Depreciation
 }
 
+/** How long to wait for KSHEMA's Summary / download button after Save and Finalize (seconds, 15-180, default 60). */
+function summaryWaitMsFromEnv(env = process.env) {
+  const n = Number(env.KSHEMA_SUMMARY_WAIT_SECONDS);
+  const seconds = Number.isFinite(n) && n > 0 ? Math.min(180, Math.max(15, n)) : 60;
+  return Math.round(seconds * 1000);
+}
+
+/** Is KSHEMA's footer saying "Downloads not ready yet" right now? Never throws. */
+async function downloadsNotReadyShown(driver) {
+  try {
+    return !!(await driver.executeScript(
+      "return /downloads\\s+not\\s+ready/i.test(String((document.body && document.body.innerText) || ''));"
+    ));
+  } catch (e) {
+    return false;
+  }
+}
+
+/** The shown download-quote icon, looked for until `ms` have passed; null when it never came. Never throws. */
+async function waitForDownloadButton(driver, ms) {
+  const { By } = require("selenium-webdriver");
+  const deadline = Date.now() + ms;
+  for (;;) {
+    try {
+      const found = await driver.findElements(By.xpath('//mat-icon[@data-iid="dnld-download-quote"]'));
+      for (const el of found) {
+        if (await el.isDisplayed().catch(() => false)) return el;
+      }
+    } catch (e) { }
+    if (Date.now() >= deadline) return null;
+    await driver.sleep(500);
+  }
+}
+
 /**
  * Click the download proposal button, wait for the file to download, and upload it to S3.
  */
@@ -1045,8 +1079,12 @@ async function downloadProposal(driver, data, jobBrowser, jobId, capture = null)
       await clickElement(driver, button.element, "Save and Finalize (Add-ons)");
       await driver.sleep(250); // the answer (error toast or the Summary tab) is looked for below - old: 1000 ms first (speed round 4)
 
-      // Wait for next page or error toast
-      const deadline = Date.now() + 15000;
+      // Wait for next page or error toast. KSHEMA's footer says "Downloads not ready yet" while it builds the quote, and the
+      // Summary only follows once that is done - a slow portal needs more than 15 s (KSHEMA_SUMMARY_WAIT_SECONDS, 15-180, default 60).
+      const summaryWaitMs = summaryWaitMsFromEnv();
+      const waitStarted = Date.now();
+      const deadline = waitStarted + summaryWaitMs;
+      let nextNote = waitStarted + 10000;
       let movedForward = false;
       while (Date.now() < deadline) {
         const toast = await getToast(driver);
@@ -1062,11 +1100,16 @@ async function downloadProposal(driver, data, jobBrowser, jobId, capture = null)
           }
         } catch (e) { }
 
+        if (Date.now() >= nextNote) {
+          nextNote = Date.now() + 10000;
+          const banner = await downloadsNotReadyShown(driver);
+          log(`   ⏳ KSHEMA has not opened the Summary yet (${Math.round((Date.now() - waitStarted) / 1000)}s)${banner ? ' - its footer says "Downloads not ready yet"' : ""}`);
+        }
         await driver.sleep(200); // old: 500 ms between looks (speed round 4)
       }
 
       if (!movedForward) {
-        log("⚠️ Could not confirm transition to Summary tab. Trying to find the download button anyway.");
+        log(`⚠️ Could not confirm transition to Summary tab within ${Math.round(summaryWaitMs / 1000)}s. Trying to find the download button anyway.`);
       }
     } else {
       log("⚠️ No Save and Finalize button found. Trying to find the download button anyway.");
@@ -1244,7 +1287,18 @@ async function downloadProposal(driver, data, jobBrowser, jobId, capture = null)
 
 
   try {
-    const downloadBtn = await driver.findElement(By.xpath('//mat-icon[@data-iid="dnld-download-quote"]'));
+    // Not looked for once: the button appears when KSHEMA's "Downloads not ready yet" footer turns ready.
+    const downloadBtn = await waitForDownloadButton(driver, summaryWaitMsFromEnv());
+    if (!downloadBtn) {
+      const notReady = await downloadsNotReadyShown(driver);
+      return {
+        ok: false,
+        error:
+          "KSHEMA did not open the Summary page after Save and Finalize, so the proposal PDF could not be downloaded" +
+          (notReady ? " (its footer still says Downloads not ready yet)" : "") +
+          ". Open the quote in KSHEMA and check it, then run the policy again",
+      };
+    }
     await clickElement(driver, downloadBtn, "download proposal button");
   } catch (e) {
     return { ok: false, error: `Could not find or click the download proposal button: ${e.message}` };

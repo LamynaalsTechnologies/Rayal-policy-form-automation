@@ -114,6 +114,7 @@ async function pressSendLink(driver, { now, sleep, readToast, click }) {
   if (box) {
     return {
       ok: false,
+      pressed: true, // pressed once, KSHEMA's answer is unknown: never pressed again by a later run
       error:
         `After Send Consent Link KSHEMA opened a box the automation does not know ("${box.slice(0, 150)}"). ` +
         "Send the link from the proposal page in KSHEMA by hand",
@@ -155,9 +156,20 @@ async function passCustomerConsent(driver, data, deps = {}) {
   const markStage = deps.markStage || require("./kshemaStages").markStage;
   const paymentShown = () =>
     require("./kshemaStages").shownButton(driver, require("./kshemaStages").MAKE_PAYMENT_XPATH, { mustBeEnabled: true });
-  const fail = async (error) => {
+  // `sentNow`: the link was pressed in THIS run and the outcome is unclear - it counts as sent, so no run ever presses twice.
+  // Otherwise the time an earlier run sent it is carried along, because the failure record replaces the whole payment step
+  // (kshemaStages.paymentStageOf) and the next run must still know the customer has the link.
+  const fail = async (error, sentNow = null) => {
     if (capture) await capture("kshema_consent_stopped", "consent_stopped").catch(() => {});
-    return { ok: false, error };
+    let sent = sentNow;
+    if (!sent) {
+      try {
+        sent = await sentAtOf(data, { MongoClient });
+      } catch (e) {
+        sent = null;
+      }
+    }
+    return { ok: false, error, ...(sent ? { consentLinkSentAt: sent } : {}) };
   };
 
   const started = now();
@@ -190,18 +202,24 @@ async function passCustomerConsent(driver, data, deps = {}) {
     return fail("KSHEMA needs the customer's consent, but whether the link was already sent could not be read. Nothing was sent. Run the policy again");
   }
   let said = "";
-  const again = !!sentAt;
+  // "Send the link again" from the policy list (data._consentResend, set for this ONE run by the queue): pressed once more even
+  // though an earlier run sent it. Only here, while the page really says Pending - a consent already given never gets here.
+  const resend = !!sentAt && data._consentResend === true;
+  const again = !!sentAt && !resend;
   if (again) {
     log("   ⏭️  The consent link was sent by an earlier run - it is not sent again.");
   } else {
+    if (resend) log("   🔁 Sending the consent link again, as asked from the policy list.");
     const sent = await pressSendLink(driver, { now, sleep, readToast, click });
     holdStop.throwIfHeld(driver);
-    if (!sent.ok) return fail(sent.error);
+    if (!sent.ok) return fail(sent.error, sent.pressed ? new Date() : null);
     sentAt = new Date();
     said = sent.said;
     log(`   📨 Send Consent Link pressed${said ? ` - KSHEMA said "${said}"` : " (KSHEMA showed no message)"}`);
   }
-  const note = again
+  const note = resend
+    ? "Customer consent link sent again. Click Release after the customer confirms it with the OTP"
+    : again
     ? "Customer consent is still pending at KSHEMA. The link was sent earlier and was not sent again. Click Release after the customer confirms it with the OTP"
     : "Customer consent link sent to the customer's mobile. Click Release after the customer confirms it with the OTP";
   await markStage(data, "payment", "pending", { note, consentLinkSentAt: sentAt, ...(said ? { consentAnswer: said } : {}) }, { jobId, MongoClient });

@@ -600,6 +600,8 @@ async function fillKshemaForm(data = {}) {
     hadError = !(outcome && outcome.success === true);
     // A Hold is not a failure: the window is closed and its profile deleted, so Release starts with a fresh login.
     if (isHoldStop(outcome)) hadError = false;
+    // Waiting for the customer's consent OTP is not a failure either (kshemaConsent.js): the window closes, Release logs in afresh.
+    if (outcome && outcome.waitingForConsent === true) hadError = false;
     const browserLeftOpen = shouldKeepBrowserOpen(hadError);
     const result = { ...outcome, browserLeftOpen };
     // The finally below closes the window when it is not kept: a sentence saying "left open on screen" would be false.
@@ -1613,6 +1615,24 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     // Done = the payment page was reached (the QR is the customer's to pay); a failure is recorded with its reason.
     const paymentStage = paymentStageOf(paymentResult);
     await markStage(data, "payment", paymentStage.status, paymentStage.extra, { jobId }); // step 3
+
+    // The customer has still to confirm KSHEMA's consent link with the OTP (kshemaConsent.js): this is WAITING, not an error -
+    // no red line, no failure screenshot, no failure status. The run ends calmly; the job is parked ("hold") until Release.
+    if (paymentResult.waitingForConsent === true) {
+      log("⏸️  " + paymentResult.error);
+      return {
+        success: false,
+        inProgress: true,
+        waitingForConsent: true,
+        stage: "consent-wait",
+        retryable: false,
+        error: paymentResult.error,
+        loggedIn: true,
+        twoWheelerOpened: true,
+        browserLeftOpen: false,
+        _jobBrowser: jobBrowser,
+      };
+    }
 
     if (!paymentResult.ok) {
       err(paymentResult.error);

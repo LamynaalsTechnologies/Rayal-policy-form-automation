@@ -260,7 +260,15 @@ function paymentStageOf(paymentResult) {
     return { status: "failed", extra: { mode: "wallet", error: noColon(r.error || "The CD Balance option could not be used") } };
   }
   if (!r.ok || !r.paymentUrl) {
-    return { status: "failed", extra: { error: noColon(r.error || "The payment page was not reached") } };
+    // A failure AFTER the consent link was sent keeps that fact: this write replaces the whole step, and a re-run that no
+    // longer knows the link was sent would send the customer a second one (kshemaConsent.js).
+    return {
+      status: "failed",
+      extra: {
+        error: noColon(r.error || "The payment page was not reached"),
+        ...(r.consentLinkSentAt ? { consentLinkSentAt: r.consentLinkSentAt } : {}),
+      },
+    };
   }
   return {
     status: "completed",

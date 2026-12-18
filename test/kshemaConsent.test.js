@@ -20,7 +20,7 @@ async function quiet(fn) {
 }
 
 /** One run on a page. Answers what happened: the result or the stop, the clicks, the stage writes, the job writes. */
-async function run({ text = null, pay = false, send = true, sendEnabled = true, toast = null, dialog = "", sentAt = null, holdable = true, env = {}, dbFails = false } = {}) {
+async function run({ text = null, pay = false, send = true, sendEnabled = true, toast = null, dialog = "", sentAt = null, holdable = true, env = {}, dbFails = false, resend = false } = {}) {
   const seen = { clicks: 0, marks: [], job: [] };
   let t = 0;
   const el = (enabled = true, words = "") => ({ isDisplayed: async () => true, isEnabled: async () => enabled, getText: async () => words });
@@ -46,7 +46,7 @@ async function run({ text = null, pay = false, send = true, sendEnabled = true, 
     collection: { updateOne: async (q, u) => { seen.job.push({ q, u }); return { matchedCount: holdable ? 1 : 0 }; } },
   };
   try {
-    seen.result = await quiet(() => passCustomerConsent(driver, { _id: "p1", _jobId: "j1" }, deps));
+    seen.result = await quiet(() => passCustomerConsent(driver, { _id: "p1", _jobId: "j1", ...(resend ? { _consentResend: true } : {}) }, deps));
   } catch (e) {
     seen.stop = e;
   }
@@ -139,3 +139,54 @@ for (const file of ["fullPolicycompany/kshemaForm.js", "multiCompany/tpCompany/k
     if (file.startsWith("full")) assert.match(src, /const briskDecision = !consent\.ok\s*\? \{ create: false/);
   });
 }
+
+test("a stop AFTER the link was sent keeps the sent time, so a re-run never sends a second link", async () => {
+  const sentAt = new Date("2026-12-16T05:00:00Z");
+  const r = await run({ sentAt }); // neither the consent page nor Make Payment on the page
+  assert.equal(r.result.ok, false);
+  assert.equal(r.result.consentLinkSentAt, sentAt);
+  const stage = ks.paymentStageOf(r.result);
+  assert.equal(stage.status, "failed");
+  assert.equal(stage.extra.consentLinkSentAt, sentAt, "the failed record still carries it");
+});
+
+test("a box the automation does not know after Send Consent Link counts as sent (pressed once, never again)", async () => {
+  const r = await run({ text: PENDING, dialog: "Something unexpected happened" });
+  assert.equal(r.clicks, 1);
+  assert.equal(r.result.ok, false);
+  assert.ok(r.result.consentLinkSentAt instanceof Date);
+  assert.ok(ks.paymentStageOf(r.result).extra.consentLinkSentAt instanceof Date);
+});
+
+test("KSHEMA says it did not send the link -> not counted as sent (a later run may press)", async () => {
+  const r = await run({ text: PENDING, toast: { text: "Mobile: invalid", isError: true } });
+  assert.equal(r.result.ok, false);
+  assert.equal(r.result.consentLinkSentAt, undefined);
+});
+
+test("Send again, link sent earlier and still pending -> pressed once more, the new sent time is noted, held for a fresh wait", async () => {
+  const sentAt = new Date("2026-12-16T05:00:00Z");
+  const r = await run({ text: PENDING, sentAt, resend: true, toast: { text: "Consent link sent: OK", isError: false } });
+  assert.equal(r.clicks, 1);
+  assert.ok(isHoldStop(r.stop));
+  assert.ok(r.marks[0].consentLinkSentAt instanceof Date && r.marks[0].consentLinkSentAt > sentAt, "a NEW sent time");
+  assert.match(r.stop.message, /sent again/);
+});
+
+test("Send again but the customer has already confirmed -> nothing is sent, straight on to the payment", async () => {
+  const r = await run({ text: GIVEN, pay: true, sentAt: new Date("2026-12-16T05:00:00Z"), resend: true });
+  assert.deepEqual(r.result, { ok: true });
+  assert.equal(r.clicks, 0);
+});
+
+test("a plain check (no resend flag) never presses the link again", async () => {
+  const r = await run({ text: PENDING, sentAt: new Date("2026-12-16T05:00:00Z") });
+  assert.equal(r.clicks, 0);
+});
+
+test("Check only, the customer has confirmed -> the run goes on to the payment and never touches Send Consent Link", async () => {
+  const r = await run({ text: GIVEN, pay: true, sentAt: new Date("2026-12-16T05:00:00Z") }); // no resend flag
+  assert.deepEqual(r.result, { ok: true });
+  assert.equal(r.clicks, 0);
+  assert.equal(r.marks.length + r.job.length, 0, "nothing written, nothing held");
+});
