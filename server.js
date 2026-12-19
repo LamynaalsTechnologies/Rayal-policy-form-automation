@@ -193,14 +193,11 @@ if (isRecordingEnabled()) {
   // strand the running job's frames (~16 MB each) until the next startup.
   // 'exit' is the backstop that catches paths the signals miss; both are
   // synchronous, so they still run as the process goes down.
-  const stopAndClean = (signal) => {
-    console.log(`\n🛑 ${signal} received — cleaning up recordings...`);
-    shutdownRecordings();
-    process.exit(0);
-  };
-  process.once("SIGINT", () => stopAndClean("SIGINT"));
-  process.once("SIGTERM", () => stopAndClean("SIGTERM"));
-  process.once("SIGHUP", () => stopAndClean("SIGHUP"));
+  // 2026-12-19: this handler used to call process.exit(0) itself. It runs BEFORE gracefulShutdown (below, registered later),
+  // so the exit came first and the running job was never put back: after a Ctrl-C / pm2 stop / Server Control stop the
+  // policy list kept showing "In progress" for a job nobody was running. It now only cleans the recordings; the one
+  // shutdown that releases the jobs and exits is gracefulShutdown (SIGHUP is routed to it as well).
+  process.on("SIGHUP", () => void gracefulShutdown("SIGHUP"));
   process.on("exit", () => shutdownRecordings());
 }
 
@@ -526,10 +523,19 @@ const JOB_STATUS = {
 // profiles are reclaimed by startup cleanup + the orphan sweep.
 // ---------------------------------------------------------------------------
 let shuttingDown = false;
+const SHUTDOWN_MAX_MS = 4000;
 const gracefulShutdown = async (signal) => {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`\n[Shutdown] ${signal} received — releasing in-flight jobs...`);
+  // never leave the process hanging: a database that does not answer must not keep it alive (pm2 kills it after a moment anyway)
+  const exitTimer = setTimeout(() => process.exit(0), SHUTDOWN_MAX_MS);
+  if (typeof exitTimer.unref === "function") exitTimer.unref();
+  try {
+    shutdownRecordings(); // the recording frames of the running job (synchronous, as before)
+  } catch (err) {
+    console.error("[Shutdown] recording cleanup:", err.message);
+  }
   try {
     if (jobQueueCollection) {
       const res = await jobQueueCollection.updateMany(
