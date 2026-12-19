@@ -13,6 +13,8 @@ const { isAutomationStop, stoppedResult } = require("../automationStopper");
 
 const ROOT = path.join(__dirname, "..");
 const silent = () => {};
+// 2026-12-19: a job WITHOUT parts (every single-company policy) is stopped by a Hold like any other
+const legacyJob = { _id: "L1", holdRequested: { at: new Date(), by: "u1" } };
 const jobsWith = (doc) => ({
   async findOne(filter) {
     if (!doc) return null;
@@ -51,10 +53,9 @@ test("stopIfHeld: a hold request on THIS job stops the run (an automation stop, 
   assert.equal(isHoldStop(result), true, "and the result it becomes");
 });
 
-test("stopIfHeld: no request, no job id, an old-shape job, a failed read, or the switch off = the run goes on", async () => {
+test("stopIfHeld: no request, no job id, a failed read, or the switch off = the run goes on", async () => {
   await stopIfHeld({ _jobId: "j1" }, "x", { collection: jobsWith({ _id: "j1", parts: [] }), log: silent, env: {} });
   await stopIfHeld({}, "x", { collection: jobsWith({ holdRequested: {}, parts: [] }), log: silent, env: {} });
-  await stopIfHeld({ _jobId: "j1" }, "x", { collection: jobsWith({ _id: "j1", holdRequested: {} }), log: silent, env: {} });
   await stopIfHeld({ _jobId: "j1" }, "x", { collection: { findOne: async () => { throw new Error("down"); } }, log: silent, env: {} });
   await stopIfHeld({ _jobId: "j1" }, "x", {
     collection: jobsWith({ _id: "j1", parts: [], holdRequested: {} }),
@@ -172,4 +173,16 @@ test("real form: Hold pressed -> stops right after the login, window closed WITH
       else delete require.cache[p];
     }
   }
+});
+
+test("2026-12-19: a job WITHOUT parts (a single-company policy) is stopped by the Hold too", async () => {
+  const collection = jobsWith(legacyJob);
+  assert.deepEqual(await holdRequestOf("L1", { collection }), legacyJob.holdRequested);
+  let caught = null;
+  try {
+    await stopIfHeld({ _jobId: "L1" }, "before the KYC", { collection, log: silent, env: {} });
+  } catch (e) {
+    caught = e;
+  }
+  assert.ok(isAutomationStop(caught) && isHoldStop(caught));
 });

@@ -237,6 +237,7 @@ const { fillKshemaForm } = require("./fullPolicycompany/kshemaForm");
 const { resolveMultiCompanyHandler } = require("./multiCompany/registry");
 const { assertMultiCompanyEnabled } = require("./multiCompany/common/featureGate");
 const { isAutomationStop, stoppedResult } = require("./automationStopper");
+const { isHoldStop } = require("./lib/holdStop");
 // Defines the global `Breaker` (.env: BREAKER_ENABLED / BREAKER_STOP_AT) for every flow and handler.
 require("./breaker");
 const { extractCaptchaText } = require("./Captcha");
@@ -1528,6 +1529,40 @@ const dispatchBundled = async (
  * A legacy (no-parts) job's run, with its run record (lib/runHistory.js): runPolicyJobOnce opens the record; this closes
  * it with the job's status after the run, whichever of the many outcome writes below set it.
  */
+/**
+ * A run of a job WITHOUT parts (every single-company policy) that was stopped by the operator's Hold (2026-12-19, the owner: "Hold
+ * takes 20 seconds, make it fast for every company"). Before, only a job with parts was ever stopped live - a single-company
+ * run ignored the Hold until it ended by itself, so the backend waited its 20 seconds and gave up. Same outcome as a part's
+ * (lib/partRunner.js): no attempt counted, nothing in the Errors list, the job ON HOLD in this one write (Release continues
+ * from the last finished step); a stop with no request on the job (nobody asked) just goes back to pending.
+ */
+const putLegacyJobOnHold = async (job, processingTimeMs, text) => {
+  const now = new Date();
+  const fresh = await jobQueueCollection.findOne({ _id: job._id }, { projection: { holdRequested: 1, status: 1 } });
+  const request = fresh && fresh.holdRequested;
+  const note = "held by operator — the run stopped for it";
+  if (request) {
+    await jobQueueCollection.updateOne(
+      { _id: job._id },
+      {
+        $set: { status: JOB_STATUS.HOLD, heldAt: now, heldBy: request.by || null, processingTimeMs },
+        $unset: { holdRequested: "", lastHeartbeatAt: "", nextRetryAt: "" },
+        $push: { statusHistory: { from: JOB_STATUS.PROCESSING, to: JOB_STATUS.HOLD, note, kind: "held", by: request.by || null, timestamp: now } },
+      }
+    );
+  } else {
+    await jobQueueCollection.updateOne(
+      { _id: job._id },
+      {
+        $set: { status: JOB_STATUS.PENDING, nextRetryAt: now, processingTimeMs },
+        $unset: { lastHeartbeatAt: "" },
+        $push: { statusHistory: { from: JOB_STATUS.PROCESSING, to: JOB_STATUS.PENDING, note: text || "stopped without a hold request", timestamp: now } },
+      }
+    );
+  }
+  console.log(`⏸️  ${request ? "ON HOLD" : "back to pending"} - ${job.formData && job.formData.firstName} (ID: ${job._id}), stopped in ${(processingTimeMs / 1000).toFixed(1)}s`);
+};
+
 const runPolicyJob = async (rawJob) => {
   try {
     return await runPolicyJobOnce(rawJob);
@@ -1852,6 +1887,11 @@ const runPolicyJobOnce = async (rawJob) => {
       });
 
     } else {
+      // ⏸️ The operator's Hold stopped this run (lib/holdStop.js): not a failure, no attempt, job on hold.
+      if (isHoldStop(result)) {
+        await putLegacyJobOnHold(job, processingTimeMs, result.error);
+        return;
+      }
       // ⏳ KSHEMA is waiting for the CUSTOMER's consent (OTP) - not a failure and not a hold. The job goes back to "pending"
       // with its next check an hour away (KSHEMA_CONSENT_CHECK_MINUTES): the queue starts it by itself then, the run only
       // LOOKS at the consent page (the link is never sent twice) and goes on to the payment once the customer has agreed.
@@ -2151,6 +2191,11 @@ const runPolicyJobOnce = async (rawJob) => {
     // reached a deliberate stopping point — so it is recorded the same calm way
     // a module returning { inProgress: true } is, and no red banner is printed.
     if (isAutomationStop(e)) {
+      if (isHoldStop(e)) {
+        // the Hold's give-up (lib/stallWatch.js guard) or a refusal that reached here: the same calm outcome as a returned hold
+        await putLegacyJobOnHold(job, processingTimeMs, e.message);
+        return;
+      }
       const stopped = stoppedResult(e);
       console.log(`\n${'⏸️ '.repeat(23)}`);
       console.log(`${queueName} ⏸️  STOPPED at a deliberate stopping point for ${job.formData.firstName}`);
