@@ -1132,7 +1132,17 @@ function setAllButLastInPage(el, prefix, fullLength) {
   var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
   setter.call(el, prefix);
   el.dispatchEvent(new Event("input", { bubbles: true }));
-  if (el.value === prefix) return { used: true };
+  if (el.value === prefix) {
+    // The caret goes to the END. A box the page re-draws after the input event can leave the caret at the START, and the
+    // key typed next then lands IN FRONT of the text ("0ME4JK44...": the chassis number found on the server, 2026-12-19).
+    try {
+      el.focus();
+      el.setSelectionRange(prefix.length, prefix.length);
+    } catch (e) {
+      /* a box type that has no caret: nothing to place */
+    }
+    return { used: true };
+  }
   // the page changed it (an uppercase / format handler): empty the box again, so the key-by-key typing that follows
   // starts from an empty box exactly as before - never on top of the changed text (found in real Chrome, 2026-12-09)
   setter.call(el, "");
@@ -1155,6 +1165,52 @@ async function fillAllButLast(driver, el, text) {
   } catch (e) {
     if (isAutomationStop(e)) throw e;
     return false; // could not run in the page: key by key, as before
+  }
+}
+
+/**
+ * In the page: tell the page the box is empty - the native value setter + one "input" event, the way Angular hears typing.
+ * WebDriver's clear() empties the box WITHOUT an input event, so the page's own copy of the value (its form control) still
+ * holds the old text, and the page puts it back as soon as the box is touched again. That is how a chassis number that
+ * did not land the first time came back as "0ME4JK442LTW076570ME4JK44" on every retry (found on the server, 2026-12-19).
+ */
+function emptyBoxInPage(el) {
+  if (!el || el.tagName !== "INPUT") return { used: false };
+  var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  setter.call(el, "");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  return { used: true, left: el.value }; // what the page left in the box (nothing, when it obeyed)
+}
+
+/**
+ * Empty a text box so the PAGE knows it is empty (see emptyBoxInPage), then make sure the box really is. A box that still
+ * holds something gets what a person does: select all, delete (real keys, which the page always hears).
+ */
+async function emptyTheBox(driver, element) {
+  await element.clear();
+  let left = null; // null = not known (the page could not be asked)
+  try {
+    const r = await driver.executeScript(emptyBoxInPage, element);
+    if (r && r.used === true) left = r.left || "";
+  } catch (e) {
+    if (isAutomationStop(e)) throw e;
+    // could not run in the page: the box is read below
+  }
+  if (left === null) left = await element.getAttribute("value");
+  if (left) {
+    await element.sendKeys(Key.chord(Key.CONTROL, "a"), Key.BACK_SPACE);
+  }
+}
+
+/** The whole value in at once (the last try of typeIntoField). true = it went in, false = type it key by key. */
+async function fillAllAtOnce(driver, el, text) {
+  if (!fastTypingEnabled()) return false;
+  try {
+    const r = await driver.executeScript(setAllButLastInPage, el, text, text.length);
+    return !!(r && r.used === true);
+  } catch (e) {
+    if (isAutomationStop(e)) throw e;
+    return false;
   }
 }
 
@@ -1220,10 +1276,13 @@ async function typeIntoField(driver, selectors, value, label, opts = {}) {
 
     try {
       await clickElement(driver, found.element, `the "${label}" box`);
-      await found.element.clear();
-      // first try: all but the last character at once, the last one typed (speed round 5); a later try = key by key
+      await emptyTheBox(driver, found.element);
+      // first try: all but the last character at once, the last one typed (speed round 5); the second = key by key;
+      // the last = the whole value in at once, no key at all (so a box that misplaces the caret cannot garble it)
       if (attempt === 1 && (await fillAllButLast(driver, found.element, text))) {
         await found.element.sendKeys(text.slice(-1));
+      } else if (attempt === 3 && (await fillAllAtOnce(driver, found.element, text))) {
+        // in; the read-back below decides
       } else {
         await found.element.sendKeys(text);
       }
@@ -1799,6 +1858,9 @@ module.exports = {
   typeIntoField,
   fastTypingEnabled,
   setAllButLastInPage,
+  emptyBoxInPage,
+  emptyTheBox,
+  fillAllAtOnce,
   fillAllButLast,
   readMatSelectValue,
   findVisible,

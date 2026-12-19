@@ -59,6 +59,7 @@ function driverFor(el, extra = {}) {
       now += ms;
     },
     async executeScript(script) {
+      if (script === fields.emptyBoxInPage) return { used: true, left: "" }; // the page obeyed: no extra read of the box
       if (/scrollIntoView/.test(script)) return null;
       if (extra.executeScript) return extra.executeScript.apply(this, arguments);
       return { element: el, index: 0 }; // findFirstShown
