@@ -2487,8 +2487,8 @@ db.once("open", async () => {
   }
 
   // RELIANCE CHECK (owner, 2026-12-11; lib/relianceCheckJob.js): the Check button on a client's Reliance card. Not a
-  // policy: one at a time on this server, only while a browser window is free, and it counts as a Reliance window while
-  // it runs so policy jobs never open more windows than allowed.
+  // policy: up to RELIANCE_CHECK_MAX at a time on this server, and it has its own window count
+  // (RELIANCE_CHECK_MAX, default 2) and does not use the policy windows.
   {
     const relianceCheck = require("./lib/relianceCheckJob");
     const sm = require("./sessionManager");
@@ -2516,18 +2516,42 @@ db.once("open", async () => {
       {
         intervalMs: 10000,
         workerId: `${require("os").hostname()}:${process.pid}`,
-        canStart: () => activeRelianceJobs < MAX_PARALLEL_JOBS,
-        onStart: (job) => {
-          activeRelianceJobs++;
-          console.log(`[Reliance Check] Starting check ${job._id} for client ${job.clientId}; active=${activeRelianceJobs}`);
-        },
-        onEnd: () => {
-          activeRelianceJobs--;
-          void processRelianceQueue();
-        },
+        // Owner (2026-12-19): a Check has its OWN window count (RELIANCE_CHECK_MAX, default 2) - the policy window limit
+        // neither stops it nor is used by it
+        onStart: (job) => console.log(`[Reliance Check] Starting check ${job._id} for client ${job.clientId}`),
       }
     );
     console.log("[Reliance Check] Waiting for Check presses (every 10s)");
+  }
+
+  // PORTAL CHECK (owner, 2026-12-19; lib/portalCheckJob.js): the Check button of the Vehicle Model page's Add dialog - logs in to
+  // Reliance / KSHEMA / National with the client's own login and keeps the window open, waiting for the next step. Not a policy;
+  // its own small window limit (PORTAL_CHECK_MAX, default 2); a client whose policy run is going on now waits.
+  {
+    const portalCheck = require("./lib/portalCheckJob");
+    const sm = require("./sessionManager");
+    portalCheck.startPortalCheckPoller(
+      {
+        collection: () => (db.readyState === 1 ? db.collection(portalCheck.COLLECTION) : null),
+        workerCollection: () => (db.readyState === 1 ? db.collection(portalCheck.WORKER_COLLECTION) : null),
+        resolvePortalCredentials,
+        createRelianceJobBrowser: sm.createRelianceJobBrowser,
+        cleanupJobBrowser: sm.cleanupJobBrowser,
+        performLogin: sm.performLogin,
+        fillKshemaForm,
+        fillNationalForm,
+        busyClientIds: async () =>
+          jobQueueCollection
+            ? (await jobQueueCollection.distinct("formData.clientId", { status: JOB_STATUS.PROCESSING })).map(String)
+            : [],
+      },
+      {
+        intervalMs: 10000,
+        workerId: `${require("os").hostname()}:${process.pid}`,
+        onStart: (job) => console.log(`[Portal Check] Starting ${job.provider} check ${job._id} for client ${job.clientId}`),
+      }
+    );
+    console.log("[Portal Check] Waiting for Check presses (every 10s)");
   }
 
   // PERIODIC SWEEP: every QUEUE_POLL_INTERVAL_MS, look for pending jobs and

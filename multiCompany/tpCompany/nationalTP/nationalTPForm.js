@@ -1832,6 +1832,12 @@ async function fillNationalForm(
         throw new Error("National login failed - still on login page after login attempt");
       }
       console.log(`✅ [${jobId}] Login successful!`);
+      // Portal Check (lib/portalCheckJob.js, the Vehicle Model page's Check button): the login is all that is asked. The check
+      // keeps this logged-in window for as long as it is open; when it ends, the flow ends and the window is closed below.
+      if (typeof data.afterLogin === "function") {
+        await data.afterLogin(driver);
+        return { success: true, stage: "logged-in", loggedInOnly: true };
+      }
     } catch (loginError) {
       console.error(`❌ [${jobId}] Login failed:`, loginError.message);
       throw loginError;

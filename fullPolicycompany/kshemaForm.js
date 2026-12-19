@@ -916,6 +916,13 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     log("✅ LOGGED IN — the portal accepted the credentials.");
     debug(`   Now on: ${finalUrl}`);
 
+    // Portal Check (lib/portalCheckJob.js, the Vehicle Model page's Check button): the login is all that is asked. The check
+    // keeps this logged-in window for as long as it is open; when it ends, the flow ends and the window is closed below.
+    if (typeof data.afterLogin === "function") {
+      await data.afterLogin(driver);
+      return { success: true, stage: "logged-in", loggedInOnly: true };
+    }
+
     // ── The three steps ────────────────────────────────────────────────────
     // A step an earlier run finished is not done again (fullPolicycompany/kshema/kshemaStages.js). Hold stops the
     // run only at these top-level points — a stop thrown inside a helper's try/catch would be swallowed there.

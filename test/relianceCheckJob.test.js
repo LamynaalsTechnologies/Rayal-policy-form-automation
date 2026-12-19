@@ -352,3 +352,40 @@ test("logoutPortal: clicks Logout and waits for the login page; never throws", a
   assert.equal(await rc.logoutPortal(drv, { sleep: async () => {} }), true);
   assert.equal(await rc.logoutPortal({ executeScript: async () => { throw new Error("window gone"); } }), false);
 });
+
+test("Check windows have their own count: two run side by side, a third waits, the policy limit is not asked", async () => {
+  let claimed = 0;
+  let release;
+  const gate = new Promise((r) => (release = r));
+  const jobs = {
+    findOneAndUpdate: async () => ({ _id: `c${++claimed}`, clientId: "65a343220a6016a8f93424e7" }),
+    updateOne: async () => ({}),
+  };
+  const workers = { updateOne: async () => {} };
+  const started = [];
+  let policyAsked = 0;
+  const p = rc.startRelianceCheckPoller(
+    {
+      collection: jobs,
+      workerCollection: workers,
+      // a check that stays open until released
+      resolvePortalCredentials: async () => {
+        await gate;
+        throw new Error("no login");
+      },
+    },
+    { intervalMs: 60000, max: 2, canStart: () => (policyAsked++, true), onStart: (j) => started.push(j._id) }
+  );
+  await new Promise((r) => setTimeout(r, 30));
+  await p.tick();
+  await p.tick();
+  await p.tick();
+  assert.equal(started.length, 2, "only two windows at a time");
+  release();
+  await new Promise((r) => setTimeout(r, 50));
+  await p.tick();
+  assert.ok(started.length >= 3, "a window freed -> the next check starts");
+  p.stop();
+  assert.equal(rc.maxCheckWindows({}), 2);
+  assert.equal(rc.maxCheckWindows({ RELIANCE_CHECK_MAX: "3" }), 3);
+});
