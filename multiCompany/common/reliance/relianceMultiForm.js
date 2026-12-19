@@ -1135,6 +1135,7 @@ function beautifyError(error) {
 // Verified Kendo autocomplete fill (Make/Model, RTO city): lib/kendoAutocomplete.js - waits for late lists, ignores "No data" lines,
 // searches again when the list stays empty, never picks a line that is not the wanted one, and says which case it was.
 const { selectKendoAutocomplete } = require("../../../lib/kendoAutocomplete");
+const { fillRelianceRto } = require("../../../lib/relianceRtoPick"); // RTO box: "<city>|<code>" with the hyphen, nearest city as the fallback
 
 async function fillRelianceMultiForm( // [MC] 6
   // data = { username: "TNAGAR2W", password: "Pass@123" }
@@ -2016,12 +2017,12 @@ async function fillRelianceMultiForm( // [MC] 6
         // RTO City Location autocomplete (verified with retries — the old blind
         // first-item click was silently missing the selection ~2/10 runs)
         console.log("Filling RTO city location...");
-        await selectKendoAutocomplete(
-          driver,
-          "RTOCityLocation",
-          String(data.rtoCityLocation || "coimbatore"),
-          { label: "RTO city" }
-        );
+        // code with its hyphen + the policy's city ("aranthangi|tn-55"), the nearest city when Reliance spells it another way (lib/relianceRtoPick.js)
+        await fillRelianceRto(driver, data, { By, until });
+
+        // Owner's break: stop right after the RTO is filled so it can be checked by eye.
+        // Does nothing unless .env has BREAKER_ENABLED=true and BREAKER_STOP_AT includes "stopthis-location".
+        Breaker.checkpoint("stopthis-location");
 
         // Engine Number
         console.log("Filling engine number...");

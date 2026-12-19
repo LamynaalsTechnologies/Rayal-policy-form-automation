@@ -1,0 +1,1447 @@
+{
+ "builtAt": "2026-12-19T07:29:54.798Z",
+ "rows": [
+  {
+   "RTOCode": "PY01",
+   "city": "PONDICHERRY",
+   "Region": "",
+   "kshemaCity": "PONDICHERRY",
+   "kshema": "PY01-PONDICHERRY",
+   "reliance": "Pondicherry | PY-01",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "PY02",
+   "city": "KARAIKAL",
+   "Region": "",
+   "kshemaCity": "KARAIKAL",
+   "kshema": "PY02-KARAIKAL",
+   "reliance": "Karaikal | PY-02",
+   "national": "KARAIKAL",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "PY03",
+   "city": "MAHE",
+   "Region": "",
+   "kshemaCity": "MAHE",
+   "kshema": "PY03-MAHE",
+   "reliance": "Mahe | PY-03",
+   "national": "MAHE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "PY04",
+   "city": "YANAM",
+   "Region": "",
+   "kshemaCity": "YANAM",
+   "kshema": "PY04-YANAM",
+   "reliance": "Yanam | PY-04",
+   "national": "YANAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "PY05",
+   "city": "OULGARET",
+   "Region": "",
+   "kshemaCity": "OULGARET",
+   "kshema": "PY05-OULGARET",
+   "reliance": "Oulgaret | PY-05",
+   "national": "OULGARET",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN01",
+   "city": "CHENNAI",
+   "Region": "CENTRAL",
+   "kshemaCity": "CHENNAI CENTRAL",
+   "kshema": "TN01-CHENNAI CENTRAL",
+   "reliance": "Chennai Central (Ayanavaram) | TN-01",
+   "national": "CHENNAI - CENTRAL",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN02",
+   "city": "CHENNAI",
+   "Region": "NORTH WEST",
+   "kshemaCity": "CHENNAI NORTHWEST",
+   "kshema": "TN02-CHENNAI NORTHWEST",
+   "reliance": "Chennai North West Anna Nagar | TN-02",
+   "national": "CHENNAI - NORTH WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN03",
+   "city": "CHENNAI",
+   "Region": "NORTH EAST",
+   "kshemaCity": "CHENNAI NORTH EAST",
+   "kshema": "TN03-CHENNAI NORTH EAST",
+   "reliance": "CHENNAI NORTH EAST (TONDIARPET) | TN-03",
+   "national": "CHENNAI - NORTH EAST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN04",
+   "city": "CHENNAI",
+   "Region": "EAST",
+   "kshemaCity": "CHENNAI EAST",
+   "kshema": "TN04-CHENNAI EAST",
+   "reliance": "Chennai East (Basin Bridge) | TN-04",
+   "national": "CHENNAI - EAST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN05",
+   "city": "CHENNAI",
+   "Region": "NORTH",
+   "kshemaCity": "CHENNAI NORTH",
+   "kshema": "TN05-CHENNAI NORTH",
+   "reliance": "Chennai North | TN-05",
+   "national": "CHENNAI - NORTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN06",
+   "city": "CHENNAI",
+   "Region": "SOUTH EAST",
+   "kshemaCity": "CHENNAI SOUTHEAST",
+   "kshema": "TN06-CHENNAI SOUTHEAST",
+   "reliance": "Chennai (Mandaveli) | TN-06",
+   "national": "CHENNAI - SOUTH EAST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN07",
+   "city": "CHENNAI",
+   "Region": "SOUTH",
+   "kshemaCity": "CHENNAI SOUTH",
+   "kshema": "TN07-CHENNAI SOUTH",
+   "reliance": "Chennai South (Thiruvanmiyur) | TN-07",
+   "national": "CHENNAI - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN09",
+   "city": "CHENNAI",
+   "Region": "WEST",
+   "kshemaCity": "CHENNAI WEST",
+   "kshema": "TN09-CHENNAI WEST",
+   "reliance": "Chennai West | TN-09",
+   "national": "CHENNAI - WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN10",
+   "city": "CHENNAI",
+   "Region": "SOUTH WEST",
+   "kshemaCity": "CHENNAI SOUTHWEST",
+   "kshema": "TN10-CHENNAI SOUTHWEST",
+   "reliance": "Chennai South West (Sai Nagar) | TN-10",
+   "national": "CHENNAI - SOUTH WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN11",
+   "city": "TAMBARAM WEST",
+   "Region": "",
+   "kshemaCity": "TAMBARAM WEST",
+   "kshema": "TN11-TAMBARAM WEST",
+   "reliance": "Tambaram | TN-11",
+   "national": null,
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN12",
+   "city": "POONAMALLEE",
+   "Region": "",
+   "kshemaCity": "POONAMALLE",
+   "kshema": "TN12-POONAMALLE",
+   "reliance": "Poonamalee | TN-12",
+   "national": "POONAMALLEE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN13",
+   "city": "AMBATTUR",
+   "Region": "",
+   "kshemaCity": "AMBATTUR",
+   "kshema": "TN13-AMBATTUR",
+   "reliance": "Ambattur | TN-13",
+   "national": "AMBATTUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN14",
+   "city": "SHOLINGANALLUR",
+   "Region": "",
+   "kshemaCity": "SHOLINGANALLUR",
+   "kshema": "TN14-SHOLINGANALLUR",
+   "reliance": "Sholinganallur | TN-14",
+   "national": "SHOLINGANALLUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN15",
+   "city": "KALLAKURICHI",
+   "Region": "",
+   "kshemaCity": "KALLAKURICHI",
+   "kshema": "TN15-KALLAKURICHI",
+   "reliance": "Kallakurichi | TN-15",
+   "national": "KALLAKURICHI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN15",
+   "city": "ULUNDURPET",
+   "Region": "",
+   "kshemaCity": "ULUNDURPET",
+   "kshema": "TN15-ULUNDURPET",
+   "reliance": "Ulundurpet | TN-15",
+   "national": "ULUNDURPET",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN16",
+   "city": "GINGEE",
+   "Region": "",
+   "kshemaCity": "GINGEE",
+   "kshema": "TN16-GINGEE",
+   "reliance": "Gingee | TN-16",
+   "national": "GINGEE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN16",
+   "city": "TINDIVANAM",
+   "Region": "",
+   "kshemaCity": "TINDIVANAM",
+   "kshema": "TN16-TINDIVANAM",
+   "reliance": "Tindivanam | TN-16",
+   "national": "TINDIVANAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN18",
+   "city": "REDHILLS",
+   "Region": "",
+   "kshemaCity": "REDHILLS",
+   "kshema": "TN18-REDHILLS",
+   "reliance": "SENGUNDRAM | TN-18",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN19",
+   "city": "CHENGALPATTU",
+   "Region": "",
+   "kshemaCity": "CHENGALPATTU",
+   "kshema": "TN19-CHENGALPATTU",
+   "reliance": "Chengalpattu | TN-19",
+   "national": "CHENGALPATTU",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN19",
+   "city": "MADHURANTHAGAM",
+   "Region": "",
+   "kshemaCity": "MADHURANTHAGAM",
+   "kshema": "TN19-MADHURANTHAGAM",
+   "reliance": "Madurantakam | TN-19Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN20",
+   "city": "TIRUVALLUR",
+   "Region": "",
+   "kshemaCity": "TIRUVALLUR",
+   "kshema": "TN20-TIRUVALLUR",
+   "reliance": "Tiruvallur | TN-20",
+   "national": "TIRUVALLUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN21",
+   "city": "SRIPERUMBUDUR",
+   "Region": "",
+   "kshemaCity": "SRIPERUMBUDUR",
+   "kshema": "TN21-SRIPERUMBUDUR",
+   "reliance": "Sriperumbudur | TN-21",
+   "national": "SRIPERUMBUDUR",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN21",
+   "city": "KANCHEEPURAM",
+   "Region": "",
+   "kshemaCity": "KANCHEEPURAM",
+   "kshema": "TN21-KANCHEEPURAM",
+   "reliance": "Kanchipuram | TN-21",
+   "national": "KANCHEEPURAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN22",
+   "city": "MEENAMBAKKAM",
+   "Region": "",
+   "kshemaCity": "MEENAMBAKKAM",
+   "kshema": "TN22-MEENAMBAKKAM",
+   "reliance": "Meenambakkam | TN-22",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN23",
+   "city": "VELLORE",
+   "Region": "",
+   "kshemaCity": "VELLORE",
+   "kshema": "TN23-VELLORE",
+   "reliance": "Vellore | TN-23",
+   "national": "VELLORE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN23",
+   "city": "T-GUDIYATHAM",
+   "Region": "",
+   "kshemaCity": "T-GUDIYATHAM",
+   "kshema": "TN23T-GUDIYATHAM",
+   "reliance": "Gudiyatham Gudiyatham | TN-23T",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN24",
+   "city": "KRISHNAGIRI",
+   "Region": "",
+   "kshemaCity": "KRISHNAGIRI",
+   "kshema": "TN24-KRISHNAGIRI",
+   "reliance": "Krishnagiri | TN-24",
+   "national": "KRISHNAGIRI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN25",
+   "city": "CHEYYAR",
+   "Region": "",
+   "kshemaCity": "CHEYYAR",
+   "kshema": "TN25-CHEYYAR",
+   "reliance": "Cheyyar | TN-25",
+   "national": "CHEYYAR",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN25",
+   "city": "TIRUVANNAMALAI",
+   "Region": "",
+   "kshemaCity": "TIRUVANNAMALAI",
+   "kshema": "TN25-TIRUVANNAMALAI",
+   "reliance": "Thiruvannamalai | TN-25",
+   "national": "TIRUVANNAMALAI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN27",
+   "city": "SALEM",
+   "Region": "",
+   "kshemaCity": "SALEM",
+   "kshema": "TN27-SALEM",
+   "reliance": "Salem | TN-27",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN28",
+   "city": "NAMAKKAL NORTH",
+   "Region": "",
+   "kshemaCity": "NAMAKKAL NORTH",
+   "kshema": "TN28-NAMAKKAL NORTH",
+   "reliance": "Namakkal | TN-28",
+   "national": "NAMAKKAL NORTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN29",
+   "city": "DHARMAPURI",
+   "Region": "",
+   "kshemaCity": "DHARMAPURI",
+   "kshema": "TN29-DHARMAPURI",
+   "reliance": "Dharmapuri | TN-29",
+   "national": "DHARMAPURI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN29",
+   "city": "HARUR",
+   "Region": "",
+   "kshemaCity": "HARUR",
+   "kshema": "TN29-HARUR",
+   "reliance": "Harur | TN-29",
+   "national": "HARUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN29",
+   "city": "PALACODE",
+   "Region": "",
+   "kshemaCity": "PALACODE",
+   "kshema": "TN29-PALACODE",
+   "reliance": "Palacode | TN-29",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN30",
+   "city": "SALEM",
+   "Region": "WEST",
+   "kshemaCity": "SALEM WEST",
+   "kshema": "TN30-SALEM WEST",
+   "reliance": "Salem | TN-30",
+   "national": "SALEM - WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN30",
+   "city": "OMALUR",
+   "Region": "",
+   "kshemaCity": "OMALUR",
+   "kshema": "TN30-OMALUR",
+   "reliance": "Omalur | TN-30",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN31",
+   "city": "CUDDALORE",
+   "Region": "",
+   "kshemaCity": "CUDDALORE",
+   "kshema": "TN31-CUDDALORE",
+   "reliance": "Cuddalore | TN-31",
+   "national": "CUDDALORE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN31",
+   "city": "PANRUTI",
+   "Region": "",
+   "kshemaCity": "PANRUTI",
+   "kshema": "TN31-PANRUTI",
+   "reliance": "Panruti | TN-31Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN32",
+   "city": "VILLUPURAM",
+   "Region": "",
+   "kshemaCity": "VILLUPURAM",
+   "kshema": "TN32-VILLUPURAM",
+   "reliance": "Villupuram | TN-32",
+   "national": "VILLUPURAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN33",
+   "city": "ERODE",
+   "Region": "EAST",
+   "kshemaCity": "ERODE EAST",
+   "kshema": "TN33-ERODE EAST",
+   "reliance": "Erode | TN-33",
+   "national": "ERODE - EAST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN34",
+   "city": "TIRUCHENGODE",
+   "Region": "",
+   "kshemaCity": "TIRUCHENGODE",
+   "kshema": "TN34-TIRUCHENGODE",
+   "reliance": "Thiruchengode | TN-34",
+   "national": "TIRUCHENGODE",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN36",
+   "city": "BHAVANI",
+   "Region": "",
+   "kshemaCity": "BHAVANI",
+   "kshema": "TN36-BHAVANI",
+   "reliance": "Bhavani | TN-36",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN36",
+   "city": "GOBICHETTIPALAYAM",
+   "Region": "",
+   "kshemaCity": "GOBICHETTIPALAYAM",
+   "kshema": "TN36-GOBICHETTIPALAYAM",
+   "reliance": "Gobichettipalayam | TN-36",
+   "national": "GOBICHETTIPALAYAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN36",
+   "city": "SATHYAMANGALAM",
+   "Region": "",
+   "kshemaCity": "SATHYAMANGALAM",
+   "kshema": "TN36-SATHYAMANGALAM",
+   "reliance": "Sathyamangalam | TN-36",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN37",
+   "city": "COIMBATORE",
+   "Region": "SOUTH",
+   "kshemaCity": "COIMBATORE SOUTH",
+   "kshema": "TN37-COIMBATORE SOUTH",
+   "reliance": "Coimbatore South | TN-37",
+   "national": "COIMBATORE - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN38",
+   "city": "COIMBATORE",
+   "Region": "NORTH",
+   "kshemaCity": "COIMBATORENORTH",
+   "kshema": "TN38-COIMBATORENORTH",
+   "reliance": "Coimbatore North | TN-38",
+   "national": "COIMBATORE - NORTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN39",
+   "city": "TIRUPUR",
+   "Region": "NORTH",
+   "kshemaCity": "TIRUPPUR NORTH",
+   "kshema": "TN39-TIRUPPUR NORTH",
+   "reliance": "Tiruppur | TN-39",
+   "national": "TIRUPUR - NORTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN40",
+   "city": "METTUPALAYAM",
+   "Region": "",
+   "kshemaCity": "METTUPALAYAM",
+   "kshema": "TN40-METTUPALAYAM",
+   "reliance": "Mettupalayam | TN-40",
+   "national": "METTUPALAYAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN41",
+   "city": "POLLACHI",
+   "Region": "",
+   "kshemaCity": "POLLACHI",
+   "kshema": "TN41-POLLACHI",
+   "reliance": "Pollachi | TN-41",
+   "national": "POLLACHI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN41",
+   "city": "VALPARAI",
+   "Region": "",
+   "kshemaCity": "VALPARAI",
+   "kshema": "TN41-VALPARAI",
+   "reliance": "Valparai | TN-41",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN42",
+   "city": "KANGEYAM",
+   "Region": "",
+   "kshemaCity": "KANGEYAM",
+   "kshema": "TN42-KANGEYAM",
+   "reliance": "Kangayam | TN-42Y",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN42",
+   "city": "TIRUPUR",
+   "Region": "SOUTH",
+   "kshemaCity": "TIRUPPUR SOUTH",
+   "kshema": "TN42-TIRUPPUR SOUTH",
+   "reliance": "TIRUPPUR SOUTH | TN-42",
+   "national": "TIRUPUR - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN43",
+   "city": "OOTY",
+   "Region": "",
+   "kshemaCity": "OOTY",
+   "kshema": "TN43-OOTY",
+   "reliance": "Nilgiris | TN-43",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN45",
+   "city": "MANAPPARAI",
+   "Region": "",
+   "kshemaCity": "MANAPPARAI",
+   "kshema": "TN45-MANAPPARAI",
+   "reliance": "Manapparai | TN-45",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN45",
+   "city": "TIRUCHIRAPALLI WEST",
+   "Region": "",
+   "kshemaCity": "TIRUCHIRAPALLI WEST",
+   "kshema": "TN45-TIRUCHIRAPALLI WEST",
+   "reliance": "Tiruchirapalli | TN-45",
+   "national": "TIRUCHIRAPALLI WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN46",
+   "city": "PERAMBALUR",
+   "Region": "",
+   "kshemaCity": "PERAMBALUR",
+   "kshema": "TN46-PERAMBALUR",
+   "reliance": "Perambalur | TN-46",
+   "national": "PERAMBALUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN47",
+   "city": "ARAVAKURICHI",
+   "Region": "",
+   "kshemaCity": "ARAVAKURICHI",
+   "kshema": "TN47-ARAVAKURICHI",
+   "reliance": "Aravakurichi | TN-47Y",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN47",
+   "city": "KARUR",
+   "Region": "",
+   "kshemaCity": "KARUR",
+   "kshema": "TN47-KARUR",
+   "reliance": "Karur | TN-47",
+   "national": "KARUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN47",
+   "city": "KULITHALAI",
+   "Region": "",
+   "kshemaCity": "KULITHALAI",
+   "kshema": "TN47-KULITHALAI",
+   "reliance": "Kulithalai | TN-47",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN47",
+   "city": "MANMANGALAM",
+   "Region": "",
+   "kshemaCity": "MANMANGALAM",
+   "kshema": "TN47-MANMANGALAM",
+   "reliance": "Manmangalam | TN-47X",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN48",
+   "city": "SRIRANGAM",
+   "Region": "",
+   "kshemaCity": "SRIRANGAM",
+   "kshema": "TN48-SRIRANGAM",
+   "reliance": "Sri Rangam | TN-48",
+   "national": "SRIRANGAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN48",
+   "city": "THURAIYUR",
+   "Region": "",
+   "kshemaCity": "THURAIYUR",
+   "kshema": "TN48-THURAIYUR",
+   "reliance": "Thuraiyur | TN-48",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN48",
+   "city": "UO LALGUDI",
+   "Region": "",
+   "kshemaCity": "UO LALGUDI",
+   "kshema": "TN48-UO LALGUDI",
+   "reliance": "Lalgudi | TN-48",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN48",
+   "city": "UO MUSIRI",
+   "Region": "",
+   "kshemaCity": "UO MUSIRI",
+   "kshema": "TN48-UO MUSIRI",
+   "reliance": "Musiri | TN-48",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN49",
+   "city": "PATTUKOTTAI",
+   "Region": "",
+   "kshemaCity": "PATTUKOTTAI",
+   "kshema": "TN49-PATTUKOTTAI",
+   "reliance": "Pattukottai | TN-49",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN49",
+   "city": "THANJAVUR",
+   "Region": "",
+   "kshemaCity": "THANJAVUR",
+   "kshema": "TN49-THANJAVUR",
+   "reliance": "Thanjavur | TN-49",
+   "national": "THANJAVUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN50",
+   "city": "MANNARGUDI",
+   "Region": "",
+   "kshemaCity": "MANNARGUDI",
+   "kshema": "TN50-MANNARGUDI",
+   "reliance": "Mannargudi | TN-50Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN50",
+   "city": "TIRUVARUR",
+   "Region": "",
+   "kshemaCity": "THIRUVARUR",
+   "kshema": "TN50-THIRUVARUR",
+   "reliance": "Tiruvarur | TN-50",
+   "national": "TIRUVARUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN51",
+   "city": "NAGAPATTINAM",
+   "Region": "",
+   "kshemaCity": "NAGAPATTINAM",
+   "kshema": "TN51-NAGAPATTINAM",
+   "reliance": "Nagapattinam | TN-51",
+   "national": "NAGAPATTINAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN52",
+   "city": "SANKARI",
+   "Region": "",
+   "kshemaCity": "SANKARI",
+   "kshema": "TN52-Sankari",
+   "reliance": "Sankari | TN-52",
+   "national": "SANKARI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN54",
+   "city": "SALEM",
+   "Region": "EAST",
+   "kshemaCity": "SALEM EAST",
+   "kshema": "TN54-SALEM EAST",
+   "reliance": "Salem | TN-54",
+   "national": "SALEM - EAST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN55",
+   "city": "ARANTHANGI",
+   "Region": "",
+   "kshemaCity": "ARANTHANGI",
+   "kshema": "TN55-ARANTHANGI",
+   "reliance": "Aranthangi | TN-55",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN55",
+   "city": "ILLUPPUR",
+   "Region": "",
+   "kshemaCity": "ILLUPPUR",
+   "kshema": "TN55-ILLUPPUR",
+   "reliance": "Iluppur | TN-55Y",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN55",
+   "city": "PUDUKOTTAI",
+   "Region": "",
+   "kshemaCity": "PUDUKOTTAI",
+   "kshema": "TN55-PUDUKOTTAI",
+   "reliance": "Pudukottai | TN-55",
+   "national": "PUDUKOTTAI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN56",
+   "city": "PERUNDURAI",
+   "Region": "",
+   "kshemaCity": "PERUNDURAI",
+   "kshema": "TN56-PERUNDURAI",
+   "reliance": "Perundurai | TN-56",
+   "national": "PERUNDURAI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN57",
+   "city": "BATALAGUNDU",
+   "Region": "",
+   "kshemaCity": "BATALAGUNDU",
+   "kshema": "TN57-BATALAGUNDU",
+   "reliance": "Batlagundu | TN-57",
+   "national": null,
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN57",
+   "city": "DINDIGUL",
+   "Region": "",
+   "kshemaCity": "DINDIGUL",
+   "kshema": "TN57-DINDIGUL",
+   "reliance": "Dindigul | TN-57",
+   "national": "DINDIGUL",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN57",
+   "city": "PALANI",
+   "Region": "",
+   "kshemaCity": "PALANI",
+   "kshema": "TN57-PALANI",
+   "reliance": "Palani | TN-57Z",
+   "national": "PALANI",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN57",
+   "city": "VADASANDUR",
+   "Region": "",
+   "kshemaCity": "VADASANDUR",
+   "kshema": "TN57-VADASANDUR",
+   "reliance": "Vedasandur | TN-57",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN58",
+   "city": "MADURAI",
+   "Region": "SOUTH",
+   "kshemaCity": "MADURAI SOUTH",
+   "kshema": "TN58-MADURAI SOUTH",
+   "reliance": "Madurai South | TN-58",
+   "national": "MADURAI - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN58",
+   "city": "THIRUMANGALAM",
+   "Region": "",
+   "kshemaCity": "THIRUMANGALAM",
+   "kshema": "TN58-THIRUMANGALAM",
+   "reliance": "Thirumangalam | TN-58Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN58",
+   "city": "USILAMPATTI",
+   "Region": "",
+   "kshemaCity": "USILAMPATTI",
+   "kshema": "TN58-USILAMPATTI",
+   "reliance": "Usilampatti | TN-58",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN59",
+   "city": "MADURAI",
+   "Region": "NORTH",
+   "kshemaCity": "MADURAI NORTH",
+   "kshema": "TN59-MADURAI NORTH",
+   "reliance": "Madurai North | TN-59",
+   "national": "MADURAI - NORTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN59",
+   "city": "MELUR",
+   "Region": "",
+   "kshemaCity": "MELUR",
+   "kshema": "TN59-MELUR",
+   "reliance": "Melur | TN-59",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN59",
+   "city": "VADIPATTI",
+   "Region": "",
+   "kshemaCity": "VADIPATTI",
+   "kshema": "TN59-VADIPATTI",
+   "reliance": "Vadipatti | TN-59V",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN60",
+   "city": "THENI",
+   "Region": "",
+   "kshemaCity": "THENI",
+   "kshema": "TN60-THENI",
+   "reliance": "Theni | TN-60",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN60",
+   "city": "PERIYAKULAM",
+   "Region": "",
+   "kshemaCity": "PERIYAKULAM",
+   "kshema": "TN60-PERIYAKULAM",
+   "reliance": "Periyakulam | TN-60",
+   "national": "PERIYAKULAM",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN60",
+   "city": "UTHAMAPALAYAM",
+   "Region": "",
+   "kshemaCity": "UTHAMAPALAYAM",
+   "kshema": "TN60-UTHAMAPALAYAM",
+   "reliance": "Uthamapalayam | TN-60",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN61",
+   "city": "ARIYALUR",
+   "Region": "",
+   "kshemaCity": "ARIYALUR",
+   "kshema": "TN61-ARIYALUR",
+   "reliance": "Ariyalur | TN-61",
+   "national": "ARIYALUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN63",
+   "city": "KARAIKUDI",
+   "Region": "",
+   "kshemaCity": "KARAIKUDI",
+   "kshema": "TN63-KARAIKUDI",
+   "reliance": "Karaikudi | TN-63Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN63",
+   "city": "SIVAGANGAI",
+   "Region": "",
+   "kshemaCity": "SIVAGANGAI",
+   "kshema": "TN63-SIVAGANGAI",
+   "reliance": "Sivagangai | TN-63",
+   "national": "SIVAGANGAI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN64",
+   "city": "MADURAI",
+   "Region": "CENTRAL",
+   "kshemaCity": "MADURAI CENTRAL",
+   "kshema": "TN64-MADURAI CENTRAL",
+   "reliance": "Madurai Central | TN-64",
+   "national": "MADURAI - CENTRAL",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN65",
+   "city": "RAMANATHAPURAM",
+   "Region": "",
+   "kshemaCity": "RAMANATHAPURAM",
+   "kshema": "TN65-RAMANATHAPURAM",
+   "reliance": "Ramanathapuram | TN-65",
+   "national": "RAMANATHAPURAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN66",
+   "city": "COIMBATORE",
+   "Region": "CENTRAL",
+   "kshemaCity": "COIMBATORE CENTRAL",
+   "kshema": "TN66-COIMBATORE CENTRAL",
+   "reliance": "Coimbatore Central | TN-66",
+   "national": "COIMBATORE - CENTRAL",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN67",
+   "city": "ARUPPUKKOTTAI",
+   "Region": "",
+   "kshemaCity": "ARUPPUKKOTTAI",
+   "kshema": "TN67-ARUPPUKKOTTAI",
+   "reliance": "Aruppukkottai | TN-67",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN67",
+   "city": "VIRUDHUNAGAR",
+   "Region": "",
+   "kshemaCity": "VIRUDHUNAGAR",
+   "kshema": "TN67-VIRUDHUNAGAR",
+   "reliance": "Virudhunagar | TN-67",
+   "national": "VIRUDHUNAGAR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN68",
+   "city": "KUMBAKONAM",
+   "Region": "",
+   "kshemaCity": "KUMBAKONAM",
+   "kshema": "TN68-KUMBAKONAM",
+   "reliance": "KUMBAKONAM | TN-68",
+   "national": "KUMBAKONAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN69",
+   "city": "KOVILPATTI",
+   "Region": "",
+   "kshemaCity": "KOVILPATTI",
+   "kshema": "TN69-KOVILPATTI",
+   "reliance": "Kovilpatti | TN-69",
+   "national": "KOVILPATTI",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN69",
+   "city": "TIRUCHENDUR",
+   "Region": "",
+   "kshemaCity": "TIRUCHENDUR",
+   "kshema": "TN69-TIRUCHENDUR",
+   "reliance": "Tiruchendur | TN-69",
+   "national": "TIRUCHENDUR",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN69",
+   "city": "TUTICORIN",
+   "Region": "",
+   "kshemaCity": "TUTICORIN",
+   "kshema": "TN69-TUTICORIN",
+   "reliance": "Tuticorin | TN-69",
+   "national": null,
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN70",
+   "city": "HOSUR",
+   "Region": "",
+   "kshemaCity": "HOSUR",
+   "kshema": "TN70-HOSUR",
+   "reliance": "Hosur | TN-70",
+   "national": "HOSUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN72",
+   "city": "TIRUNELVELI",
+   "Region": "",
+   "kshemaCity": "TIRUNELVELI",
+   "kshema": "TN72-TIRUNELVELI",
+   "reliance": "Tirunelveli | TN-72",
+   "national": "TIRUNELVELI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN72",
+   "city": "VALLIYOOR",
+   "Region": "",
+   "kshemaCity": "VALLIYOOR",
+   "kshema": "TN72-VALLIYOOR",
+   "reliance": "Valliyoor | TN-72",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN73",
+   "city": "ARAKKONAM",
+   "Region": "",
+   "kshemaCity": "ARAKKONAM",
+   "kshema": "TN73-ARAKKONAM",
+   "reliance": "Arakkonam | TN-73Z",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN73",
+   "city": "RANIPET",
+   "Region": "",
+   "kshemaCity": "RANIPET",
+   "kshema": "TN73-RANIPET",
+   "reliance": "Ranipet | TN-73",
+   "national": "RANIPET",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN74",
+   "city": "NAGERCOIL",
+   "Region": "",
+   "kshemaCity": "NAGERCOIL",
+   "kshema": "TN74-NAGERCOIL",
+   "reliance": "Nagercoil | TN-74",
+   "national": "NAGERCOIL",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN75",
+   "city": "MARTHANDAM",
+   "Region": "",
+   "kshemaCity": "MARTHANDAM",
+   "kshema": "TN75-MARTHANDAM",
+   "reliance": "Marthandam | TN-75",
+   "national": "MARTHANDAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN76",
+   "city": "AMBASAMUDRAM",
+   "Region": "",
+   "kshemaCity": "AMBASAMUDRAM",
+   "kshema": "TN76-AMBASAMUDRAM",
+   "reliance": "Ambasamudram | TN-76",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN76",
+   "city": "SANKARANKOIL",
+   "Region": "",
+   "kshemaCity": "SANKARANKOVIL",
+   "kshema": "TN76-SANKARANKOVIL",
+   "reliance": "Sankarankovil | TN-76",
+   "national": "SANKARANKOIL",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN76",
+   "city": "TENKASI",
+   "Region": "",
+   "kshemaCity": "TENKASI",
+   "kshema": "TN76-TENKASI",
+   "reliance": "Tenkasi | TN-76",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN77",
+   "city": "ATTUR",
+   "Region": "",
+   "kshemaCity": "ATTUR",
+   "kshema": "TN77-ATTUR",
+   "reliance": "Attur | TN-77",
+   "national": "ATTUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN78",
+   "city": "DHARAPURAM",
+   "Region": "",
+   "kshemaCity": "DHARAPURAM",
+   "kshema": "TN78-DHARAPURAM",
+   "reliance": "Dharapuram | TN-78",
+   "national": "DHARAPURAM",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN78",
+   "city": "UDUMALPET",
+   "Region": "",
+   "kshemaCity": "UDUMALPET",
+   "kshema": "TN78-UDUMALPET",
+   "reliance": "Udumalpet | TN-78",
+   "national": "UDUMALPET",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN79",
+   "city": "SANKARANKOIL",
+   "Region": "",
+   "kshemaCity": "SANKARANKOVIL",
+   "kshema": "TN79-SANKARANKOVIL",
+   "reliance": "Sankarankovil | TN-79",
+   "national": "SANKARANKOIL",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN81",
+   "city": "TIRUCHIRAPALLI",
+   "Region": "EAST",
+   "kshemaCity": "TIRUCHIRAPALLI EAST",
+   "kshema": "TN81-TIRUCHIRAPALLI EAST",
+   "reliance": "Tiruchirappalli | TN-81",
+   "national": "TIRUCHIRAPALLI - EAST",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN82",
+   "city": "MAYILADUTHURAI",
+   "Region": "",
+   "kshemaCity": "MAYILADUTHURAI",
+   "kshema": "TN82-MAYILADUTHURAI",
+   "reliance": "Mayiladuthurai | TN-82",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN83",
+   "city": "AMBUR",
+   "Region": "",
+   "kshemaCity": "AMBUR",
+   "kshema": "TN83-AMBUR",
+   "reliance": "Ambur | TN-83",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN83",
+   "city": "VANIYAMBADI",
+   "Region": "",
+   "kshemaCity": "VANIYAMBADI",
+   "kshema": "TN83-VANIYAMBADI",
+   "reliance": "Vaniyambadi | TN-83",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN84",
+   "city": "SIVAKASI",
+   "Region": "",
+   "kshemaCity": "SIVAKASI",
+   "kshema": "TN84-SIVAKASI",
+   "reliance": "Sivakasi | TN-84",
+   "national": "SIVAKASI",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN84",
+   "city": "SRIVILLIPUTHUR",
+   "Region": "",
+   "kshemaCity": "SRIVILLIPUTHUR",
+   "kshema": "TN84-SRIVILLIPUTHUR",
+   "reliance": "Srivilliputhur | TN-84",
+   "national": "SRIVILLIPUTHUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN84",
+   "city": "RAJAPALAYAM UO",
+   "Region": "",
+   "kshemaCity": "RAJAPALAYAM UO",
+   "kshema": "TN84-Rajapalayam UO",
+   "reliance": "Rajapalayam | TN-84U",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN85",
+   "city": "KUNDRATHUR",
+   "Region": "",
+   "kshemaCity": "KUNDRATHUR",
+   "kshema": "TN85-KUNDRATHUR",
+   "reliance": "Kundrathur | TN-85",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN86",
+   "city": "ERODE",
+   "Region": "WEST",
+   "kshemaCity": "ERODE WEST",
+   "kshema": "TN86-ERODE WEST",
+   "reliance": "Erode West | TN-86",
+   "national": "ERODE - WEST",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN87",
+   "city": "SRIPERUMBUDUR",
+   "Region": "",
+   "kshemaCity": "SRIPERUMBUDUR",
+   "kshema": "TN87-SRIPERUMBUDUR",
+   "reliance": "Sriperumbudur | TN-87",
+   "national": "SRIPERUMBUDUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN88",
+   "city": "NAMAKKAL",
+   "Region": "SOUTH",
+   "kshemaCity": "NAMAKKAL SOUTH",
+   "kshema": "TN88-NAMAKKAL SOUTH",
+   "reliance": "Namakkal (South) | TN-88",
+   "national": "NAMAKKAL - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN90",
+   "city": "SALEM",
+   "Region": "SOUTH",
+   "kshemaCity": "SALEM SOUTH",
+   "kshema": "TN90-SALEM SOUTH",
+   "reliance": "Salem - South | TN-90",
+   "national": "SALEM - SOUTH",
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN91",
+   "city": "CHIDAMBARAM",
+   "Region": "",
+   "kshemaCity": "CHIDAMBARAM",
+   "kshema": "TN91-CHIDAMBARAM",
+   "reliance": "Chidambaram | TN-91",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN91",
+   "city": "NEYVELI",
+   "Region": "",
+   "kshemaCity": "NEYVELI",
+   "kshema": "TN91-NEYVELI",
+   "reliance": "Neyveli | TN-91Y",
+   "national": null,
+   "inApiList": false
+  },
+  {
+   "RTOCode": "TN91",
+   "city": "VRIDHACHALAM",
+   "Region": "",
+   "kshemaCity": "VRIDHACHALAM",
+   "kshema": "TN91-VRIDHACHALAM",
+   "reliance": "Virudhachalam | TN-91",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN92",
+   "city": "TIRUCHENDUR",
+   "Region": "",
+   "kshemaCity": "THIRUCHENDUR",
+   "kshema": "TN92-THIRUCHENDUR",
+   "reliance": "Tiruchendur | TN-92",
+   "national": "TIRUCHENDUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN93",
+   "city": "METTUR",
+   "Region": "",
+   "kshemaCity": "METTUR",
+   "kshema": "TN93-METTUR",
+   "reliance": "Mettur | TN-93",
+   "national": "METTUR",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN94",
+   "city": "PALANI",
+   "Region": "",
+   "kshemaCity": "PALANI",
+   "kshema": "TN94-PALANI",
+   "reliance": "Palani | TN-94",
+   "national": "PALANI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN95",
+   "city": "SIVAKASI",
+   "Region": "",
+   "kshemaCity": "SIVAKASI",
+   "kshema": "TN95-SIVAKASI",
+   "reliance": "Sivakasi | TN-95",
+   "national": "SIVAKASI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN96",
+   "city": "KOVILPATTI",
+   "Region": "",
+   "kshemaCity": "KOVILPATTI",
+   "kshema": "TN96-KOVILPATTI",
+   "reliance": "Kovilpatti | TN-96",
+   "national": "KOVILPATTI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN97",
+   "city": "ARANI",
+   "Region": "",
+   "kshemaCity": "ARANI",
+   "kshema": "TN97-ARANI",
+   "reliance": "Arani | TN-97",
+   "national": "ARANI",
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN99",
+   "city": "COIMBATORE",
+   "Region": "",
+   "kshemaCity": "COIMBATORE",
+   "kshema": "TN99-COIMBATORE",
+   "reliance": "Coimbatore West | TN-99",
+   "national": null,
+   "inApiList": true
+  },
+  {
+   "RTOCode": "TN99",
+   "city": "COIMBATORE",
+   "Region": "WEST",
+   "kshemaCity": "COIMBATORE WEST",
+   "kshema": "TN99-COIMBATORE WEST",
+   "reliance": "Coimbatore West | TN-99",
+   "national": "COIMBATORE - WEST",
+   "inApiList": false
+  }
+ ],
+ "excluded": [
+  {
+   "RTOCode": "TN-22",
+   "city": "ALANDUR",
+   "why": "Reliance has the code but not this place"
+  },
+  {
+   "RTOCode": "TN-25",
+   "city": "ARANI",
+   "why": "Reliance has the code but not this place"
+  },
+  {
+   "RTOCode": "TN-50",
+   "city": "THIRUTHRAIPOONDI",
+   "why": "Reliance has the code but not this place"
+  },
+  {
+   "RTOCode": "TN-57",
+   "city": "OTTANCHATRAM",
+   "why": "Reliance has the code but not this place"
+  }
+ ]
+}

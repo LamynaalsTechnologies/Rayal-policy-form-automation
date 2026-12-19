@@ -185,6 +185,15 @@ test("\"Could not compute the premium\" is never a failure - after the Pin Code 
   });
 });
 
+test("a gateway error (504) after a vehicle field is ignored; after a PA Cover field it is still a failure for its own recovery (2026-12-19)", async () => {
+  const text504 = 'Http failure response for https://motorinsurance.kshema.co/api/v1/product/calc/M000000000001?wf_id=5&type=premium_calc: 504 OK';
+  assert.equal(section.isBenignFieldToast("vehicle details", text504), true);
+  assert.equal(section.isBenignFieldToast("customer details", text504), true);
+  assert.equal(section.isBenignFieldToast("PA Cover details", text504), false);
+  // a real refusal of the vehicle data is still a refusal
+  assert.equal(section.isBenignFieldToast("vehicle details", "Http failure response for https://x/y: 422 Unprocessable"), false);
+});
+
 test("a field with its own slow-portal recovery is not retried again (its recovery already ran)", async () => {
   await withSwitch(undefined, async () => {
     const form = fakeForm({ "PA Year": ["fail", "ok"] });

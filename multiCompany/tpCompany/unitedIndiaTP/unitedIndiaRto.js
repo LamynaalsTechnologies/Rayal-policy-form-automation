@@ -40,6 +40,24 @@ const sameRto = (a, b) => !!a && !!b && a.state === b.state && a.num === b.num &
 const rtoOptions = (state) =>
   ((state && state.options) || []).filter((o) => o && !o.disabled && o.value !== "").map((o) => ({ ...o, rto: rtoParts(o.text) })).filter((o) => o.rto);
 
+/**
+ * Several options carry the same code ("TN55 PUDUKOTTAI", "TN55 ARANTHANGI"): the one whose place is the policy's RTO City (and Region)
+ * is chosen - the first only when the policy has no city or no option is clearly nearer (the owner, 2026-12-19).
+ */
+function pickByCity(hits, data = {}) {
+  const city = [data.RTOCity, data.RTORegion].filter(Boolean).join(" ").trim();
+  if (hits.length < 2 || !city) return hits[0];
+  const { similarity } = require("../../../lib/relianceRtoPick");
+  const place = (o) => String(o.text).replace(/^\s*[A-Za-z]{2}[\s-]?\d{1,3}[A-Za-z]{0,3}\s*/, "");
+  let best = hits[0];
+  let bestScore = similarity(city, place(hits[0]));
+  for (const h of hits.slice(1)) {
+    const score = similarity(city, place(h));
+    if (score > bestScore + 0.05) { best = h; bestScore = score; }
+  }
+  return best;
+}
+
 const listOf = (names) => names.map((n) => `"${String(n).replace(/:/g, " -")}"`).join(", ");
 
 const stop = (message) => new MultiCompanyError("E306", message, { company: "united india", stage: STAGE, retryable: false });
@@ -88,6 +106,8 @@ async function chooseRto(driver, data = {}, o = {}) {
   if (hits.length > 1) {
     log(`ℹ️ United India - the RTO list has ${hits.length} options for ${want.code} - ${listOf(hits.map((x) => x.text))} - the first one, "${hits[0].text}", is chosen`);
   }
+  const pick = pickByCity(hits, data);
+  if (hits.length > 1 && pick !== hits[0]) log(`ℹ️ United India - the policy's RTO City "${data.RTOCity}" is nearest to "${pick.text}" - that one is chosen`);
   if (!hits.length) {
     const sameState = options.filter((x) => x.rto.state === want.state).sort((a, b) => Math.abs(a.rto.num - want.num) - Math.abs(b.rto.num - want.num));
     const offers = sameState.length
@@ -98,7 +118,7 @@ async function chooseRto(driver, data = {}, o = {}) {
     throw stop(`United India - the RTO ${want.code} (the policy's RTO "${given.replace(/:/g, " -")}") is not in United India's RTO list, so the run stopped there. ${offers} Correct the policy, then run it again.`);
   }
 
-  const chosen = await selectAndConfirm(driver, { label: LABEL, selectId: RTO_ID, wanted: hits[0].value, stage: STAGE }, { ...o, log });
+  const chosen = await selectAndConfirm(driver, { label: LABEL, selectId: RTO_ID, wanted: pick.value, stage: STAGE }, { ...o, log });
   await waitForLoader(driver, "united india", { stage: STAGE }).catch((e) => {
     const text = alertTextOf(e);
     if (text !== null) throw alertRefusal(LABEL, text, STAGE);
@@ -108,4 +128,4 @@ async function chooseRto(driver, data = {}, o = {}) {
   return { rto: chosen.text, value: chosen.value };
 }
 
-module.exports = { chooseRto, rtoParts, rtoOptions, sameRto, RTO_ID };
+module.exports = { pickByCity, chooseRto, rtoParts, rtoOptions, sameRto, RTO_ID };

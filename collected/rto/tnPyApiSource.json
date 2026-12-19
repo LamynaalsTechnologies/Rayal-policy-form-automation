@@ -1,0 +1,2462 @@
+{
+ "fetchedAt": "2026-12-19T08:03:00.092Z",
+ "source": "https://api.dharun.dev/v1/rto",
+ "states": {
+  "TN": [
+   {
+    "code": "TN-01",
+    "office": "Chennai (Central): Ayanavaram",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "SETC & MTC buses are registered here under TN 01 N XXXX."
+   },
+   {
+    "code": "TN-02",
+    "office": "Chennai (North West): Anna Nagar",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-03",
+    "office": "Chennai (North East): Tondiarpet",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-04",
+    "office": "Chennai (East): Royapuram",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-05",
+    "office": "Chennai (North): Kolathur",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-06",
+    "office": "Chennai (South East): Mandavelli",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-07",
+    "office": "Chennai (South): Adyar",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-09",
+    "office": "Chennai (West): K. K. Nagar",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-10",
+    "office": "Chennai (South West): Virugambakkam",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-11",
+    "office": "Tambaram",
+    "jurisdiction": "Chengalpattu",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-12",
+    "office": "Poonamallee",
+    "jurisdiction": "Tiruvallur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-13",
+    "office": "Ambattur",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-14",
+    "office": "Sholinganallur",
+    "jurisdiction": "Chengalpattu",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-15",
+    "office": "Ulundurpet",
+    "jurisdiction": "Kallakurichi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-15M",
+    "office": "Kallakurichi",
+    "jurisdiction": "Kallakurichi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Shared series with Ulunderpettai"
+   },
+   {
+    "code": "TN-16",
+    "office": "Tindivanam",
+    "jurisdiction": "Villupuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-16Z",
+    "office": "Gingee",
+    "jurisdiction": "Villupuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-18",
+    "office": "Red Hills",
+    "jurisdiction": "Tiruvallur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-18Y",
+    "office": "Gummidipoondi",
+    "jurisdiction": "Tiruvallur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-19",
+    "office": "Chengalpattu",
+    "jurisdiction": "Chengalpattu",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-19Y",
+    "office": "Thirukazhugundram",
+    "jurisdiction": "Chengalpattu",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-19Z",
+    "office": "Madurantakam",
+    "jurisdiction": "Chengalpattu",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-20",
+    "office": "Tiruvallur",
+    "jurisdiction": "Tiruvallur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Thiruvallur Region buses are registered here under TN 20 N XXXX."
+   },
+   {
+    "code": "TN-20X",
+    "office": "Thiruthani",
+    "jurisdiction": "Tiruvallur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-21",
+    "office": "Kanchipuram",
+    "jurisdiction": "Kanchipuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Kanchipuram Region buses are registered here under TN 21 N XXXX."
+   },
+   {
+    "code": "TN-22",
+    "office": "Meenambakkam",
+    "jurisdiction": "Chennai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-23",
+    "office": "Vellore",
+    "jurisdiction": "Vellore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Vellore Region buses are registered here under TN 23 N XXXX."
+   },
+   {
+    "code": "TN-23T",
+    "office": "Gudiyatham",
+    "jurisdiction": "Vellore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-24",
+    "office": "Krishnagiri",
+    "jurisdiction": "Krishnagiri",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-25",
+    "office": "Thiruvannamalai",
+    "jurisdiction": "Thiruvannamalai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Thiruvannamalai Region buses are registered here under TN 25 N XXXX."
+   },
+   {
+    "code": "TN-27",
+    "office": "Salem",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Not in use"
+   },
+   {
+    "code": "TN-28",
+    "office": "Namakkal (North)",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-28Z",
+    "office": "Rasipuram",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-29",
+    "office": "Dharmapuri",
+    "jurisdiction": "Dharmapuri",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Salem / Dharmapuri Region buses are registered here under TN 29 N XXXX."
+   },
+   {
+    "code": "TN-29W",
+    "office": "Palacode",
+    "jurisdiction": "Dharmapuri",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-29Z",
+    "office": "Harur",
+    "jurisdiction": "Dharmapuri",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-30",
+    "office": "Salem (West)",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Salem / Salem Region buses are registered here under TN 30 N XXXX."
+   },
+   {
+    "code": "TN-30W",
+    "office": "Omalur",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-31",
+    "office": "Cuddalore",
+    "jurisdiction": "Cuddalore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Cuddalore Region buses are registered here under TN 31 N XXXX."
+   },
+   {
+    "code": "TN-31Y",
+    "office": "Neyveli",
+    "jurisdiction": "Cuddalore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-31Z",
+    "office": "Panruti",
+    "jurisdiction": "Cuddalore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-32",
+    "office": "Villupuram",
+    "jurisdiction": "Villupuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Villupuram / Villupuram Region buses are registered here under TN 32 N XXXX."
+   },
+   {
+    "code": "TN-33",
+    "office": "Erode (East)",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Coimbatore / Erode Region buses are registered here under TN 33 N XXXX."
+   },
+   {
+    "code": "TN-34",
+    "office": "Tiruchengode",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-34M",
+    "office": "Kumarapalayam",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Shared series with Tiruchengode"
+   },
+   {
+    "code": "TN-36",
+    "office": "Gobichettipalayam",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-36W",
+    "office": "Bhavani",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-36Z",
+    "office": "Sathyamangalam",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-37",
+    "office": "Coimbatore (South)",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-37Z",
+    "office": "Sulur",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-38",
+    "office": "Coimbatore (North)",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Coimbatore / Coimbatore Region buses are registered here under TN 38 N XXXX."
+   },
+   {
+    "code": "TN-39",
+    "office": "Tirupur (North)",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Coimbatore / Tirupur Region buses are registered here under TN 39 N XXXX."
+   },
+   {
+    "code": "TN-39Z",
+    "office": "Avinashi",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-40",
+    "office": "Mettupalayam",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-41",
+    "office": "Pollachi",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-41W",
+    "office": "Valparai",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-42",
+    "office": "Tirupur (South)",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-42Y",
+    "office": "Kangayam",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-43",
+    "office": "Ooty",
+    "jurisdiction": "Nilgiris",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Coimbatore / Ooty Region buses are registered here under TN 43 N XXXX."
+   },
+   {
+    "code": "TN-43Z",
+    "office": "Gudalur",
+    "jurisdiction": "Nilgiris",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-45",
+    "office": "Tiruchirapalli (West)",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Tnstc-Kumbakonam / Tiruchirapalli Region buses are registered here under TN 45 N XXXX."
+   },
+   {
+    "code": "TN-45Z",
+    "office": "Manapparai",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-46",
+    "office": "Perambalur",
+    "jurisdiction": "Perambalur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-47",
+    "office": "Karur",
+    "jurisdiction": "Karur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-47X",
+    "office": "Manmangalam",
+    "jurisdiction": "Karur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-47Y",
+    "office": "Aravakurichi",
+    "jurisdiction": "Karur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-47Z",
+    "office": "Kulithalai",
+    "jurisdiction": "Karur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-48",
+    "office": "Srirangam",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-48X",
+    "office": "Lalgudi",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-48Y",
+    "office": "Musiri",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-48Z",
+    "office": "Thuraiyur",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-49",
+    "office": "Thanjavur",
+    "jurisdiction": "Thanjavur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-49Y",
+    "office": "Pattukottai",
+    "jurisdiction": "Thanjavur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-50",
+    "office": "Tiruvarur",
+    "jurisdiction": "Tiruvarur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-50Y",
+    "office": "Thiruthuraipoondi",
+    "jurisdiction": "Tiruvarur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-50Z",
+    "office": "Mannargudi",
+    "jurisdiction": "Tiruvarur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-51",
+    "office": "Nagapattinam",
+    "jurisdiction": "Nagapattinam",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-52",
+    "office": "Sankagiri",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-54",
+    "office": "Salem (East)",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-55",
+    "office": "Pudukottai",
+    "jurisdiction": "Pudukottai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Kumbakonam / Pudukottai Region buses are registered here under TN 55 N XXXX."
+   },
+   {
+    "code": "TN-55BQ",
+    "office": "Alangudi",
+    "jurisdiction": "Pudukottai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-55Y",
+    "office": "Iluppur",
+    "jurisdiction": "Pudukottai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-55Z",
+    "office": "Aranthangi",
+    "jurisdiction": "Pudukottai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-56",
+    "office": "Perundurai",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-57",
+    "office": "Dindigul",
+    "jurisdiction": "Dindigul",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Madurai / Dindigul region buses are registered here under TN 57 N XXXX."
+   },
+   {
+    "code": "TN-57V",
+    "office": "Vedasandur",
+    "jurisdiction": "Dindigul",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-57W",
+    "office": "Natham",
+    "jurisdiction": "Dindigul",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-58",
+    "office": "Madurai (South)",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Madurai / Madurai region buses are registered here under TN 58 N XXXX."
+   },
+   {
+    "code": "TN-58Y",
+    "office": "Usilampatti",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-58Z",
+    "office": "Thirumangalam",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-59",
+    "office": "Madurai (North)",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-59V",
+    "office": "Vadipatti",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-59Z",
+    "office": "Melur",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-60",
+    "office": "Theni",
+    "jurisdiction": "Theni",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-60Z",
+    "office": "Uthamapalayam",
+    "jurisdiction": "Theni",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-61",
+    "office": "Ariyalur",
+    "jurisdiction": "Ariyalur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-63",
+    "office": "Sivaganga",
+    "jurisdiction": "Sivaganga",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-63Z",
+    "office": "Karaikudi",
+    "jurisdiction": "Sivaganga",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO. TNSTC-Kumbakonam / Karaikudi region buses are registered here under TN 63 N XXXX."
+   },
+   {
+    "code": "TN-64",
+    "office": "Madurai (Central)",
+    "jurisdiction": "Madurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-65",
+    "office": "Ramanathapuram",
+    "jurisdiction": "Ramanathapuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-65Z",
+    "office": "Paramakudi",
+    "jurisdiction": "Ramanathapuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-66",
+    "office": "Coimbatore (Central)",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-67",
+    "office": "Virudhunagar",
+    "jurisdiction": "Virudhunagar",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Madurai / Virudhunagar Region buses are registered here under TN 67 N XXXX."
+   },
+   {
+    "code": "TN-67W",
+    "office": "Aruppukottai",
+    "jurisdiction": "Virudhunagar",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-68",
+    "office": "Kumbakonam",
+    "jurisdiction": "Thanjavur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Kumbakonam / Kumbakonam Region buses are registered here under TN 68 N XXXX."
+   },
+   {
+    "code": "TN-69",
+    "office": "Thoothukudi",
+    "jurisdiction": "Thoothukudi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-70",
+    "office": "Hosur",
+    "jurisdiction": "Krishnagiri",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-72",
+    "office": "Tirunelveli",
+    "jurisdiction": "Tirunelveli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Tirunelveli / Tirunelveli Region buses are registered here under TN 72 N XXXX."
+   },
+   {
+    "code": "TN-72V",
+    "office": "Valliyur",
+    "jurisdiction": "Tirunelveli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-73",
+    "office": "Ranipet",
+    "jurisdiction": "Ranipet",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-73Z",
+    "office": "Arakkonam",
+    "jurisdiction": "Ranipet",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-74",
+    "office": "Nagercoil",
+    "jurisdiction": "Kanniyakumari",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "TNSTC-Tirunelveli / Nagercoil region buses are registered here under TN 74 N XXXX."
+   },
+   {
+    "code": "TN-75",
+    "office": "Marthandam",
+    "jurisdiction": "Kanniyakumari",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-76",
+    "office": "Tenkasi",
+    "jurisdiction": "Tenkasi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-76Y",
+    "office": "Ambasamudram",
+    "jurisdiction": "Tirunelveli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-77",
+    "office": "Attur",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-77Z",
+    "office": "Vazhapadi",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-78",
+    "office": "Dharapuram",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-78M",
+    "office": "Udumalpet",
+    "jurisdiction": "Tirupur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Shared series with Dharapuram"
+   },
+   {
+    "code": "TN-79",
+    "office": "Sankarankovil",
+    "jurisdiction": "Tenkasi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-81",
+    "office": "Tiruchirapalli (East)",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-81Z",
+    "office": "Thiruverumbur",
+    "jurisdiction": "Tiruchirapalli",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-82",
+    "office": "Mayiladuthurai",
+    "jurisdiction": "Mayiladuthurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-82Z",
+    "office": "Sirkazhi",
+    "jurisdiction": "Mayiladuthurai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-83",
+    "office": "Vaniyambadi",
+    "jurisdiction": "Thirupattur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-83M",
+    "office": "Thirupattur",
+    "jurisdiction": "Thirupattur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Shared series with Vaniyambadi"
+   },
+   {
+    "code": "TN-83Y",
+    "office": "Ambur",
+    "jurisdiction": "Thirupattur",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-84",
+    "office": "Srivilliputhur",
+    "jurisdiction": "Virudhunagar",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-84U",
+    "office": "Rajapalayam",
+    "jurisdiction": "Virudhunagar",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-85",
+    "office": "Kundrathur",
+    "jurisdiction": "Kanchipuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-86",
+    "office": "Erode (West)",
+    "jurisdiction": "Erode",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-87",
+    "office": "Sriperumbudur",
+    "jurisdiction": "Kanchipuram",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-88",
+    "office": "Namakkal (South)",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-88Z",
+    "office": "Paramathi Velur",
+    "jurisdiction": "Namakkal",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-90",
+    "office": "Salem (South)",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-91",
+    "office": "Chidambaram",
+    "jurisdiction": "Cuddalore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-91Z",
+    "office": "Virudhachalam",
+    "jurisdiction": "Cuddalore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-92",
+    "office": "Thiruchendur",
+    "jurisdiction": "Thoothukudi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-93",
+    "office": "Mettur",
+    "jurisdiction": "Salem",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-94",
+    "office": "Palani",
+    "jurisdiction": "Dindigul",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-94Z",
+    "office": "Oddanchatram",
+    "jurisdiction": "Dindigul",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-95",
+    "office": "Sivakasi",
+    "jurisdiction": "Virudhunagar",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-96",
+    "office": "Kovilpatti",
+    "jurisdiction": "Thoothukudi",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-97",
+    "office": "Arani",
+    "jurisdiction": "Tiruvannamalai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   },
+   {
+    "code": "TN-97Z",
+    "office": "Cheyyar",
+    "jurisdiction": "Tiruvannamalai",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": "Unit office of the RTO"
+   },
+   {
+    "code": "TN-99",
+    "office": "Coimbatore (West)",
+    "jurisdiction": "Coimbatore",
+    "stateCode": "TN",
+    "state": "Tamil Nadu",
+    "notes": null
+   }
+  ],
+  "PY": [
+   {
+    "code": "PY-01",
+    "office": "Puducherry",
+    "jurisdiction": null,
+    "stateCode": "PY",
+    "state": "Puducherry",
+    "notes": null
+   },
+   {
+    "code": "PY-02",
+    "office": "Karaikal",
+    "jurisdiction": null,
+    "stateCode": "PY",
+    "state": "Puducherry",
+    "notes": null
+   },
+   {
+    "code": "PY-03",
+    "office": "Mahe",
+    "jurisdiction": null,
+    "stateCode": "PY",
+    "state": "Puducherry",
+    "notes": null
+   },
+   {
+    "code": "PY-04",
+    "office": "Yanam",
+    "jurisdiction": null,
+    "stateCode": "PY",
+    "state": "Puducherry",
+    "notes": null
+   },
+   {
+    "code": "PY-05",
+    "office": "Oulgaret",
+    "jurisdiction": null,
+    "stateCode": "PY",
+    "state": "Puducherry",
+    "notes": null
+   }
+  ],
+  "KL": [
+   {
+    "code": "KL-01",
+    "office": "Thiruvananthapuram",
+    "jurisdiction": "Thiruvananthapuram Corporation wards 12-101, Kalliyoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Most Kerala Government vehicles, including Police are registered here."
+   },
+   {
+    "code": "KL-02",
+    "office": "Kollam",
+    "jurisdiction": "Kollam Municipal Corporation, Paravur, Adichanalloor, Chathannoor, Chirakkara, Elampalloor, Kalluvathukkal, Kottamkara, Kundara, Mayyanad, Munroe Island, Nedumpana, Panayam, Perayam, Perinad, Poothakkulam, Thrikkaruva, Thrikkovilvattom",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-03",
+    "office": "Pathanamthitta",
+    "jurisdiction": "Pathanamthitta Town, Kaipattoor, Omallur, Malayalapuzha, Mylapra, Naranganam, Sabarigiri, Aranmula, Kozhencherri",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-04",
+    "office": "Alappuzha",
+    "jurisdiction": "Alappuzha Town, Ambalappuzha, Aryad, Komalapuram, Kommadi, Polathai, Thumboli, Punnapra, Kalavur, Ananthanarayanapuram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-05",
+    "office": "Kottayam",
+    "jurisdiction": "Kottayam Town, Kodimatha, Manarcaud, Pampady, Tirunnakara, Nattakom, Tiruvarppu, Tiruvathikkal, Sankranthi, Vijayapuram, Pallickathodu, Ettumanoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-06",
+    "office": "Idukki",
+    "jurisdiction": "Idukki Twp, Painavu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-07",
+    "office": "Kochi, Ernakulam District.",
+    "jurisdiction": "Areas of Greater Kochi covered by the Kochi Municipal Corporation, Kalamassery Municipality, Infopark Phase 2, Thrikkakara Municipality, Cheranallur Grama Panchayat",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers parts of Greater Kochi, including those outside Kochi Corporation limits"
+   },
+   {
+    "code": "KL-08",
+    "office": "Thrissur",
+    "jurisdiction": "Thrissur Corporation, Pananchery, Cherpu, Paralam, Kolazhy, Nadathara, Madakkathara, Adat, Avinissery, Avanur, Mulamkunnathukavu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-09",
+    "office": "Palakkad",
+    "jurisdiction": "Palakkad municipality,Parli,Pirayiri,Kongad,Mankara,Mundur,Malampuzha,Puduppariyaram,Keralasseri Grama Panchayat areas",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-10",
+    "office": "Malappuram (part of Ernad, Perintalmanna & Tirur Taluks)",
+    "jurisdiction": "Malappuram, Manjeri, Anakkayam, Pookkoottor, Kavanur, Pulpetta, Edavanna, Pandikkad, Thrikkalangode, Koottilangadi, Kodur, Ponmala",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-11",
+    "office": "Kozhikode",
+    "jurisdiction": "Kozhikode Municipal Corporation, Feroke, Ramanattukara, Chathamangalam, Chelannur, Kadalundi, Kakkodi, Kakkur, Karassery, Kunnamangalam, Kuruvattur, Mavoor, Mukkam, Nanmanda, Olavanna, Perumanna, Peruvayal, Thalakulathur",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-12",
+    "office": "Kalpetta, Wayanad District",
+    "jurisdiction": "Kalpetta Township, Chitragiri, Vythiri",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-13",
+    "office": "Kannur",
+    "jurisdiction": "Kannur Municipal Corporation limits, Valapattanam, Papinnisheri, Kannapuram, Dharmadam, Parashinikadavu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-14",
+    "office": "Kasaragod",
+    "jurisdiction": "Kasaragod, Chandragiri, Manjeshwaram, Uppala, Mogral Puttur, Kumbla",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-15",
+    "office": "Nationalised Sector I, Thiruvananthapuram",
+    "jurisdiction": "Used exclusively for KSRTC and KURTC buses",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Kerala State Road Transport Corporation"
+   },
+   {
+    "code": "KL-16",
+    "office": "Attingal, Thiruvananthapuram District",
+    "jurisdiction": "Chirayinkeezhu Taluk",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-17",
+    "office": "Muvattupuzha, Ernakulam District",
+    "jurisdiction": "Muvattupuzha, Vazhakulam, Koothattukulam, Piravom",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-18",
+    "office": "Vadakara, Kozhikode District",
+    "jurisdiction": "Vadakara, Nadapuram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-19",
+    "office": "Parassala, Thiruvananthapuram District",
+    "jurisdiction": "Padmanabhapuram, Tiruvattar, Tiruparappu, Kulasekaram, Amaravilla, Dhanuvachapuram, Marthandam Poovaar",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-20",
+    "office": "Neyyattinkara, Thiruvananthapuram District",
+    "jurisdiction": "Neyyattinkara, Balaramapuram, Vedivachankovil, Pravachambalam, Pallichal",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-21",
+    "office": "Nedumangad, Thiruvananthapuram District",
+    "jurisdiction": "Nedumangad, Arruvikara, Bhartheeswaram, Palode, Vithura, Ponmudi, Karakulam, Perrorkada",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-22",
+    "office": "Kazhakkoottam, Thiruvananthapuram",
+    "jurisdiction": "Thiruvananthapuram Corporation, Thiruvananthapuram Taluk Northern Areas (Andoorkonam, Kadinamkulam, Mangalapuram, Pothencode Panchayats)",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-23",
+    "office": "Karunagappalli, Kollam District",
+    "jurisdiction": "Karunagapalli, Oachira, Mynagapalli, Chavara, Amrithapuri, Thazhava, Paavumba",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-24",
+    "office": "Kottarakkara, Kollam District",
+    "jurisdiction": "Kottarakara, Malanada, Enathu, Pavitreeswaram, Chengamanad. Mavadi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-25",
+    "office": "Punalur, Kollam District",
+    "jurisdiction": "Punalur, Thenmala, Aryankavu, Bhagavathipuram, Anchal, Kulathuppuzha, Achankovil",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-26",
+    "office": "Adoor, Pathanamthitta District",
+    "jurisdiction": "Adoor Taluk",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-27",
+    "office": "Tiruvalla, Pathanamthitta District",
+    "jurisdiction": "Tiruvalla, Tirumoolapuram, Othera, Manjadi, Parumala, Valanjavattom",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-28",
+    "office": "Mallappally, Pathanamthitta District",
+    "jurisdiction": "Mallappally, Kaviyoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-29",
+    "office": "Kayamkulam, Alappuzha District",
+    "jurisdiction": "Karthikapalli, Kayankulam Town, Krishnapuram, Harippad, Shaktipuram, Karuvatta, Manarssala",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-30",
+    "office": "Chengannur, Alappuzha District",
+    "jurisdiction": "Chengannur, Cheriyanad, Budhannur, Pandanad, Venmani-kalyathra",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-31",
+    "office": "Mavelikkara, Alappuzha District",
+    "jurisdiction": "Mavelikara, Chettikulangara, Kattanam, Mannar, Charummod, Adhikattukulangara, Aakanattukara, Vallikonam, Vathukonam, Vettiyar",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-32",
+    "office": "Cherthala, Alappuzha District",
+    "jurisdiction": "Cherthala, Tiruvizha, Pattanakkad, Vayalar, Turavur, Aroor, Eramalloor, Varanad, Mannancherry, Panavally, Varanam",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-33",
+    "office": "Changanassery, Kottayam District",
+    "jurisdiction": "Changanassery, Nalukodi, Kurichi, Chingavanam, Karukachal, Perunna, Vazhoor, Kangazha, Vellavoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-34",
+    "office": "Kanjirapalli, Kottayam District",
+    "jurisdiction": "Kanjirapalli, Erumelli, Mundakayam, Ponkunnam, Chirrakadavu, Anchillappa, Anakkal, Koottickal",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-35",
+    "office": "Pala, Kottayam District",
+    "jurisdiction": "Meenachil, Erattupetta, Poonjar, Bharananganam, Kadanad, Kidangoor, Mutholi, Poovarani, Melukavu, Thalanad, Teekoi, Moonnilavu, Thalappulam, Thidanad",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-36",
+    "office": "Vaikom, Kottayam District",
+    "jurisdiction": "Vaikom, Talayolaparambu, Udayanapuram, Vadayar, Kaduthuruthi, Vechoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-37",
+    "office": "Vandiperiyar, Idukki District",
+    "jurisdiction": "Peerumed, Elappara, Kuttikanam, Vandiperiyar, Kumili, Kattappana, Kambammedu, Mangaladevi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-38",
+    "office": "Thodupuzha, Idukki District",
+    "jurisdiction": "Thodupuzha, Kumaramangalam .Vengannur, Muttum, Uravvappara, Malankara, Moolamattam",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-39",
+    "office": "Thripunithura, Ernakulam District",
+    "jurisdiction": "Thripunithura, Udayamperoor, Cheppanam-Chattamma, Kanjiramattom, Mulanthuruthy, Chottanikkara",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers parts of Greater Kochi outside Kochi Corporation limits"
+   },
+   {
+    "code": "KL-40",
+    "office": "Perumbavoor, Ernakulam District",
+    "jurisdiction": "Kunnathunad, Nellad, Valayanchirangara, Chellamattom, Thottuva, Rayamangalam, Pattimattam",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-41",
+    "office": "Aluva, Ernakulam District",
+    "jurisdiction": "Aluva Municipality limits, Edathala Grama Panchayat limits, Vazhakulam Grama Panchayat, Choornikkara Grama Panchayat",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers parts of Greater Kochi outside Kochi Corporation limits"
+   },
+   {
+    "code": "KL-42",
+    "office": "North Paravur, Ernakulam District",
+    "jurisdiction": "North Paravur, Munambam, Cherrai, Vypin, Puthuvype",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers parts of Greater Kochi outside Kochi Corporation limits"
+   },
+   {
+    "code": "KL-43",
+    "office": "Fort Kochi & Mattancherry, Ernakulam District",
+    "jurisdiction": "Kochi Corporation Area, Pallurthi, Kumbalangi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers parts of Greater Kochi, including those outside Kochi Corporation limits"
+   },
+   {
+    "code": "KL-44",
+    "office": "Kothamangalam, Ernakulam District",
+    "jurisdiction": "Kothamangalam Taluk, Odakkali, Neriyamangalam, Bhootathankettu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-45",
+    "office": "Irinjalakuda, Thrissur District",
+    "jurisdiction": "Mukundapuram Taluk, Ashtamichira, Annammanada, Mala, Cherppu, Kandassamkadavu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-46",
+    "office": "Guruvayur, Thrissur District",
+    "jurisdiction": "Guruvayur Taluk, Chhavakad, Chettuva, Pavaratti",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-47",
+    "office": "Kodungallur, Thrissur District",
+    "jurisdiction": "Kodungallur, Methala, Sringapuram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-48",
+    "office": "Wadakkancherry, Thrissur District",
+    "jurisdiction": "Wadakkancherry, Thiruvilwamala, Pazhayannur, Chelakkara, Anthimahal, Uthralikavu, Mulangunathukavu, Deshamangalam, Chittada, Malakha, Akamalavaram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-49",
+    "office": "Alathur, Palakkad District",
+    "jurisdiction": "Alathur, Vadakkenchery, Kavassery, Kuzhalmannam, Thenkurissi, Kottayi, Mathur, Peringottukurissi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-50",
+    "office": "Mannarkkad, Palakkad District",
+    "jurisdiction": "Mannarkkad municipality, Attappady Taluk comprising Agali,Pudur and Sholaiyur Panchayats,Karimba, Kanhirappuzha,Thachampara,Kumarampathur,Kottopadam,Alanellur,Thachanattukara,Thenkara,Karakurissy Panchayats.",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-51",
+    "office": "Ottapalam, Palakkad District",
+    "jurisdiction": "Ottapalam and Shoranur Municipalities, Ambalapara,Cherpulasseri municipality,Sreekrishnapuram,Karimpuzha,Pookkottukave,Trikkaderi,Katambazhipuram,Karimpuzha,Ananganadi,Vaniyamkulam and Chalavara Grama Panchayats of Ottapalam Taluk.",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-52",
+    "office": "Pattambi, Palakkad District",
+    "jurisdiction": "Pattambi Municipality, Thrithala, Nagalassery, Vallapuzha, Koppam,Vilayur,Tiruvegappura,Paruthur,Thirumittakode,Pattithara,Chalissery,Muthuthala,Kulukkallur and Ongallur Grama Panchayats.",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-53",
+    "office": "Perinthalmanna, Malappuram District",
+    "jurisdiction": "Perinthalmanna, Edappatta, Keezhattur, Aliparamba, Elamkulam, Thazhekode, Vettathur, Pulamanthole, Melattur, Angadippuram, Kuruva, Mankada, Puzhakkattiri, Moorkkanad, Makkaraparamba",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-54",
+    "office": "Ponnani, Malappuram District",
+    "jurisdiction": "Ponnani, Edappal, Alankode, Marancheri, Nannammukku, Perumpadappu, Veliynakode, Thavanur, Kaladi, Vattamkulam",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-55",
+    "office": "Tirur, Malappuram District",
+    "jurisdiction": "Tirur, Tirunnavaya, Tanur, Valancheri, Kalapancheri, Valavannur, Vettam, Thalakkad, Athavanad, Ponmundam, Cheriyamundam, Ozhur, Nirmaruthur, Thanalur, Edayur, Irimbiliyma, Marakkara, Kuttippuram, Purathur, Mangalam, Thrippangode",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-56",
+    "office": "Koyilandy, Kozhikode District",
+    "jurisdiction": "Koyilandy, Payyoli, Chemancheri",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-57",
+    "office": "Koduvally, Kozhikode District",
+    "jurisdiction": "Mukkam, Kunnamangalam, Koduvally, Thamarasseri, Elettiyil, Vattoli, Mavoor, Thiruvambadi, Kattangal",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-58",
+    "office": "Thalassery, Kannur District",
+    "jurisdiction": "Thalassery, Anjarakandy, Koothuparamba, Gopalpet, Chokli, Pinarayi, Pathirayad, Sivapuram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-59",
+    "office": "Taliparamba, Kannur District",
+    "jurisdiction": "Taliparamba, Sreekandapuram, Alakkode, Karthikapuram, Payyavoor, Irikkur, Chemperi, Mayyil",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-60",
+    "office": "Kanhangad, Kasargod District",
+    "jurisdiction": "Hosdurg, Balla, Nileshwaram, Trikkarippur, Cheruvathur",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-61",
+    "office": "Kunnathur, Kollam District",
+    "jurisdiction": "Sasthamkotta, Bharanikkavu, Kallada, Anayadi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-62",
+    "office": "Ranni, Pathanamthitta District",
+    "jurisdiction": "Ranni Perinad, Kuravamoozhi, Mandamaruthi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-63",
+    "office": "Angamaly, Ernakulam District",
+    "jurisdiction": "Angamaly, Karukutti, Tirumoozhikulam, Malayathur, Kodannad, Yordhanapuram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-64",
+    "office": "Chalakkudy, Thrissur District",
+    "jurisdiction": "Chalakkudy, Athirapalli, Malakkapara, Poringu, Potta, Kodakara",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-65",
+    "office": "Tirurangadi, Malappuram District",
+    "jurisdiction": "Tirurangadi, Thenhipalam, Parappanangadi, Kottakkal, Edarikode, Parappur, Othukkungal, Oorakam, Vengara, Kannamangalam, Peruvalloore, AR Nagar, Perumanna Klari, Thennala, Nannambra, Moonniyur, Vallikkunnu",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers the entirety of Tirurangadi taluk & parts of Tirur taluk"
+   },
+   {
+    "code": "KL-66",
+    "office": "Kuttanad, Alappuzha District",
+    "jurisdiction": "Champakulam, Kainakari, Puthukari, Mithrakari, Ramankari, Champakulam, Thayankary, Nedumudi, Takazhi, Vezhapra, Edathua, Thalavadi, Mancompu, Pulincunnoo, Koduppunna, Kavalam, Neelamperoor, Veliyanad, Veeyapuram, Muttar, Chennamkary, Kidangara",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-67",
+    "office": "Uzhavoor, Kottayam District",
+    "jurisdiction": "Uzhavur, Ramapuram, Njeezhoor, Kuravilangad, Monipalli, Aandoor, Kuruppanthara",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-68",
+    "office": "Devikulam, Idukki District",
+    "jurisdiction": "Devikulam, Munnar, Marayur, Chinnar, Boddimettu, Mattupetti, Vatavada, Kanthaloor, Chinnakanal",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-69",
+    "office": "Udumbanchola, Idukki District",
+    "jurisdiction": "Udumbancholla, Nedumkandam, Rajakumari, Rajakkad, Bison Valley, Chithirapuram, Vellathooval",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-70",
+    "office": "Chittur, Palakkad District",
+    "jurisdiction": "Chittur-Thathamangalam Municipality,Meenakshipuram, Gopalapuram, Govindapuram, Kollengode, Koduvayur, Pudunagaram, Nenmara, Neliyampathy areas of Chittur Taluk",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-71",
+    "office": "Nilambur, Malappuram District",
+    "jurisdiction": "Nilambur, Wandoor, Chaliyar, Vazhikkadavu, Edakakra, Pothukkallu, Chungathara, Mothedam, Amarambalam, Karulai, Thiruvali, Mampad, Porur, Kalikavu, Chokkad, Karuvarakundu, Thuvvoor",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-72",
+    "office": "Mananthavady, Wayanad District",
+    "jurisdiction": "Manathawadi, Ambalavayal, Kottiyur, Tirunelli, Tholpetti, Bramhagiri",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-73",
+    "office": "Sulthan Bathery, Wayanad District",
+    "jurisdiction": "Sulthan Bathery, Muthanga, Meenangadi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-74",
+    "office": "Kattakada, Thiruvananthapuram District",
+    "jurisdiction": "Kattakada, Malayankeezh, Vilappil, Otasekharamangalam, Amboori, Vellarda, Vilvoorkal",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-75",
+    "office": "Thriprayar, Thrissur District",
+    "jurisdiction": "Thriprayyar, Vadannapalli, Valappad, Nattikka",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-76",
+    "office": "Nanmanda, Kozhikode District",
+    "jurisdiction": "Balusseri, Atholli, Chelannur, Kakkodi, Kuruvattur",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-77",
+    "office": "Perambra, Kozhikode District",
+    "jurisdiction": "Perambra, Kuttiyadi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-78",
+    "office": "Iritty, Kannur District",
+    "jurisdiction": "Iritty, Padiyoor, Ulikkal, Aralam, Payam, Ayyankunnu, Mattannur, Peravoor, Kottiyoor, Kelakam, Kanichar, Muzhakkunnu, Thillenkery",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-79",
+    "office": "Vellarikundu, Kasargod District",
+    "jurisdiction": "Vellarikundu, Chittarikkal, Rajapuram, Ranipuram, Bandadukka, Cheruppuzha, Parappa, Konnakkad, Bovikanam",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-80",
+    "office": "Pathanapuram, Kollam District",
+    "jurisdiction": "Pathanapuram, Manchaloor, Pattazhi, Pakalkuri, Avaneeswaram",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-81",
+    "office": "Varkala, Thiruvananthapuram District",
+    "jurisdiction": "Varkala, Sivagiri, Anchuthengu, Edavai",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-82",
+    "office": "Chadayamangalam, Kollam District",
+    "jurisdiction": "Chadayamangalam, Elamadu, Velinallur, Ittiva, Kottukkal, Nilamel, Kadakkal, Chithara, Mankode, Kummil",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-83",
+    "office": "Konni, Pathanamthitta District",
+    "jurisdiction": "Konni, Koodal-Rajagiri, Gavi",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-84",
+    "office": "Kondotty, Malappuram District",
+    "jurisdiction": "Karippur, Kondotty, Pallikkal, Chelembra, Kuzhimanna, Cherukavu, Muthuvallore, Vazhayur, Vazhakkad, Pulikkal, Chekkode, Morayur, Keezhuparmab, Areekode, Orgnatteeri",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Covers the entirety of Kondotty taluk & parts of Eranad taluk"
+   },
+   {
+    "code": "KL-85",
+    "office": "Ramanattukara-Feroke, Kozhikode District",
+    "jurisdiction": "Feroke, Ramanattukara, Kadalundi Beypore, Nallalam, Olavanna, Perumanna",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-86",
+    "office": "Payyannur, Kannur District",
+    "jurisdiction": "Payyannur, Ramanthali, Cherupuzha, Peringome, Kankole, Kadannappally-Panapuzha, Eramam-Kuttoor, Karivellur",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": null
+   },
+   {
+    "code": "KL-90",
+    "office": "Nationalised Sector II Thiruvananthapuram",
+    "jurisdiction": "Used exclusively for Government Vehicle's",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "KL-90A: Kerala Government, KL-90B: Central Government, KL-90C: Local body, KL-90D: Public sector undertakings"
+   },
+   {
+    "code": "KL-99",
+    "office": "Thiruvananthapuram",
+    "jurisdiction": "Used exclusively for State Transport Authority vehicles",
+    "stateCode": "KL",
+    "state": "Kerala",
+    "notes": "Limited in circulation"
+   }
+  ],
+  "KA": [
+   {
+    "code": "KA-01",
+    "office": "Bengaluru Central, HSR Layout (Previously located in Koramangala)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Central Bengaluru"
+   },
+   {
+    "code": "KA-02",
+    "office": "Bengaluru West, Rajajinagar",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Western Bengaluru"
+   },
+   {
+    "code": "KA-03",
+    "office": "Bengaluru East, Kasturinagar (Previously located in Indiranagar)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Eastern Bengaluru"
+   },
+   {
+    "code": "KA-04",
+    "office": "Bengaluru North, Yeshwantpur",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Northern Bengaluru"
+   },
+   {
+    "code": "KA-05",
+    "office": "Bengaluru South, Jayaprakash Nagara (Previously located in Jayanagar)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Southern Bengaluru"
+   },
+   {
+    "code": "KA-06",
+    "office": "Tumakuru",
+    "jurisdiction": "Tumakuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Tumkur Town and Taluk, Kunigal and Gubbi Taluks"
+   },
+   {
+    "code": "KA-07",
+    "office": "Kolar",
+    "jurisdiction": "Kolar District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Kolar Town and Taluk, Srinivasapura and Mulbagal Taluks"
+   },
+   {
+    "code": "KA-08",
+    "office": "Kolar (KGF region)",
+    "jurisdiction": "Kolar District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers K.G.F. Town, Bangarpet and Malur Taluks"
+   },
+   {
+    "code": "KA-09",
+    "office": "Mysuru West",
+    "jurisdiction": "Mysuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Western Mysuru City Suburbs, Western parts of Mysuru Taluk and Nanjangud Taluk"
+   },
+   {
+    "code": "KA-10",
+    "office": "Chamarajanagar",
+    "jurisdiction": "Chamarajanagara District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Chamarajanagar District"
+   },
+   {
+    "code": "KA-11",
+    "office": "Mandya",
+    "jurisdiction": "Mandya District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Mandya Town and Taluk, Malavalli, Maddur, Srirangapatna and Pandavapura Taluks"
+   },
+   {
+    "code": "KA-12",
+    "office": "Madikeri",
+    "jurisdiction": "Kodagu District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Kodagu District"
+   },
+   {
+    "code": "KA-13",
+    "office": "Hassan",
+    "jurisdiction": "Hassan District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Hassan Town and Taluk, Arasikere, Holenarasipura, Channarayapatna and Arakalgud Taluks"
+   },
+   {
+    "code": "KA-14",
+    "office": "Shivamogga",
+    "jurisdiction": "Shivamogga District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Shivamogga Town and Taluk, Bhadravathi and Tirthahalli Taluks"
+   },
+   {
+    "code": "KA-15",
+    "office": "Sagara",
+    "jurisdiction": "Shivamogga District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Sagara Town and Taluk, Soraba, Shikaripura, and Hosanagar Taluks"
+   },
+   {
+    "code": "KA-16",
+    "office": "Chitradurga",
+    "jurisdiction": "Chitradurga District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Chitradurga District"
+   },
+   {
+    "code": "KA-17",
+    "office": "Davanagere",
+    "jurisdiction": "Davanagere District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Davanagere District"
+   },
+   {
+    "code": "KA-18",
+    "office": "Chikkamagaluru",
+    "jurisdiction": "Chikkamagaluru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Chikkamagaluru, Mudigere, Sringeri as well as parts of Narsimharaja and Koppa Taluks"
+   },
+   {
+    "code": "KA-19",
+    "office": "Mangaluru",
+    "jurisdiction": "Dakshina Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Mangaluru City and Taluk"
+   },
+   {
+    "code": "KA-20",
+    "office": "Udupi",
+    "jurisdiction": "Udupi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Udupi District"
+   },
+   {
+    "code": "KA-21",
+    "office": "Puttur",
+    "jurisdiction": "Dakshina Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Puttur and Sullia Taluks"
+   },
+   {
+    "code": "KA-22",
+    "office": "Belagavi",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Belgaum Town and Taluk and Khanapur Taluk"
+   },
+   {
+    "code": "KA-23",
+    "office": "Chikkodi",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Chikkodi, and parts of Hukkeri and Raibag Taluks"
+   },
+   {
+    "code": "KA-24",
+    "office": "Bailhongal",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bailhongal, Kittur and parts of Saundatti Taluk"
+   },
+   {
+    "code": "KA-25",
+    "office": "Dharwad",
+    "jurisdiction": "Dharwad District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Northern suburbs of Hubli-Dharwad City, Dharwad and parts of Navalgund and Kalghatgi Taluks"
+   },
+   {
+    "code": "KA-26",
+    "office": "Gadag",
+    "jurisdiction": "Gadag District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Gadag District"
+   },
+   {
+    "code": "KA-27",
+    "office": "Haveri",
+    "jurisdiction": "Haveri District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Haveri Town and Taluk, Hanagal, Shiggaon and Savanoor"
+   },
+   {
+    "code": "KA-28",
+    "office": "Vijayapura",
+    "jurisdiction": "Vijayapura District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Vijayapura District"
+   },
+   {
+    "code": "KA-29",
+    "office": "Bagalkote",
+    "jurisdiction": "Bagalkote District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bagalkot Town and Taluk, Hunagund, Bilagi and Badami Taluks"
+   },
+   {
+    "code": "KA-30",
+    "office": "Karwar",
+    "jurisdiction": "Uttara Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Karwar Town and Taluk, Ankola and parts of Supa Taluks"
+   },
+   {
+    "code": "KA-31",
+    "office": "Sirsi",
+    "jurisdiction": "Uttara Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Sirsi, Siddapura, Yellapura, and Mundagod Taluks"
+   },
+   {
+    "code": "KA-32",
+    "office": "Kalaburagi",
+    "jurisdiction": "Kalaburagi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Kalaburagi District"
+   },
+   {
+    "code": "KA-33",
+    "office": "Yadgir",
+    "jurisdiction": "Yadgir District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Yadgir District"
+   },
+   {
+    "code": "KA-34",
+    "office": "Ballari",
+    "jurisdiction": "Ballari District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Ballari District"
+   },
+   {
+    "code": "KA-35",
+    "office": "Hosapete",
+    "jurisdiction": "Vijayanagara District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Vijayanagara District"
+   },
+   {
+    "code": "KA-36",
+    "office": "Raichur",
+    "jurisdiction": "Raichur District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Raichur District"
+   },
+   {
+    "code": "KA-37",
+    "office": "Koppal",
+    "jurisdiction": "Koppal District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Koppal District"
+   },
+   {
+    "code": "KA-38",
+    "office": "Bidar",
+    "jurisdiction": "Bidar District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bidar Town and Taluk, as well as Aurad Taluk"
+   },
+   {
+    "code": "KA-39",
+    "office": "Bhalki",
+    "jurisdiction": "Bidar District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bhalki and Humnabad Taluks"
+   },
+   {
+    "code": "KA-40",
+    "office": "Chikkaballapura",
+    "jurisdiction": "Chikkaballapura District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Chikkaballapura Town and Taluk, Gauribidanur, Gudibande and parts of Sidlaghatta and Bagepalli Taluks"
+   },
+   {
+    "code": "KA-41",
+    "office": "Jnana Bharathi (Bengaluru Western Suburbs)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Greater Bengaluru's western suburbs"
+   },
+   {
+    "code": "KA-42",
+    "office": "Ramanagara",
+    "jurisdiction": "Ramanagara District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers entire Ramanagara District"
+   },
+   {
+    "code": "KA-43",
+    "office": "Devanahalli",
+    "jurisdiction": "Bengaluru Rural District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Devanahalli and Doddaballapura Taluks"
+   },
+   {
+    "code": "KA-44",
+    "office": "Tiptur",
+    "jurisdiction": "Tumakuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Tiptur, Turuvekere and Chikkanayakanahalli Taluks"
+   },
+   {
+    "code": "KA-45",
+    "office": "Hunsur",
+    "jurisdiction": "Mysuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Hunsur, Piriyapatna, H.D. Kote and K.R. Nagar Taluks"
+   },
+   {
+    "code": "KA-46",
+    "office": "Sakleshpura, Hassan District",
+    "jurisdiction": "Hassan District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Sakleshpura, Alur and Belur Taluks"
+   },
+   {
+    "code": "KA-47",
+    "office": "Honnavar, Uttara Kannada District",
+    "jurisdiction": "Uttara Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Honnavara, Bhatkal and Kumta Taluks"
+   },
+   {
+    "code": "KA-48",
+    "office": "Jamkhandi, Bagalkote District",
+    "jurisdiction": "Bagalkote District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Jamkhandi and Mudhol Taluks"
+   },
+   {
+    "code": "KA-49",
+    "office": "Gokak, Belagavi District",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Gokak and parts of Hukkeri Taluk"
+   },
+   {
+    "code": "KA-50",
+    "office": "Yelahanka, Bengaluru (Bengaluru Northern Suburbs)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bengaluru's northern suburbs"
+   },
+   {
+    "code": "KA-51",
+    "office": "Electronic City, Bengaluru (Bengaluru Southern Suburbs)",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bengaluru's southern suburbs"
+   },
+   {
+    "code": "KA-52",
+    "office": "Nelamangala, Bengaluru Rural District",
+    "jurisdiction": "Bengaluru Rural District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Nelamangala Taluk"
+   },
+   {
+    "code": "KA-53",
+    "office": "Krishnarajapuram, Bengaluru (Bengaluru Eastern Suburbs)",
+    "jurisdiction": "Bengaluru Urban District and parts of Bengaluru Rural District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bengaluru's eastern suburbs and Hoskote Taluk in Bengaluru Rural District"
+   },
+   {
+    "code": "KA-54",
+    "office": "Nagamangala, Mandya District",
+    "jurisdiction": "Mandya District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Nagamangala & K.R. Pet Taluks"
+   },
+   {
+    "code": "KA-55",
+    "office": "Mysuru East",
+    "jurisdiction": "Mysuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Eastern Mysuru Suburbs, Eastern parts of Mysuru Taluk and T. Narasipura Taluk"
+   },
+   {
+    "code": "KA-56",
+    "office": "Basavakalyan, Bidar District",
+    "jurisdiction": "Bidar District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Basavakalyana Taluk"
+   },
+   {
+    "code": "KA-57",
+    "office": "Shantinagara, KSRTC and BMTC buses",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Only for \"KA-57 F\" series exclusively for KSRTC and BMTC buses. Autorickshaw permits are also available here, although registration has to be done from Bengaluru's other RTOs."
+   },
+   {
+    "code": "KA-59",
+    "office": "Chandapura, Bengaluru Urban District",
+    "jurisdiction": "Bengaluru Urban District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Anekal Taluk, including Kudlu Ward of Bengaluru South City Corporation, which is the only ward within the Greater Bengaluru Area under this RTO."
+   },
+   {
+    "code": "KA-63",
+    "office": "Dharwad East",
+    "jurisdiction": "Dharwad District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Southern suburbs of Hubli-Dharwad City, Hubli, Kundgol and parts of Navalgund and Kalghatgi Taluks"
+   },
+   {
+    "code": "KA-64",
+    "office": "Madhugiri, Tumkur District",
+    "jurisdiction": "Tumakuru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Madhugiri, Sira, Koratagere and Pavagada Taluks"
+   },
+   {
+    "code": "KA-65",
+    "office": "Dandeli, Uttara Kannada District",
+    "jurisdiction": "Uttara Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Dandeli, Supa and Haliyal Taluks"
+   },
+   {
+    "code": "KA-66",
+    "office": "Tarikere, Chikkamagaluru District",
+    "jurisdiction": "Chikkamagaluru District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Tarikere, Kadur as well as parts of Narsimharaja and Koppa Taluks"
+   },
+   {
+    "code": "KA-67",
+    "office": "Chintamani, Chikkaballapura District",
+    "jurisdiction": "Chikkaballapura District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Chintamani and parts of Sidlaghatta and Bagepalli Taluks"
+   },
+   {
+    "code": "KA-68",
+    "office": "Ranebennur, Haveri District",
+    "jurisdiction": "Haveri District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Ranebennur Town and Taluk, Hirekerur and Byadagi Taluks"
+   },
+   {
+    "code": "KA-69",
+    "office": "Ramdurg, Belagavi District",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Ramdurg and parts of Saundatti Taluks"
+   },
+   {
+    "code": "KA-70",
+    "office": "Bantwal, Dakshina Kannada District",
+    "jurisdiction": "Dakshina Kannada District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Bantwal and Belthangady Taluks"
+   },
+   {
+    "code": "KA-71",
+    "office": "Athani, Belagavi District",
+    "jurisdiction": "Belagavi District",
+    "stateCode": "KA",
+    "state": "Karnataka",
+    "notes": "Covers Athnani and Raibag taluks"
+   }
+  ]
+ }
+}

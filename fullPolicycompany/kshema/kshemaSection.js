@@ -43,7 +43,12 @@ function isFieldRecheckEnabled() {
  */
 // 2026-12-07 (the owner): not only the customer details any more - EVERY section (kshemaToast.isIgnoredToast, which also
 // makes readToast call it no error anywhere). Kept here for a toast handed over as an error by another reader.
-const isBenignFieldToast = (sectionName, toastText) => require("./kshemaToast").isIgnoredToast(toastText);
+// 2026-12-19 (the owner, a "Http failure response ... premium_calc: 504 OK" after RTO Location stopped a run): a gateway / server error
+// the portal flashes after a field is NOT a verdict on the data - the field itself was set - so in every section except PA Cover
+// (which has its own untick / tick recovery, kshemaSlowFields.js) it is ignored and the run goes on.
+const isBenignFieldToast = (sectionName, toastText) =>
+  require("./kshemaToast").isIgnoredToast(toastText) ||
+  (!/^PA Cover/i.test(String(sectionName || "")) && require("./kshemaSlowFields").isTransientPortalError(toastText));
 
 /** driver -> Map(field key -> { field, data, expected, sectionName }): what has been filled on this job's form. */
 const filledByDriver = new WeakMap();
