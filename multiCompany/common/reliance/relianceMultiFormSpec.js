@@ -19,6 +19,7 @@ const HEADER = ["/**", " * [MC] Reliance OD / TP — the full-company Reliance f
 const CHANGES = [
   { tag: "1", from: ["const { createFreshDriverFromBaseProfile } = require(\"../browser\");"], to: ["const { createFreshDriverFromBaseProfile } = require(\"../../../browser\");"] },
   { tag: "1", from: ["const { startRecording } = require(\"../lib/jobRecorder\");"], to: ["const { startRecording } = require(\"../../../lib/jobRecorder\");"] },
+  { tag: "1", from: ["const { enterIdentityNumber } = require(\"../lib/identityNumber\");"], to: ["const { enterIdentityNumber } = require(\"../../../lib/identityNumber\");"] },
   { tag: "1", from: ["} = require(\"../sessionManager\");"], to: ["} = require(\"../../../sessionManager\");"] },
   { tag: "1", from: ["const ROOT_DIR = path.join(__dirname, \"..\");"], to: ["const ROOT_DIR = path.join(__dirname, \"..\", \"..\", \"..\"); // [MC] 1"] },
   { tag: "1", from: ["const { extractCaptchaText } = require(\"../Captcha\");"], to: ["const { extractCaptchaText } = require(\"../../../Captcha\");"] },

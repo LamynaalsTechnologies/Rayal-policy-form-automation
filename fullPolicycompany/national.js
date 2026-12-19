@@ -6,6 +6,7 @@ const {
 const { CONFIG } = require("../nationalBrowserConfig");
 const { selectNationalAccountType, waitForNationalLoginForm, typeAndVerify, clickLoginButton } = require("./national/nationalLoginForm");
 const { startRecording } = require("../lib/jobRecorder");
+const { enterIdentityNumber } = require("../lib/identityNumber");
 const fs = require("fs");
 const path = require("path");
 const { extractCaptchaText } = require("../Captcha");
@@ -3585,9 +3586,8 @@ async function fillNationalForm(
       console.log("Filling Engine Number...");
       const engineField = By.name("mcy_text_engineNumber_01");
       const engineInput = await driver.wait(until.elementLocated(engineField), 10000);
-      await engineInput.clear();
-      const engineNumber = data.engineNumber || "JC85EG4183208";
-      await engineInput.sendKeys(engineNumber);
+      // the number from the policy, typed and CONFIRMED - never a made-up default, never left garbled (lib/identityNumber.js)
+      await enterIdentityNumber(driver, () => driver.findElement(engineField), data.engineNumber, "Engine Number", { log: console.log });
       console.log("Filled Engine Number");
       await driver.sleep(500);
     } catch (e) {
@@ -3600,9 +3600,7 @@ async function fillNationalForm(
       console.log("Filling Chassis Number...");
       const chassisField = By.name("mcy_text_chasisNumber_01");
       const chassisInput = await driver.wait(until.elementLocated(chassisField), 10000);
-      await chassisInput.clear();
-      const chassisNumber = data.chassisNumber || "ME4JC85MJSG061153";
-      await chassisInput.sendKeys(chassisNumber);
+      await enterIdentityNumber(driver, () => driver.findElement(chassisField), data.chassisNumber, "Chassis Number", { log: console.log });
       console.log("Filled Chassis Number");
       await driver.sleep(500);
     } catch (e) {

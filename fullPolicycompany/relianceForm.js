@@ -1,6 +1,7 @@
 const { By, until, Key } = require("selenium-webdriver");
 const { createFreshDriverFromBaseProfile } = require("../browser");
 const { startRecording } = require("../lib/jobRecorder");
+const { enterIdentityNumber } = require("../lib/identityNumber");
 const {
   // Fresh window per job, no master session — see createRelianceJobBrowser.
   createRelianceJobBrowser,
@@ -1992,36 +1993,15 @@ async function fillRelianceForm(
 
         // Engine Number
         console.log("Filling engine number...");
-        const engineNumber = data.engineNumber || "FG5HS2808584";
-        const engineNumberInput = await driver.wait(
-          until.elementLocated(By.id("EngineNumberVehicle")),
-          10000
-        );
-        await driver.executeScript(
-          `
-          arguments[0].value = '${engineNumber}';
-          var event = new Event('input', { bubbles: true });
-          arguments[0].dispatchEvent(event);
-        `,
-          engineNumberInput
-        );
+        // the number from the policy, set and CONFIRMED - never a made-up default, never left wrong (lib/identityNumber.js)
+        await driver.wait(until.elementLocated(By.id("EngineNumberVehicle")), 10000);
+        const engineNumber = await enterIdentityNumber(driver, () => driver.findElement(By.id("EngineNumberVehicle")), data.engineNumber, "Engine Number", { mode: "script", log: console.log });
         console.log(`Filled engine number with: ${engineNumber}`);
 
         // Chassis Number
         console.log("Filling chassis number...");
-        const chassisNumber = data.chassisNumber || "MD626DG56S2H08322";
-        const chassisNumberInput = await driver.wait(
-          until.elementLocated(By.id("ChasisNumberVehicle")),
-          10000
-        );
-        await driver.executeScript(
-          `
-          arguments[0].value = '${chassisNumber}';
-          var event = new Event('input', { bubbles: true });
-          arguments[0].dispatchEvent(event);
-        `,
-          chassisNumberInput
-        );
+        await driver.wait(until.elementLocated(By.id("ChasisNumberVehicle")), 10000);
+        const chassisNumber = await enterIdentityNumber(driver, () => driver.findElement(By.id("ChasisNumberVehicle")), data.chassisNumber, "Chassis Number", { mode: "script", log: console.log });
         console.log(`Filled chassis number with: ${chassisNumber}`);
 
         // Set IDV value (FIRST TIME) from formData.idv
