@@ -1,0 +1,201 @@
+{
+ "company": "kshema",
+ "results": [
+  {
+   "code": "PY05",
+   "city": "OULGARET",
+   "region": "",
+   "ok": true,
+   "picked": "PY05-OULGARET"
+  },
+  {
+   "code": "TN05",
+   "city": "CHENNAI",
+   "region": "NORTH",
+   "ok": true,
+   "picked": "TN05-CHENNAI NORTH"
+  },
+  {
+   "code": "TN11",
+   "city": "TAMBARAM WEST",
+   "region": "",
+   "ok": true,
+   "picked": "TN11-TAMBARAM WEST"
+  },
+  {
+   "code": "TN15",
+   "city": "ULUNDURPET",
+   "region": "",
+   "ok": true,
+   "picked": "TN15-ULUNDURPET"
+  },
+  {
+   "code": "TN19",
+   "city": "MADHURANTHAGAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN19-MADHURANTHAGAM"
+  },
+  {
+   "code": "TN23",
+   "city": "VELLORE",
+   "region": "",
+   "ok": true,
+   "picked": "TN23-VELLORE"
+  },
+  {
+   "code": "TN27",
+   "city": "SALEM",
+   "region": "",
+   "ok": true,
+   "picked": "TN27-SALEM"
+  },
+  {
+   "code": "TN30",
+   "city": "SALEM",
+   "region": "WEST",
+   "ok": true,
+   "picked": "TN30-SALEM WEST"
+  },
+  {
+   "code": "TN33",
+   "city": "ERODE",
+   "region": "EAST",
+   "ok": true,
+   "picked": "TN33-ERODE EAST"
+  },
+  {
+   "code": "TN37",
+   "city": "COIMBATORE",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN37-COIMBATORE SOUTH"
+  },
+  {
+   "code": "TN41",
+   "city": "VALPARAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN41-VALPARAI"
+  },
+  {
+   "code": "TN45",
+   "city": "TIRUCHIRAPALLI WEST",
+   "region": "",
+   "ok": true,
+   "picked": "TN45-TIRUCHIRAPALLI WEST"
+  },
+  {
+   "code": "TN47",
+   "city": "MANMANGALAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN47-MANMANGALAM"
+  },
+  {
+   "code": "TN49",
+   "city": "PATTUKOTTAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN49-PATTUKOTTAI"
+  },
+  {
+   "code": "TN52",
+   "city": "SANKARI",
+   "region": "",
+   "ok": true,
+   "picked": "TN52-Sankari"
+  },
+  {
+   "code": "TN56",
+   "city": "PERUNDURAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN56-PERUNDURAI"
+  },
+  {
+   "code": "TN58",
+   "city": "MADURAI",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN58-MADURAI SOUTH"
+  },
+  {
+   "code": "TN59",
+   "city": "VADIPATTI",
+   "region": "",
+   "ok": true,
+   "picked": "TN59-VADIPATTI"
+  },
+  {
+   "code": "TN63",
+   "city": "KARAIKUDI",
+   "region": "",
+   "ok": true,
+   "picked": "TN63-KARAIKUDI"
+  },
+  {
+   "code": "TN67",
+   "city": "ARUPPUKKOTTAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN67-ARUPPUKKOTTAI"
+  },
+  {
+   "code": "TN69",
+   "city": "TUTICORIN",
+   "region": "",
+   "ok": true,
+   "picked": "TN69-TUTICORIN"
+  },
+  {
+   "code": "TN73",
+   "city": "RANIPET",
+   "region": "",
+   "ok": true,
+   "picked": "TN73-RANIPET"
+  },
+  {
+   "code": "TN76",
+   "city": "TENKASI",
+   "region": "",
+   "ok": true,
+   "picked": "TN76-TENKASI"
+  },
+  {
+   "code": "TN81",
+   "city": "TIRUCHIRAPALLI",
+   "region": "EAST",
+   "ok": true,
+   "picked": "TN81-TIRUCHIRAPALLI EAST"
+  },
+  {
+   "code": "TN84",
+   "city": "SRIVILLIPUTHUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN84-SRIVILLIPUTHUR"
+  },
+  {
+   "code": "TN88",
+   "city": "NAMAKKAL",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN88-NAMAKKAL SOUTH"
+  },
+  {
+   "code": "TN92",
+   "city": "TIRUCHENDUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN92-THIRUCHENDUR"
+  },
+  {
+   "code": "TN97",
+   "city": "ARANI",
+   "region": "",
+   "ok": true,
+   "picked": "TN97-ARANI"
+  }
+ ]
+}

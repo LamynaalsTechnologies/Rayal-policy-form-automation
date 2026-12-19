@@ -1,0 +1,201 @@
+{
+ "company": "kshema",
+ "results": [
+  {
+   "code": "PY03",
+   "city": "MAHE",
+   "region": "",
+   "ok": true,
+   "picked": "PY03-MAHE"
+  },
+  {
+   "code": "TN03",
+   "city": "CHENNAI",
+   "region": "NORTH EAST",
+   "ok": true,
+   "picked": "TN03-CHENNAI NORTH EAST"
+  },
+  {
+   "code": "TN09",
+   "city": "CHENNAI",
+   "region": "WEST",
+   "ok": true,
+   "picked": "TN09-CHENNAI WEST"
+  },
+  {
+   "code": "TN14",
+   "city": "SHOLINGANALLUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN14-SHOLINGANALLUR"
+  },
+  {
+   "code": "TN18",
+   "city": "REDHILLS",
+   "region": "",
+   "ok": true,
+   "picked": "TN18-REDHILLS"
+  },
+  {
+   "code": "TN21",
+   "city": "KANCHEEPURAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN21-KANCHEEPURAM"
+  },
+  {
+   "code": "TN25",
+   "city": "CHEYYAR",
+   "region": "",
+   "ok": true,
+   "picked": "TN25-CHEYYAR"
+  },
+  {
+   "code": "TN29",
+   "city": "HARUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN29-HARUR"
+  },
+  {
+   "code": "TN31",
+   "city": "PANRUTI",
+   "region": "",
+   "ok": true,
+   "picked": "TN31-PANRUTI"
+  },
+  {
+   "code": "TN36",
+   "city": "GOBICHETTIPALAYAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN36-GOBICHETTIPALAYAM"
+  },
+  {
+   "code": "TN40",
+   "city": "METTUPALAYAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN40-METTUPALAYAM"
+  },
+  {
+   "code": "TN43",
+   "city": "OOTY",
+   "region": "",
+   "ok": true,
+   "picked": "TN43-OOTY"
+  },
+  {
+   "code": "TN47",
+   "city": "KARUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN47-KARUR"
+  },
+  {
+   "code": "TN48",
+   "city": "UO LALGUDI",
+   "region": "",
+   "ok": true,
+   "picked": "TN48-UO LALGUDI"
+  },
+  {
+   "code": "TN50",
+   "city": "TIRUVARUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN50-MANNARGUDI"
+  },
+  {
+   "code": "TN55",
+   "city": "ILLUPPUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN55-ILLUPPUR"
+  },
+  {
+   "code": "TN57",
+   "city": "PALANI",
+   "region": "",
+   "ok": true,
+   "picked": "TN57-PALANI"
+  },
+  {
+   "code": "TN59",
+   "city": "MADURAI",
+   "region": "NORTH",
+   "ok": true,
+   "picked": "TN59-MADURAI NORTH"
+  },
+  {
+   "code": "TN60",
+   "city": "UTHAMAPALAYAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN60-UTHAMAPALAYAM"
+  },
+  {
+   "code": "TN65",
+   "city": "RAMANATHAPURAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN65-RAMANATHAPURAM"
+  },
+  {
+   "code": "TN69",
+   "city": "KOVILPATTI",
+   "region": "",
+   "ok": true,
+   "picked": "TN69-KOVILPATTI"
+  },
+  {
+   "code": "TN72",
+   "city": "VALLIYOOR",
+   "region": "",
+   "ok": true,
+   "picked": "TN72-VALLIYOOR"
+  },
+  {
+   "code": "TN76",
+   "city": "AMBASAMUDRAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN76-AMBASAMUDRAM"
+  },
+  {
+   "code": "TN78",
+   "city": "UDUMALPET",
+   "region": "",
+   "ok": true,
+   "picked": "TN78-UDUMALPET"
+  },
+  {
+   "code": "TN83",
+   "city": "VANIYAMBADI",
+   "region": "",
+   "ok": true,
+   "picked": "TN83-VANIYAMBADI"
+  },
+  {
+   "code": "TN86",
+   "city": "ERODE",
+   "region": "WEST",
+   "ok": true,
+   "picked": "TN86-ERODE WEST"
+  },
+  {
+   "code": "TN91",
+   "city": "NEYVELI",
+   "region": "",
+   "ok": true,
+   "picked": "TN91-NEYVELI"
+  },
+  {
+   "code": "TN95",
+   "city": "SIVAKASI",
+   "region": "",
+   "ok": true,
+   "picked": "TN95-SIVAKASI"
+  }
+ ]
+}

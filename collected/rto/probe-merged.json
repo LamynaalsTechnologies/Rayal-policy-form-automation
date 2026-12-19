@@ -1,0 +1,1858 @@
+{
+ "PY-01": {
+  "api": [
+   "Puducherry"
+  ],
+  "rel": [
+   {
+    "city": "Pondicherry",
+    "full": "PY-01"
+   }
+  ],
+  "ksh": [
+   "PONDICHERRY"
+  ]
+ },
+ "TN-01": {
+  "api": [
+   "Ayanavaram"
+  ],
+  "rel": [
+   {
+    "city": "Chennai Central (Ayanavaram)",
+    "full": "TN-01"
+   }
+  ],
+  "ksh": [
+   "CHENNAI CENTRAL"
+  ]
+ },
+ "TN-06": {
+  "api": [
+   "Mandavelli"
+  ],
+  "rel": [
+   {
+    "city": "Chennai (Mandaveli)",
+    "full": "TN-06"
+   },
+   {
+    "city": "Chennai (Royapettah)",
+    "full": "TN-06"
+   }
+  ],
+  "ksh": [
+   "CHENNAI SOUTHEAST"
+  ]
+ },
+ "TN-12": {
+  "api": [
+   "Poonamallee"
+  ],
+  "rel": [
+   {
+    "city": "Poonamalee",
+    "full": "TN-12"
+   }
+  ],
+  "ksh": [
+   "POONAMALLE"
+  ]
+ },
+ "TN-18": {
+  "api": [
+   "Red Hills",
+   "Gummidipoondi"
+  ],
+  "rel": [
+   {
+    "city": "Gumidipoondi",
+    "full": "TN-18Y"
+   },
+   {
+    "city": "SENGUNDRAM",
+    "full": "TN-18"
+   }
+  ],
+  "ksh": [
+   "REDHILLS"
+  ]
+ },
+ "TN-23": {
+  "api": [
+   "Vellore",
+   "Gudiyatham"
+  ],
+  "rel": [
+   {
+    "city": "Gudiyatham Gudiyatham",
+    "full": "TN-23T"
+   },
+   {
+    "city": "Vellore",
+    "full": "TN-23"
+   }
+  ],
+  "ksh": [
+   "VELLORE"
+  ]
+ },
+ "TN-29": {
+  "api": [
+   "Dharmapuri",
+   "Palacode",
+   "Harur"
+  ],
+  "rel": [
+   {
+    "city": "Dharmapuri",
+    "full": "TN-29"
+   },
+   {
+    "city": "Harur",
+    "full": "TN-29"
+   },
+   {
+    "city": "Harur",
+    "full": "TN-29Z"
+   },
+   {
+    "city": "Palacode",
+    "full": "TN-29"
+   },
+   {
+    "city": "Palacode",
+    "full": "TN-29W"
+   }
+  ],
+  "ksh": [
+   "DHARMAPURI",
+   "HARUR",
+   "PALACODE"
+  ]
+ },
+ "TN-34": {
+  "api": [
+   "Tiruchengode",
+   "Kumarapalayam"
+  ],
+  "rel": [
+   {
+    "city": "Kumarapalayam",
+    "full": "TN-34"
+   },
+   {
+    "city": "Kumarapalayam",
+    "full": "TN-34Z"
+   },
+   {
+    "city": "Thiruchengode",
+    "full": "TN-34"
+   }
+  ],
+  "ksh": [
+   "TIRUCHENGODE"
+  ]
+ },
+ "TN-40": {
+  "api": [
+   "Mettupalayam"
+  ],
+  "rel": [
+   {
+    "city": "Mettupalayam",
+    "full": "TN-40"
+   }
+  ],
+  "ksh": [
+   "METTUPALAYAM"
+  ]
+ },
+ "TN-46": {
+  "api": [
+   "Perambalur"
+  ],
+  "rel": [
+   {
+    "city": "Perambalur",
+    "full": "TN-46"
+   }
+  ],
+  "ksh": [
+   "PERAMBALUR"
+  ]
+ },
+ "TN-51": {
+  "api": [
+   "Nagapattinam"
+  ],
+  "rel": [
+   {
+    "city": "Nagapattinam",
+    "full": "TN-51"
+   }
+  ],
+  "ksh": [
+   "NAGAPATTINAM"
+  ]
+ },
+ "TN-57": {
+  "api": [
+   "Dindigul",
+   "Vedasandur",
+   "Natham"
+  ],
+  "rel": [
+   {
+    "city": "Batlagundu",
+    "full": "TN-57"
+   },
+   {
+    "city": "Batlagundu",
+    "full": "TN-57W"
+   },
+   {
+    "city": "Dindigul",
+    "full": "TN-57"
+   },
+   {
+    "city": "Palani",
+    "full": "TN-57Z"
+   },
+   {
+    "city": "Vedasandur",
+    "full": "TN-57"
+   }
+  ],
+  "ksh": [
+   "BATALAGUNDU",
+   "DINDIGUL",
+   "OTTANCHATRAM",
+   "PALANI",
+   "VADASANDUR"
+  ]
+ },
+ "TN-63": {
+  "api": [
+   "Sivaganga",
+   "Karaikudi"
+  ],
+  "rel": [
+   {
+    "city": "Karaikudi",
+    "full": "TN-63Z"
+   },
+   {
+    "city": "Sivagangai",
+    "full": "TN-63"
+   }
+  ],
+  "ksh": [
+   "KARAIKUDI",
+   "SIVAGANGAI"
+  ]
+ },
+ "TN-68": {
+  "api": [
+   "Kumbakonam"
+  ],
+  "rel": [
+   {
+    "city": "KUMBAKONAM",
+    "full": "TN-68"
+   }
+  ],
+  "ksh": [
+   "KUMBAKONAM"
+  ]
+ },
+ "TN-74": {
+  "api": [
+   "Nagercoil"
+  ],
+  "rel": [
+   {
+    "city": "Nagercoil",
+    "full": "TN-74"
+   }
+  ],
+  "ksh": [
+   "NAGERCOIL"
+  ]
+ },
+ "TN-79": {
+  "api": [
+   "Sankarankovil"
+  ],
+  "rel": [
+   {
+    "city": "Sankarankovil",
+    "full": "TN-79"
+   }
+  ],
+  "ksh": [
+   "SANKARANKOVIL"
+  ]
+ },
+ "TN-85": {
+  "api": [
+   "Kundrathur"
+  ],
+  "rel": [
+   {
+    "city": "Kundrathur",
+    "full": "TN-85"
+   }
+  ],
+  "ksh": [
+   "KUNDRATHUR"
+  ]
+ },
+ "TN-91": {
+  "api": [
+   "Chidambaram",
+   "Virudhachalam"
+  ],
+  "rel": [
+   {
+    "city": "Chidambaram",
+    "full": "TN-91"
+   },
+   {
+    "city": "Neyveli",
+    "full": "TN-91Y"
+   },
+   {
+    "city": "Thiruchendur",
+    "full": "TN-91"
+   },
+   {
+    "city": "Virudhachalam",
+    "full": "TN-91"
+   },
+   {
+    "city": "Virudhachalam",
+    "full": "TN-91Z"
+   }
+  ],
+  "ksh": [
+   "CHIDAMBARAM",
+   "NEYVELI",
+   "VRIDHACHALAM"
+  ]
+ },
+ "TN-96": {
+  "api": [
+   "Kovilpatti"
+  ],
+  "rel": [
+   {
+    "city": "Kovilpatti",
+    "full": "TN-96"
+   }
+  ],
+  "ksh": [
+   "KOVILPATTI"
+  ]
+ },
+ "PY-02": {
+  "api": [
+   "Karaikal"
+  ],
+  "rel": [
+   {
+    "city": "Karaikal",
+    "full": "PY-02"
+   }
+  ],
+  "ksh": [
+   "KARAIKAL"
+  ]
+ },
+ "TN-02": {
+  "api": [
+   "Anna Nagar"
+  ],
+  "rel": [
+   {
+    "city": "Chennai North West Anna Nagar",
+    "full": "TN-02"
+   }
+  ],
+  "ksh": [
+   "CHENNAI NORTHWEST"
+  ]
+ },
+ "TN-07": {
+  "api": [
+   "Adyar"
+  ],
+  "rel": [
+   {
+    "city": "Chennai South (Thiruvanmiyur)",
+    "full": "TN-07"
+   }
+  ],
+  "ksh": [
+   "CHENNAI SOUTH"
+  ]
+ },
+ "TN-13": {
+  "api": [
+   "Ambattur"
+  ],
+  "rel": [
+   {
+    "city": "Ambattur",
+    "full": "TN-13"
+   }
+  ],
+  "ksh": [
+   "AMBATTUR"
+  ]
+ },
+ "TN-19": {
+  "api": [
+   "Chengalpattu",
+   "Thirukazhugundram",
+   "Madurantakam"
+  ],
+  "rel": [
+   {
+    "city": "Chengalpattu",
+    "full": "TN-19"
+   },
+   {
+    "city": "Madurantakam",
+    "full": "TN-19Z"
+   },
+   {
+    "city": "Thirukazhukundram",
+    "full": "TN-19Y"
+   }
+  ],
+  "ksh": [
+   "CHENGALPATTU",
+   "MADHURANTHAGAM"
+  ]
+ },
+ "TN-24": {
+  "api": [
+   "Krishnagiri"
+  ],
+  "rel": [
+   {
+    "city": "Krishnagiri",
+    "full": "TN-24"
+   }
+  ],
+  "ksh": [
+   "KRISHNAGIRI"
+  ]
+ },
+ "TN-30": {
+  "api": [
+   "Salem (West)",
+   "Omalur"
+  ],
+  "rel": [
+   {
+    "city": "Omalur",
+    "full": "TN-30"
+   },
+   {
+    "city": "Omalur",
+    "full": "TN-30W"
+   },
+   {
+    "city": "Salem",
+    "full": "TN-30"
+   }
+  ],
+  "ksh": [
+   "SALEM WEST",
+   "OMALUR"
+  ]
+ },
+ "TN-36": {
+  "api": [
+   "Gobichettipalayam",
+   "Bhavani",
+   "Sathyamangalam"
+  ],
+  "rel": [
+   {
+    "city": "Bhavani",
+    "full": "TN-36"
+   },
+   {
+    "city": "Bhavani",
+    "full": "TN-36W"
+   },
+   {
+    "city": "Gobichettipalayam",
+    "full": "TN-36"
+   },
+   {
+    "city": "Sathyamangalam",
+    "full": "TN-36"
+   }
+  ],
+  "ksh": [
+   "BHAVANI",
+   "GOBICHETTIPALAYAM",
+   "SATHYAMANGALAM"
+  ]
+ },
+ "TN-41": {
+  "api": [
+   "Pollachi",
+   "Valparai"
+  ],
+  "rel": [
+   {
+    "city": "Kulithalai",
+    "full": "TN-41"
+   },
+   {
+    "city": "Pollachi",
+    "full": "TN-41"
+   },
+   {
+    "city": "Thottiyam",
+    "full": "TN-41"
+   },
+   {
+    "city": "Valparai",
+    "full": "TN-41"
+   },
+   {
+    "city": "Valparai",
+    "full": "TN-41W"
+   }
+  ],
+  "ksh": [
+   "POLLACHI",
+   "VALPARAI"
+  ]
+ },
+ "TN-47": {
+  "api": [
+   "Karur",
+   "Manmangalam",
+   "Aravakurichi",
+   "Kulithalai"
+  ],
+  "rel": [
+   {
+    "city": "Aravakurichi",
+    "full": "TN-47Y"
+   },
+   {
+    "city": "Karur",
+    "full": "TN-47"
+   },
+   {
+    "city": "Kulithalai",
+    "full": "TN-47"
+   },
+   {
+    "city": "Manmangalam",
+    "full": "TN-47X"
+   }
+  ],
+  "ksh": [
+   "ARAVAKURICHI",
+   "KARUR",
+   "KULITHALAI",
+   "MANMANGALAM"
+  ]
+ },
+ "TN-52": {
+  "api": [
+   "Sankagiri"
+  ],
+  "rel": [
+   {
+    "city": "Mettur",
+    "full": "TN-52"
+   },
+   {
+    "city": "Paramathivelur",
+    "full": "TN-52"
+   },
+   {
+    "city": "Sankari",
+    "full": "TN-52"
+   }
+  ],
+  "ksh": [
+   "Sankari"
+  ]
+ },
+ "TN-58": {
+  "api": [
+   "Madurai (South)",
+   "Usilampatti",
+   "Thirumangalam"
+  ],
+  "rel": [
+   {
+    "city": "Madurai South",
+    "full": "TN-58"
+   },
+   {
+    "city": "Thirumangalam",
+    "full": "TN-58Z"
+   },
+   {
+    "city": "Usilampatti",
+    "full": "TN-58"
+   },
+   {
+    "city": "Usilampatti",
+    "full": "TN-58Y"
+   }
+  ],
+  "ksh": [
+   "MADURAI SOUTH",
+   "THIRUMANGALAM",
+   "USILAMPATTI"
+  ]
+ },
+ "TN-64": {
+  "api": [
+   "Madurai (Central)"
+  ],
+  "rel": [
+   {
+    "city": "Madurai Central",
+    "full": "TN-64"
+   }
+  ],
+  "ksh": [
+   "MADURAI CENTRAL"
+  ]
+ },
+ "TN-69": {
+  "api": [
+   "Thoothukudi"
+  ],
+  "rel": [
+   {
+    "city": "Kovilpatti",
+    "full": "TN-69"
+   },
+   {
+    "city": "Tiruchendur",
+    "full": "TN-69"
+   },
+   {
+    "city": "Tuticorin",
+    "full": "TN-69"
+   }
+  ],
+  "ksh": [
+   "KOVILPATTI",
+   "TIRUCHENDUR",
+   "TUTICORIN"
+  ]
+ },
+ "TN-75": {
+  "api": [
+   "Marthandam"
+  ],
+  "rel": [
+   {
+    "city": "Marthandam",
+    "full": "TN-75"
+   }
+  ],
+  "ksh": [
+   "MARTHANDAM"
+  ]
+ },
+ "TN-81": {
+  "api": [
+   "Tiruchirapalli (East)",
+   "Thiruverumbur"
+  ],
+  "rel": [
+   {
+    "city": "Gummidipoondi",
+    "full": "TN-81"
+   },
+   {
+    "city": "Tiruchirappalli",
+    "full": "TN-81"
+   },
+   {
+    "city": "Tiruverumbur",
+    "full": "TN-81Z"
+   }
+  ],
+  "ksh": [
+   "TIRUCHIRAPALLI EAST"
+  ]
+ },
+ "TN-86": {
+  "api": [
+   "Erode (West)"
+  ],
+  "rel": [
+   {
+    "city": "Erode West",
+    "full": "TN-86"
+   }
+  ],
+  "ksh": [
+   "ERODE WEST"
+  ]
+ },
+ "TN-92": {
+  "api": [
+   "Thiruchendur"
+  ],
+  "rel": [
+   {
+    "city": "Tiruchendur",
+    "full": "TN-92"
+   }
+  ],
+  "ksh": [
+   "THIRUCHENDUR"
+  ]
+ },
+ "TN-97": {
+  "api": [
+   "Arani",
+   "Cheyyar"
+  ],
+  "rel": [
+   {
+    "city": "Arani",
+    "full": "TN-97"
+   },
+   {
+    "city": "Cheyyar",
+    "full": "TN-97Z"
+   }
+  ],
+  "ksh": [
+   "ARANI"
+  ]
+ },
+ "PY-03": {
+  "api": [
+   "Mahe"
+  ],
+  "rel": [
+   {
+    "city": "Mahe",
+    "full": "PY-03"
+   }
+  ],
+  "ksh": [
+   "MAHE"
+  ]
+ },
+ "TN-03": {
+  "api": [
+   "Tondiarpet"
+  ],
+  "rel": [
+   {
+    "city": "CHENNAI NORTH EAST (TONDIARPET)",
+    "full": "TN-03"
+   }
+  ],
+  "ksh": [
+   "CHENNAI NORTH EAST"
+  ]
+ },
+ "TN-09": {
+  "api": [
+   "K. K. Nagar"
+  ],
+  "rel": [
+   {
+    "city": "Chennai West",
+    "full": "TN-09"
+   },
+   {
+    "city": "K K Nagar",
+    "full": "TN-09"
+   }
+  ],
+  "ksh": [
+   "CHENNAI WEST"
+  ]
+ },
+ "TN-14": {
+  "api": [
+   "Sholinganallur"
+  ],
+  "rel": [
+   {
+    "city": "Sholinganallur",
+    "full": "TN-14"
+   }
+  ],
+  "ksh": [
+   "SHOLINGANALLUR"
+  ]
+ },
+ "TN-20": {
+  "api": [
+   "Tiruvallur",
+   "Thiruthani"
+  ],
+  "rel": [
+   {
+    "city": "Tiruttani",
+    "full": "TN-20X"
+   },
+   {
+    "city": "Tiruvallur",
+    "full": "TN-20"
+   }
+  ],
+  "ksh": [
+   "TIRUVALLUR"
+  ]
+ },
+ "TN-25": {
+  "api": [
+   "Thiruvannamalai"
+  ],
+  "rel": [
+   {
+    "city": "Cheyyar",
+    "full": "TN-25"
+   },
+   {
+    "city": "Thiruvannamalai",
+    "full": "TN-25"
+   }
+  ],
+  "ksh": [
+   "ARANI",
+   "CHEYYAR",
+   "TIRUVANNAMALAI"
+  ]
+ },
+ "TN-31": {
+  "api": [
+   "Cuddalore",
+   "Neyveli",
+   "Panruti"
+  ],
+  "rel": [
+   {
+    "city": "Cuddalore",
+    "full": "TN-31"
+   },
+   {
+    "city": "Neyveli",
+    "full": "TN-31Y"
+   },
+   {
+    "city": "Panruti",
+    "full": "TN-31Z"
+   }
+  ],
+  "ksh": [
+   "CUDDALORE",
+   "PANRUTI"
+  ]
+ },
+ "TN-37": {
+  "api": [
+   "Coimbatore (South)",
+   "Sulur"
+  ],
+  "rel": [
+   {
+    "city": "Coimbatore South",
+    "full": "TN-37"
+   },
+   {
+    "city": "Sulur",
+    "full": "TN-37"
+   },
+   {
+    "city": "Sulur",
+    "full": "TN-37Z"
+   }
+  ],
+  "ksh": [
+   "COIMBATORE SOUTH"
+  ]
+ },
+ "TN-42": {
+  "api": [
+   "Tirupur (South)",
+   "Kangayam"
+  ],
+  "rel": [
+   {
+    "city": "Kangayam",
+    "full": "TN-42Y"
+   },
+   {
+    "city": "Kangayam-Tirupur",
+    "full": "TN-42"
+   },
+   {
+    "city": "TIRUPPUR SOUTH",
+    "full": "TN-42"
+   }
+  ],
+  "ksh": [
+   "KANGEYAM",
+   "TIRUPPUR SOUTH"
+  ]
+ },
+ "TN-48": {
+  "api": [
+   "Srirangam",
+   "Lalgudi",
+   "Musiri",
+   "Thuraiyur"
+  ],
+  "rel": [
+   {
+    "city": "Lalgudi",
+    "full": "TN-48"
+   },
+   {
+    "city": "Lalgudi",
+    "full": "TN-48X"
+   },
+   {
+    "city": "Musiri",
+    "full": "TN-48"
+   },
+   {
+    "city": "Sri Rangam",
+    "full": "TN-48"
+   },
+   {
+    "city": "Thuraiyur",
+    "full": "TN-48"
+   },
+   {
+    "city": "Thuraiyur",
+    "full": "TN-48Z"
+   }
+  ],
+  "ksh": [
+   "SRIRANGAM",
+   "THURAIYUR",
+   "UO LALGUDI",
+   "UO MUSIRI"
+  ]
+ },
+ "TN-54": {
+  "api": [
+   "Salem (East)"
+  ],
+  "rel": [
+   {
+    "city": "Salem",
+    "full": "TN-54"
+   }
+  ],
+  "ksh": [
+   "SALEM EAST"
+  ]
+ },
+ "TN-59": {
+  "api": [
+   "Madurai (North)",
+   "Vadipatti",
+   "Melur"
+  ],
+  "rel": [
+   {
+    "city": "Madurai North",
+    "full": "TN-59"
+   },
+   {
+    "city": "Melur",
+    "full": "TN-59"
+   },
+   {
+    "city": "Melur",
+    "full": "TN-59Z"
+   },
+   {
+    "city": "Vadipatti",
+    "full": "TN-59V"
+   }
+  ],
+  "ksh": [
+   "MADURAI NORTH",
+   "MELUR",
+   "VADIPATTI"
+  ]
+ },
+ "TN-65": {
+  "api": [
+   "Ramanathapuram",
+   "Paramakudi"
+  ],
+  "rel": [
+   {
+    "city": "Paramakudi",
+    "full": "TN-65Z"
+   },
+   {
+    "city": "Ramanathapuram",
+    "full": "TN-65"
+   }
+  ],
+  "ksh": [
+   "RAMANATHAPURAM"
+  ]
+ },
+ "TN-70": {
+  "api": [
+   "Hosur"
+  ],
+  "rel": [
+   {
+    "city": "Hosur",
+    "full": "TN-70"
+   }
+  ],
+  "ksh": [
+   "HOSUR"
+  ]
+ },
+ "TN-76": {
+  "api": [
+   "Tenkasi",
+   "Ambasamudram"
+  ],
+  "rel": [
+   {
+    "city": "Ambasamudram",
+    "full": "TN-76"
+   },
+   {
+    "city": "Sankarankovil",
+    "full": "TN-76"
+   },
+   {
+    "city": "Tenkasi",
+    "full": "TN-76"
+   }
+  ],
+  "ksh": [
+   "AMBASAMUDRAM",
+   "SANKARANKOVIL",
+   "TENKASI"
+  ]
+ },
+ "TN-82": {
+  "api": [
+   "Mayiladuthurai",
+   "Sirkazhi"
+  ],
+  "rel": [
+   {
+    "city": "Mayiladuthurai",
+    "full": "TN-82"
+   },
+   {
+    "city": "Sirkazhi",
+    "full": "TN-82"
+   }
+  ],
+  "ksh": [
+   "MAYILADUTHURAI"
+  ]
+ },
+ "TN-87": {
+  "api": [
+   "Sriperumbudur"
+  ],
+  "rel": [
+   {
+    "city": "Chidambaram",
+    "full": "TN-87"
+   },
+   {
+    "city": "Sriperumbudur",
+    "full": "TN-87"
+   }
+  ],
+  "ksh": [
+   "SRIPERUMBUDUR"
+  ]
+ },
+ "TN-93": {
+  "api": [
+   "Mettur"
+  ],
+  "rel": [
+   {
+    "city": "Mettur",
+    "full": "TN-93"
+   }
+  ],
+  "ksh": [
+   "METTUR"
+  ]
+ },
+ "TN-99": {
+  "api": [
+   "Coimbatore (West)"
+  ],
+  "rel": [
+   {
+    "city": "Coimbatore West",
+    "full": "TN-99"
+   }
+  ],
+  "ksh": [
+   "COIMBATORE",
+   "COIMBATORE WEST"
+  ]
+ },
+ "PY-04": {
+  "api": [
+   "Yanam"
+  ],
+  "rel": [
+   {
+    "city": "Yanam",
+    "full": "PY-04"
+   }
+  ],
+  "ksh": [
+   "YANAM"
+  ]
+ },
+ "TN-04": {
+  "api": [
+   "Royapuram"
+  ],
+  "rel": [
+   {
+    "city": "Chennai East (Basin Bridge)",
+    "full": "TN-04"
+   },
+   {
+    "city": "Pulianthope",
+    "full": "TN-04"
+   }
+  ],
+  "ksh": [
+   "CHENNAI EAST"
+  ]
+ },
+ "TN-10": {
+  "api": [
+   "Virugambakkam"
+  ],
+  "rel": [
+   {
+    "city": "Chennai South West (Sai Nagar)",
+    "full": "TN-10"
+   },
+   {
+    "city": "Chennai South West (Virugambakkam)",
+    "full": "TN-10"
+   }
+  ],
+  "ksh": [
+   "CHENNAI SOUTHWEST"
+  ]
+ },
+ "TN-15": {
+  "api": [
+   "Ulundurpet",
+   "Kallakurichi"
+  ],
+  "rel": [
+   {
+    "city": "Kallakurichi",
+    "full": "TN-15"
+   },
+   {
+    "city": "Kallakurichi",
+    "full": "TN-15M"
+   },
+   {
+    "city": "Kallakurichi",
+    "full": "TN-15Z"
+   },
+   {
+    "city": "Ulundurpet",
+    "full": "TN-15"
+   }
+  ],
+  "ksh": [
+   "KALLAKURICHI",
+   "ULUNDURPET"
+  ]
+ },
+ "TN-21": {
+  "api": [
+   "Kanchipuram"
+  ],
+  "rel": [
+   {
+    "city": "Kanchipuram",
+    "full": "TN-21"
+   },
+   {
+    "city": "Sriperumbudur",
+    "full": "TN-21"
+   }
+  ],
+  "ksh": [
+   "SRIPERUMBUDUR",
+   "KANCHEEPURAM"
+  ]
+ },
+ "TN-27": {
+  "api": [
+   "Salem"
+  ],
+  "rel": [
+   {
+    "city": "Salem",
+    "full": "TN-27"
+   }
+  ],
+  "ksh": [
+   "SALEM"
+  ]
+ },
+ "TN-32": {
+  "api": [
+   "Villupuram"
+  ],
+  "rel": [
+   {
+    "city": "Villupuram",
+    "full": "TN-32"
+   }
+  ],
+  "ksh": [
+   "VILLUPURAM"
+  ]
+ },
+ "TN-38": {
+  "api": [
+   "Coimbatore (North)"
+  ],
+  "rel": [
+   {
+    "city": "Coimbatore North",
+    "full": "TN-38"
+   }
+  ],
+  "ksh": [
+   "COIMBATORENORTH"
+  ]
+ },
+ "TN-43": {
+  "api": [
+   "Ooty",
+   "Gudalur"
+  ],
+  "rel": [
+   {
+    "city": "Gudalur",
+    "full": "TN-43Z"
+   },
+   {
+    "city": "Nilgiris",
+    "full": "TN-43"
+   }
+  ],
+  "ksh": [
+   "OOTY"
+  ]
+ },
+ "TN-49": {
+  "api": [
+   "Thanjavur",
+   "Pattukottai"
+  ],
+  "rel": [
+   {
+    "city": "Pattukottai",
+    "full": "TN-49"
+   },
+   {
+    "city": "Pattukottai",
+    "full": "TN-49Y"
+   },
+   {
+    "city": "Thanjavur",
+    "full": "TN-49"
+   }
+  ],
+  "ksh": [
+   "PATTUKOTTAI",
+   "THANJAVUR"
+  ]
+ },
+ "TN-55": {
+  "api": [
+   "Pudukottai",
+   "Alangudi",
+   "Iluppur",
+   "Aranthangi"
+  ],
+  "rel": [
+   {
+    "city": "Alangudi",
+    "full": "TN-55BQ"
+   },
+   {
+    "city": "Aranthangi",
+    "full": "TN-55"
+   },
+   {
+    "city": "Aranthangi",
+    "full": "TN-55Z"
+   },
+   {
+    "city": "Iluppur",
+    "full": "TN-55Y"
+   },
+   {
+    "city": "Pudukottai",
+    "full": "TN-55"
+   }
+  ],
+  "ksh": [
+   "ARANTHANGI",
+   "ILLUPPUR",
+   "PUDUKOTTAI"
+  ]
+ },
+ "TN-60": {
+  "api": [
+   "Theni",
+   "Uthamapalayam"
+  ],
+  "rel": [
+   {
+    "city": "Periyakulam",
+    "full": "TN-60"
+   },
+   {
+    "city": "Theni",
+    "full": "TN-60"
+   },
+   {
+    "city": "Uthamapalayam",
+    "full": "TN-60"
+   },
+   {
+    "city": "Uthamapalayam",
+    "full": "TN-60Z"
+   }
+  ],
+  "ksh": [
+   "THENI",
+   "PERIYAKULAM",
+   "UTHAMAPALAYAM"
+  ]
+ },
+ "TN-66": {
+  "api": [
+   "Coimbatore (Central)"
+  ],
+  "rel": [
+   {
+    "city": "Coimbatore",
+    "full": "TN-66"
+   },
+   {
+    "city": "Coimbatore Central",
+    "full": "TN-66"
+   }
+  ],
+  "ksh": [
+   "COIMBATORE CENTRAL"
+  ]
+ },
+ "TN-72": {
+  "api": [
+   "Tirunelveli",
+   "Valliyur"
+  ],
+  "rel": [
+   {
+    "city": "Tirunelveli",
+    "full": "TN-72"
+   },
+   {
+    "city": "Valliyoor",
+    "full": "TN-72"
+   },
+   {
+    "city": "Valliyur",
+    "full": "TN-72V"
+   }
+  ],
+  "ksh": [
+   "TIRUNELVELI",
+   "VALLIYOOR"
+  ]
+ },
+ "TN-77": {
+  "api": [
+   "Attur",
+   "Vazhapadi"
+  ],
+  "rel": [
+   {
+    "city": "Attur",
+    "full": "TN-77"
+   },
+   {
+    "city": "Valapadi",
+    "full": "TN-77"
+   }
+  ],
+  "ksh": [
+   "ATTUR"
+  ]
+ },
+ "TN-83": {
+  "api": [
+   "Vaniyambadi",
+   "Thirupattur",
+   "Ambur"
+  ],
+  "rel": [
+   {
+    "city": "Ambur",
+    "full": "TN-83"
+   },
+   {
+    "city": "Ambur",
+    "full": "TN-83Y"
+   },
+   {
+    "city": "Thirupathur",
+    "full": "TN-83"
+   },
+   {
+    "city": "Tirupathur",
+    "full": "TN-83M"
+   },
+   {
+    "city": "Tirupattur",
+    "full": "TN-83Z"
+   },
+   {
+    "city": "Vaniyambadi",
+    "full": "TN-83"
+   }
+  ],
+  "ksh": [
+   "AMBUR",
+   "VANIYAMBADI"
+  ]
+ },
+ "TN-88": {
+  "api": [
+   "Namakkal (South)",
+   "Paramathi Velur"
+  ],
+  "rel": [
+   {
+    "city": "Namakkal (South)",
+    "full": "TN-88"
+   },
+   {
+    "city": "Paramathi Vellore",
+    "full": "TN-88"
+   },
+   {
+    "city": "Paramathi Velur",
+    "full": "TN-88Z"
+   }
+  ],
+  "ksh": [
+   "NAMAKKAL SOUTH"
+  ]
+ },
+ "TN-94": {
+  "api": [
+   "Palani",
+   "Oddanchatram"
+  ],
+  "rel": [
+   {
+    "city": "Oddanchatram",
+    "full": "TN-94Z"
+   },
+   {
+    "city": "Palani",
+    "full": "TN-94"
+   }
+  ],
+  "ksh": [
+   "PALANI"
+  ]
+ },
+ "PY-05": {
+  "api": [
+   "Oulgaret"
+  ],
+  "rel": [
+   {
+    "city": "Oulgaret",
+    "full": "PY-05"
+   }
+  ],
+  "ksh": [
+   "OULGARET"
+  ]
+ },
+ "TN-05": {
+  "api": [
+   "Kolathur"
+  ],
+  "rel": [
+   {
+    "city": "Chennai North",
+    "full": "TN-05"
+   },
+   {
+    "city": "Perambur",
+    "full": "TN-05"
+   }
+  ],
+  "ksh": [
+   "CHENNAI NORTH"
+  ]
+ },
+ "TN-11": {
+  "api": [
+   "Tambaram"
+  ],
+  "rel": [
+   {
+    "city": "Tambaram",
+    "full": "TN-11"
+   }
+  ],
+  "ksh": [
+   "TAMBARAM WEST"
+  ]
+ },
+ "TN-16": {
+  "api": [
+   "Tindivanam",
+   "Gingee"
+  ],
+  "rel": [
+   {
+    "city": "Gingee",
+    "full": "TN-16"
+   },
+   {
+    "city": "Gingee Unit Office",
+    "full": "TN-16Z"
+   },
+   {
+    "city": "Tindivanam",
+    "full": "TN-16"
+   },
+   {
+    "city": "Villpuram",
+    "full": "TN-16"
+   }
+  ],
+  "ksh": [
+   "GINGEE",
+   "TINDIVANAM"
+  ]
+ },
+ "TN-22": {
+  "api": [
+   "Meenambakkam"
+  ],
+  "rel": [
+   {
+    "city": "Meenambakkam",
+    "full": "TN-22"
+   }
+  ],
+  "ksh": [
+   "MEENAMBAKKAM",
+   "ALANDUR"
+  ]
+ },
+ "TN-28": {
+  "api": [
+   "Namakkal (North)",
+   "Rasipuram"
+  ],
+  "rel": [
+   {
+    "city": "Namakkal",
+    "full": "TN-28"
+   },
+   {
+    "city": "Rasipuram",
+    "full": "TN-28"
+   },
+   {
+    "city": "Rasipuram",
+    "full": "TN-28Z"
+   }
+  ],
+  "ksh": [
+   "NAMAKKAL NORTH"
+  ]
+ },
+ "TN-33": {
+  "api": [
+   "Erode (East)"
+  ],
+  "rel": [
+   {
+    "city": "Erode",
+    "full": "TN-33"
+   }
+  ],
+  "ksh": [
+   "ERODE EAST"
+  ]
+ },
+ "TN-39": {
+  "api": [
+   "Tirupur (North)",
+   "Avinashi"
+  ],
+  "rel": [
+   {
+    "city": "Avinashi",
+    "full": "TN-39"
+   },
+   {
+    "city": "Avinashi",
+    "full": "TN-39Z"
+   },
+   {
+    "city": "Tiruppur",
+    "full": "TN-39"
+   }
+  ],
+  "ksh": [
+   "TIRUPPUR NORTH"
+  ]
+ },
+ "TN-45": {
+  "api": [
+   "Tiruchirapalli (West)",
+   "Manapparai"
+  ],
+  "rel": [
+   {
+    "city": "Manapparai",
+    "full": "TN-45"
+   },
+   {
+    "city": "Manapparai",
+    "full": "TN-45Z"
+   },
+   {
+    "city": "Tiruchirapalli",
+    "full": "TN-45"
+   }
+  ],
+  "ksh": [
+   "MANAPPARAI",
+   "TIRUCHIRAPALLI WEST"
+  ]
+ },
+ "TN-50": {
+  "api": [
+   "Tiruvarur",
+   "Thiruthuraipoondi",
+   "Mannargudi"
+  ],
+  "rel": [
+   {
+    "city": "Mannargudi",
+    "full": "TN-50Z"
+   },
+   {
+    "city": "Tiruvarur",
+    "full": "TN-50"
+   }
+  ],
+  "ksh": [
+   "MANNARGUDI",
+   "THIRUTHRAIPOONDI",
+   "THIRUVARUR"
+  ]
+ },
+ "TN-56": {
+  "api": [
+   "Perundurai"
+  ],
+  "rel": [
+   {
+    "city": "Erode",
+    "full": "TN-56"
+   },
+   {
+    "city": "Perundurai",
+    "full": "TN-56"
+   }
+  ],
+  "ksh": [
+   "PERUNDURAI"
+  ]
+ },
+ "TN-61": {
+  "api": [
+   "Ariyalur"
+  ],
+  "rel": [
+   {
+    "city": "Ariyalur",
+    "full": "TN-61"
+   }
+  ],
+  "ksh": [
+   "ARIYALUR"
+  ]
+ },
+ "TN-67": {
+  "api": [
+   "Virudhunagar",
+   "Aruppukottai"
+  ],
+  "rel": [
+   {
+    "city": "Aruppukkottai",
+    "full": "TN-67"
+   },
+   {
+    "city": "Aruppukottai",
+    "full": "TN-67W"
+   },
+   {
+    "city": "Virudhunagar",
+    "full": "TN-67"
+   }
+  ],
+  "ksh": [
+   "ARUPPUKKOTTAI",
+   "VIRUDHUNAGAR"
+  ]
+ },
+ "TN-73": {
+  "api": [
+   "Ranipet",
+   "Arakkonam"
+  ],
+  "rel": [
+   {
+    "city": "Arakkonam",
+    "full": "TN-73Z"
+   },
+   {
+    "city": "Ranipet",
+    "full": "TN-73"
+   }
+  ],
+  "ksh": [
+   "ARAKKONAM",
+   "RANIPET"
+  ]
+ },
+ "TN-78": {
+  "api": [
+   "Dharapuram",
+   "Udumalpet"
+  ],
+  "rel": [
+   {
+    "city": "Dharapuram",
+    "full": "TN-78"
+   },
+   {
+    "city": "Udumalpet",
+    "full": "TN-78"
+   },
+   {
+    "city": "Udumalpet",
+    "full": "TN-78Z"
+   }
+  ],
+  "ksh": [
+   "DHARAPURAM",
+   "UDUMALPET"
+  ]
+ },
+ "TN-84": {
+  "api": [
+   "Srivilliputhur",
+   "Rajapalayam"
+  ],
+  "rel": [
+   {
+    "city": "Rajapalayam",
+    "full": "TN-84U"
+   },
+   {
+    "city": "Sivakasi",
+    "full": "TN-84"
+   },
+   {
+    "city": "Srivilliputhur",
+    "full": "TN-84"
+   }
+  ],
+  "ksh": [
+   "SIVAKASI",
+   "SRIVILLIPUTHUR",
+   "Rajapalayam UO"
+  ]
+ },
+ "TN-90": {
+  "api": [
+   "Salem (South)"
+  ],
+  "rel": [
+   {
+    "city": "Salem - South",
+    "full": "TN-90"
+   }
+  ],
+  "ksh": [
+   "SALEM SOUTH"
+  ]
+ },
+ "TN-95": {
+  "api": [
+   "Sivakasi"
+  ],
+  "rel": [
+   {
+    "city": "Sivakasi",
+    "full": "TN-95"
+   }
+  ],
+  "ksh": [
+   "SIVAKASI"
+  ]
+ }
+}

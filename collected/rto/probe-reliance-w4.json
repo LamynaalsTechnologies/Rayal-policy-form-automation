@@ -1,0 +1,177 @@
+{
+ "company": "reliance",
+ "answers": {
+  "PY-04": {
+   "typed": "PY-04",
+   "lines": [
+    "PUDUCHERRY U T | Yanam | PY-04"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:30.190Z"
+  },
+  "TN-04": {
+   "typed": "TN-04",
+   "lines": [
+    "TAMIL NADU | Chennai East (Basin Bridge) | TN-04",
+    "TAMIL NADU | Pulianthope | TN-04"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:32.020Z"
+  },
+  "TN-10": {
+   "typed": "TN-10",
+   "lines": [
+    "TAMIL NADU | Chennai South West (Sai Nagar) | TN-10",
+    "TAMIL NADU | Chennai South West (Virugambakkam) | TN-10"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:33.716Z"
+  },
+  "TN-15": {
+   "typed": "TN-15",
+   "lines": [
+    "TAMIL NADU | Kallakurichi | TN-15",
+    "TAMIL NADU | Kallakurichi | TN-15M",
+    "TAMIL NADU | Kallakurichi | TN-15Z",
+    "TAMIL NADU | Ulundurpet | TN-15"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:35.390Z"
+  },
+  "TN-21": {
+   "typed": "TN-21",
+   "lines": [
+    "TAMIL NADU | Kanchipuram | TN-21",
+    "TAMIL NADU | Sriperumbudur | TN-21"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:37.061Z"
+  },
+  "TN-27": {
+   "typed": "TN-27",
+   "lines": [
+    "TAMIL NADU | Salem | TN-27"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:38.749Z"
+  },
+  "TN-32": {
+   "typed": "TN-32",
+   "lines": [
+    "TAMIL NADU | Villupuram | TN-32"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:40.466Z"
+  },
+  "TN-38": {
+   "typed": "TN-38",
+   "lines": [
+    "TAMIL NADU | Coimbatore North | TN-38"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:42.157Z"
+  },
+  "TN-43": {
+   "typed": "TN-43",
+   "lines": [
+    "TAMIL NADU | Gudalur | TN-43Z",
+    "TAMIL NADU | Nilgiris | TN-43"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:43.844Z"
+  },
+  "TN-49": {
+   "typed": "TN-49",
+   "lines": [
+    "TAMIL NADU | Pattukottai | TN-49",
+    "TAMIL NADU | Pattukottai | TN-49Y",
+    "TAMIL NADU | Thanjavur | TN-49"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:45.576Z"
+  },
+  "TN-55": {
+   "typed": "TN-55",
+   "lines": [
+    "TAMIL NADU | Alangudi | TN-55BQ",
+    "TAMIL NADU | Aranthangi | TN-55",
+    "TAMIL NADU | Aranthangi | TN-55Z",
+    "TAMIL NADU | Iluppur | TN-55Y",
+    "TAMIL NADU | Pudukottai | TN-55"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:47.337Z"
+  },
+  "TN-60": {
+   "typed": "TN-60",
+   "lines": [
+    "TAMIL NADU | Periyakulam | TN-60",
+    "TAMIL NADU | Theni | TN-60",
+    "TAMIL NADU | Uthamapalayam | TN-60",
+    "TAMIL NADU | Uthamapalayam | TN-60Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:49.019Z"
+  },
+  "TN-66": {
+   "typed": "TN-66",
+   "lines": [
+    "TAMIL NADU | Coimbatore | TN-66",
+    "TAMIL NADU | Coimbatore Central | TN-66"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:50.717Z"
+  },
+  "TN-72": {
+   "typed": "TN-72",
+   "lines": [
+    "TAMIL NADU | Tirunelveli | TN-72",
+    "TAMIL NADU | Valliyoor | TN-72",
+    "TAMIL NADU | Valliyur | TN-72V"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:52.432Z"
+  },
+  "TN-77": {
+   "typed": "TN-77",
+   "lines": [
+    "TAMIL NADU | Attur | TN-77",
+    "TAMIL NADU | Valapadi | TN-77"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:54.241Z"
+  },
+  "TN-83": {
+   "typed": "TN-83",
+   "lines": [
+    "TAMIL NADU | Ambur | TN-83",
+    "TAMIL NADU | Ambur | TN-83Y",
+    "TAMIL NADU | Thirupathur | TN-83",
+    "TAMIL NADU | Tirupathur | TN-83M",
+    "TAMIL NADU | Tirupattur | TN-83Z",
+    "TAMIL NADU | Vaniyambadi | TN-83"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:56.039Z"
+  },
+  "TN-88": {
+   "typed": "TN-88",
+   "lines": [
+    "TAMIL NADU | Namakkal (South) | TN-88",
+    "TAMIL NADU | Paramathi Vellore | TN-88",
+    "TAMIL NADU | Paramathi Velur | TN-88Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:57.744Z"
+  },
+  "TN-94": {
+   "typed": "TN-94",
+   "lines": [
+    "TAMIL NADU | Oddanchatram | TN-94Z",
+    "TAMIL NADU | Palani | TN-94"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:59.436Z"
+  }
+ }
+}

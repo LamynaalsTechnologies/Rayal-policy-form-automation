@@ -1,0 +1,201 @@
+{
+ "company": "reliance",
+ "results": [
+  {
+   "code": "PY03",
+   "city": "MAHE",
+   "region": "",
+   "picked": "PUDUCHERRY U T | Mahe | PY-03",
+   "how": "city and code: Mahe PY-03"
+  },
+  {
+   "code": "TN03",
+   "city": "CHENNAI",
+   "region": "NORTH EAST",
+   "picked": "TAMIL NADU | CHENNAI NORTH EAST (TONDIARPET) | TN-03",
+   "how": "city and code: CHENNAI NORTH EAST (TONDIARPET) TN-03"
+  },
+  {
+   "code": "TN09",
+   "city": "CHENNAI",
+   "region": "WEST",
+   "picked": "TAMIL NADU | Chennai West | TN-09",
+   "how": "city and code: Chennai West TN-09"
+  },
+  {
+   "code": "TN14",
+   "city": "SHOLINGANALLUR",
+   "region": "",
+   "picked": "TAMIL NADU | Sholinganallur | TN-14",
+   "how": "city and code: Sholinganallur TN-14"
+  },
+  {
+   "code": "TN18",
+   "city": "REDHILLS",
+   "region": "",
+   "picked": "TAMIL NADU | SENGUNDRAM | TN-18",
+   "how": "code only, nearest city: SENGUNDRAM TN-18 (policy city REDHILLS, 1.00)"
+  },
+  {
+   "code": "TN21",
+   "city": "KANCHEEPURAM",
+   "region": "",
+   "picked": "TAMIL NADU | Kanchipuram | TN-21",
+   "how": "code only, nearest city: Kanchipuram TN-21 (policy city KANCHEEPURAM, 1.00)"
+  },
+  {
+   "code": "TN25",
+   "city": "CHEYYAR",
+   "region": "",
+   "picked": "TAMIL NADU | Cheyyar | TN-25",
+   "how": "city and code: Cheyyar TN-25"
+  },
+  {
+   "code": "TN29",
+   "city": "HARUR",
+   "region": "",
+   "picked": "TAMIL NADU | Harur | TN-29",
+   "how": "city and code: Harur TN-29"
+  },
+  {
+   "code": "TN31",
+   "city": "PANRUTI",
+   "region": "",
+   "picked": "TAMIL NADU | Panruti | TN-31Z",
+   "how": "city and code: Panruti TN-31Z"
+  },
+  {
+   "code": "TN36",
+   "city": "GOBICHETTIPALAYAM",
+   "region": "",
+   "picked": "TAMIL NADU | Gobichettipalayam | TN-36",
+   "how": "city and code: Gobichettipalayam TN-36"
+  },
+  {
+   "code": "TN40",
+   "city": "METTUPALAYAM",
+   "region": "",
+   "picked": "TAMIL NADU | Mettupalayam | TN-40",
+   "how": "city and code: Mettupalayam TN-40"
+  },
+  {
+   "code": "TN43",
+   "city": "OOTY",
+   "region": "",
+   "picked": "TAMIL NADU | Nilgiris | TN-43",
+   "how": "code only, nearest city: Nilgiris TN-43 (policy city OOTY, 1.00)"
+  },
+  {
+   "code": "TN47",
+   "city": "KARUR",
+   "region": "",
+   "picked": "TAMIL NADU | Karur | TN-47",
+   "how": "city and code: Karur TN-47"
+  },
+  {
+   "code": "TN48",
+   "city": "UO LALGUDI",
+   "region": "",
+   "picked": "TAMIL NADU | Lalgudi | TN-48",
+   "how": "code only, nearest city: Lalgudi TN-48 (policy city UO LALGUDI, 1.00)"
+  },
+  {
+   "code": "TN50",
+   "city": "TIRUVARUR",
+   "region": "",
+   "picked": "TAMIL NADU | Tiruvarur | TN-50",
+   "how": "city and code: Tiruvarur TN-50"
+  },
+  {
+   "code": "TN55",
+   "city": "ILLUPPUR",
+   "region": "",
+   "picked": "TAMIL NADU | Iluppur | TN-55Y",
+   "how": "code only, nearest city: Iluppur TN-55Y (policy city ILLUPPUR, 1.00)"
+  },
+  {
+   "code": "TN57",
+   "city": "PALANI",
+   "region": "",
+   "picked": "TAMIL NADU | Palani | TN-57Z",
+   "how": "city and code: Palani TN-57Z"
+  },
+  {
+   "code": "TN59",
+   "city": "MADURAI",
+   "region": "NORTH",
+   "picked": "TAMIL NADU | Madurai North | TN-59",
+   "how": "city and code: Madurai North TN-59"
+  },
+  {
+   "code": "TN60",
+   "city": "UTHAMAPALAYAM",
+   "region": "",
+   "picked": "TAMIL NADU | Uthamapalayam | TN-60",
+   "how": "city and code: Uthamapalayam TN-60"
+  },
+  {
+   "code": "TN65",
+   "city": "RAMANATHAPURAM",
+   "region": "",
+   "picked": "TAMIL NADU | Ramanathapuram | TN-65",
+   "how": "city and code: Ramanathapuram TN-65"
+  },
+  {
+   "code": "TN69",
+   "city": "KOVILPATTI",
+   "region": "",
+   "picked": "TAMIL NADU | Kovilpatti | TN-69",
+   "how": "city and code: Kovilpatti TN-69"
+  },
+  {
+   "code": "TN72",
+   "city": "VALLIYOOR",
+   "region": "",
+   "picked": "TAMIL NADU | Valliyoor | TN-72",
+   "how": "city and code: Valliyoor TN-72"
+  },
+  {
+   "code": "TN76",
+   "city": "AMBASAMUDRAM",
+   "region": "",
+   "picked": "TAMIL NADU | Ambasamudram | TN-76",
+   "how": "city and code: Ambasamudram TN-76"
+  },
+  {
+   "code": "TN78",
+   "city": "UDUMALPET",
+   "region": "",
+   "picked": "TAMIL NADU | Udumalpet | TN-78",
+   "how": "city and code: Udumalpet TN-78"
+  },
+  {
+   "code": "TN83",
+   "city": "VANIYAMBADI",
+   "region": "",
+   "picked": "TAMIL NADU | Vaniyambadi | TN-83",
+   "how": "city and code: Vaniyambadi TN-83"
+  },
+  {
+   "code": "TN86",
+   "city": "ERODE",
+   "region": "WEST",
+   "picked": "TAMIL NADU | Erode West | TN-86",
+   "how": "city and code: Erode West TN-86"
+  },
+  {
+   "code": "TN91",
+   "city": "NEYVELI",
+   "region": "",
+   "picked": "TAMIL NADU | Neyveli | TN-91Y",
+   "how": "city and code: Neyveli TN-91Y"
+  },
+  {
+   "code": "TN95",
+   "city": "SIVAKASI",
+   "region": "",
+   "picked": "TAMIL NADU | Sivakasi | TN-95",
+   "how": "city and code: Sivakasi TN-95"
+  }
+ ]
+}

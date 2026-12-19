@@ -1,0 +1,201 @@
+{
+ "company": "reliance",
+ "results": [
+  {
+   "code": "PY04",
+   "city": "YANAM",
+   "region": "",
+   "picked": "PUDUCHERRY U T | Yanam | PY-04",
+   "how": "city and code: Yanam PY-04"
+  },
+  {
+   "code": "TN04",
+   "city": "CHENNAI",
+   "region": "EAST",
+   "picked": "TAMIL NADU | Chennai East (Basin Bridge) | TN-04",
+   "how": "city and code: Chennai East (Basin Bridge) TN-04"
+  },
+  {
+   "code": "TN10",
+   "city": "CHENNAI",
+   "region": "SOUTH WEST",
+   "picked": "TAMIL NADU | Chennai South West (Sai Nagar) | TN-10",
+   "how": "city and code: Chennai South West (Sai Nagar) TN-10"
+  },
+  {
+   "code": "TN15",
+   "city": "KALLAKURICHI",
+   "region": "",
+   "picked": "TAMIL NADU | Kallakurichi | TN-15",
+   "how": "city and code: Kallakurichi TN-15"
+  },
+  {
+   "code": "TN19",
+   "city": "CHENGALPATTU",
+   "region": "",
+   "picked": "TAMIL NADU | Chengalpattu | TN-19",
+   "how": "city and code: Chengalpattu TN-19"
+  },
+  {
+   "code": "TN22",
+   "city": "MEENAMBAKKAM",
+   "region": "",
+   "picked": "TAMIL NADU | Meenambakkam | TN-22",
+   "how": "city and code: Meenambakkam TN-22"
+  },
+  {
+   "code": "TN25",
+   "city": "TIRUVANNAMALAI",
+   "region": "",
+   "picked": "TAMIL NADU | Thiruvannamalai | TN-25",
+   "how": "code only, nearest city: Thiruvannamalai TN-25 (policy city TIRUVANNAMALAI, 1.00)"
+  },
+  {
+   "code": "TN29",
+   "city": "PALACODE",
+   "region": "",
+   "picked": "TAMIL NADU | Palacode | TN-29",
+   "how": "city and code: Palacode TN-29"
+  },
+  {
+   "code": "TN32",
+   "city": "VILLUPURAM",
+   "region": "",
+   "picked": "TAMIL NADU | Villupuram | TN-32",
+   "how": "city and code: Villupuram TN-32"
+  },
+  {
+   "code": "TN36",
+   "city": "SATHYAMANGALAM",
+   "region": "",
+   "picked": "TAMIL NADU | Sathyamangalam | TN-36",
+   "how": "city and code: Sathyamangalam TN-36"
+  },
+  {
+   "code": "TN41",
+   "city": "POLLACHI",
+   "region": "",
+   "picked": "TAMIL NADU | Pollachi | TN-41",
+   "how": "city and code: Pollachi TN-41"
+  },
+  {
+   "code": "TN45",
+   "city": "MANAPPARAI",
+   "region": "",
+   "picked": "TAMIL NADU | Manapparai | TN-45",
+   "how": "city and code: Manapparai TN-45"
+  },
+  {
+   "code": "TN47",
+   "city": "KULITHALAI",
+   "region": "",
+   "picked": "TAMIL NADU | Kulithalai | TN-47",
+   "how": "city and code: Kulithalai TN-47"
+  },
+  {
+   "code": "TN48",
+   "city": "UO MUSIRI",
+   "region": "",
+   "picked": "TAMIL NADU | Musiri | TN-48",
+   "how": "code only, nearest city: Musiri TN-48 (policy city UO MUSIRI, 1.00)"
+  },
+  {
+   "code": "TN51",
+   "city": "NAGAPATTINAM",
+   "region": "",
+   "picked": "TAMIL NADU | Nagapattinam | TN-51",
+   "how": "city and code: Nagapattinam TN-51"
+  },
+  {
+   "code": "TN55",
+   "city": "PUDUKOTTAI",
+   "region": "",
+   "picked": "TAMIL NADU | Pudukottai | TN-55",
+   "how": "city and code: Pudukottai TN-55"
+  },
+  {
+   "code": "TN57",
+   "city": "VADASANDUR",
+   "region": "",
+   "picked": "TAMIL NADU | Vedasandur | TN-57",
+   "how": "code only, nearest city: Vedasandur TN-57 (policy city VADASANDUR, 1.00)"
+  },
+  {
+   "code": "TN59",
+   "city": "MELUR",
+   "region": "",
+   "picked": "TAMIL NADU | Melur | TN-59",
+   "how": "city and code: Melur TN-59"
+  },
+  {
+   "code": "TN61",
+   "city": "ARIYALUR",
+   "region": "",
+   "picked": "TAMIL NADU | Ariyalur | TN-61",
+   "how": "city and code: Ariyalur TN-61"
+  },
+  {
+   "code": "TN66",
+   "city": "COIMBATORE",
+   "region": "CENTRAL",
+   "picked": "TAMIL NADU | Coimbatore Central | TN-66",
+   "how": "city and code: Coimbatore Central TN-66"
+  },
+  {
+   "code": "TN69",
+   "city": "TIRUCHENDUR",
+   "region": "",
+   "picked": "TAMIL NADU | Tiruchendur | TN-69",
+   "how": "city and code: Tiruchendur TN-69"
+  },
+  {
+   "code": "TN73",
+   "city": "ARAKKONAM",
+   "region": "",
+   "picked": "TAMIL NADU | Arakkonam | TN-73Z",
+   "how": "city and code: Arakkonam TN-73Z"
+  },
+  {
+   "code": "TN76",
+   "city": "SANKARANKOIL",
+   "region": "",
+   "picked": "TAMIL NADU | Sankarankovil | TN-76",
+   "how": "code only, nearest city: Sankarankovil TN-76 (policy city SANKARANKOIL, 0.88)"
+  },
+  {
+   "code": "TN79",
+   "city": "SANKARANKOIL",
+   "region": "",
+   "picked": "TAMIL NADU | Sankarankovil | TN-79",
+   "how": "code only, nearest city: Sankarankovil TN-79 (policy city SANKARANKOIL, 0.88)"
+  },
+  {
+   "code": "TN84",
+   "city": "SIVAKASI",
+   "region": "",
+   "picked": "TAMIL NADU | Sivakasi | TN-84",
+   "how": "city and code: Sivakasi TN-84"
+  },
+  {
+   "code": "TN87",
+   "city": "SRIPERUMBUDUR",
+   "region": "",
+   "picked": "TAMIL NADU | Sriperumbudur | TN-87",
+   "how": "city and code: Sriperumbudur TN-87"
+  },
+  {
+   "code": "TN91",
+   "city": "VRIDHACHALAM",
+   "region": "",
+   "picked": "TAMIL NADU | Virudhachalam | TN-91",
+   "how": "code only, nearest city: Virudhachalam TN-91 (policy city VRIDHACHALAM, 1.00)"
+  },
+  {
+   "code": "TN96",
+   "city": "KOVILPATTI",
+   "region": "",
+   "picked": "TAMIL NADU | Kovilpatti | TN-96",
+   "how": "city and code: Kovilpatti TN-96"
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+{
+ "company": "kshema",
+ "results": [
+  {
+   "code": "PY01",
+   "city": "PONDICHERRY",
+   "region": "",
+   "ok": true,
+   "picked": "PY01-PONDICHERRY"
+  },
+  {
+   "code": "TN01",
+   "city": "CHENNAI",
+   "region": "CENTRAL",
+   "ok": true,
+   "picked": "TN01-CHENNAI CENTRAL"
+  },
+  {
+   "code": "TN06",
+   "city": "CHENNAI",
+   "region": "SOUTH EAST",
+   "ok": true,
+   "picked": "TN06-CHENNAI SOUTHEAST"
+  },
+  {
+   "code": "TN12",
+   "city": "POONAMALLEE",
+   "region": "",
+   "ok": true,
+   "picked": "TN12-POONAMALLE"
+  },
+  {
+   "code": "TN16",
+   "city": "GINGEE",
+   "region": "",
+   "ok": true,
+   "picked": "TN16-GINGEE"
+  },
+  {
+   "code": "TN20",
+   "city": "TIRUVALLUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN20-TIRUVALLUR"
+  },
+  {
+   "code": "TN23",
+   "city": "T-GUDIYATHAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN23T-GUDIYATHAM"
+  },
+  {
+   "code": "TN28",
+   "city": "NAMAKKAL NORTH",
+   "region": "",
+   "ok": true,
+   "picked": "TN28-NAMAKKAL NORTH"
+  },
+  {
+   "code": "TN30",
+   "city": "OMALUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN30-OMALUR"
+  },
+  {
+   "code": "TN34",
+   "city": "TIRUCHENGODE",
+   "region": "",
+   "ok": true,
+   "picked": "TN34-TIRUCHENGODE"
+  },
+  {
+   "code": "TN38",
+   "city": "COIMBATORE",
+   "region": "NORTH",
+   "ok": true,
+   "picked": "TN38-COIMBATORENORTH"
+  },
+  {
+   "code": "TN42",
+   "city": "KANGEYAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN42-KANGEYAM"
+  },
+  {
+   "code": "TN46",
+   "city": "PERAMBALUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN46-PERAMBALUR"
+  },
+  {
+   "code": "TN48",
+   "city": "SRIRANGAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN48-SRIRANGAM"
+  },
+  {
+   "code": "TN49",
+   "city": "THANJAVUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN49-THANJAVUR"
+  },
+  {
+   "code": "TN54",
+   "city": "SALEM",
+   "region": "EAST",
+   "ok": true,
+   "picked": "TN54-SALEM EAST"
+  },
+  {
+   "code": "TN57",
+   "city": "BATALAGUNDU",
+   "region": "",
+   "ok": true,
+   "picked": "TN57-BATALAGUNDU"
+  },
+  {
+   "code": "TN58",
+   "city": "THIRUMANGALAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN58-THIRUMANGALAM"
+  },
+  {
+   "code": "TN60",
+   "city": "THENI",
+   "region": "",
+   "ok": true,
+   "picked": "TN60-THENI"
+  },
+  {
+   "code": "TN63",
+   "city": "SIVAGANGAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN63-SIVAGANGAI"
+  },
+  {
+   "code": "TN67",
+   "city": "VIRUDHUNAGAR",
+   "region": "",
+   "ok": true,
+   "picked": "TN67-VIRUDHUNAGAR"
+  },
+  {
+   "code": "TN70",
+   "city": "HOSUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN70-HOSUR"
+  },
+  {
+   "code": "TN74",
+   "city": "NAGERCOIL",
+   "region": "",
+   "ok": true,
+   "picked": "TN74-NAGERCOIL"
+  },
+  {
+   "code": "TN77",
+   "city": "ATTUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN77-ATTUR"
+  },
+  {
+   "code": "TN82",
+   "city": "MAYILADUTHURAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN82-MAYILADUTHURAI"
+  },
+  {
+   "code": "TN84",
+   "city": "RAJAPALAYAM UO",
+   "region": "",
+   "ok": true,
+   "picked": "TN84-Rajapalayam UO"
+  },
+  {
+   "code": "TN90",
+   "city": "SALEM",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN90-SALEM SOUTH"
+  },
+  {
+   "code": "TN93",
+   "city": "METTUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN93-METTUR"
+  },
+  {
+   "code": "TN99",
+   "city": "COIMBATORE",
+   "region": "",
+   "ok": true,
+   "picked": "TN99-COIMBATORE"
+  }
+ ]
+}

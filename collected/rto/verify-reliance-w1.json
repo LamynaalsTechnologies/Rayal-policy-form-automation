@@ -1,0 +1,208 @@
+{
+ "company": "reliance",
+ "results": [
+  {
+   "code": "PY01",
+   "city": "PONDICHERRY",
+   "region": "",
+   "picked": "PUDUCHERRY U T | Pondicherry | PY-01",
+   "how": "city and code: Pondicherry PY-01"
+  },
+  {
+   "code": "TN01",
+   "city": "CHENNAI",
+   "region": "CENTRAL",
+   "picked": "TAMIL NADU | Chennai Central (Ayanavaram) | TN-01",
+   "how": "city and code: Chennai Central (Ayanavaram) TN-01"
+  },
+  {
+   "code": "TN06",
+   "city": "CHENNAI",
+   "region": "SOUTH EAST",
+   "picked": "TAMIL NADU | Chennai (Mandaveli) | TN-06",
+   "how": "city and code: Chennai (Mandaveli) TN-06"
+  },
+  {
+   "code": "TN12",
+   "city": "POONAMALLEE",
+   "region": "",
+   "picked": "TAMIL NADU | Poonamalee | TN-12",
+   "how": "code only, nearest city: Poonamalee TN-12 (policy city POONAMALLEE, 1.00)"
+  },
+  {
+   "code": "TN16",
+   "city": "GINGEE",
+   "region": "",
+   "picked": "TAMIL NADU | Gingee | TN-16",
+   "how": "city and code: Gingee TN-16"
+  },
+  {
+   "code": "TN20",
+   "city": "TIRUVALLUR",
+   "region": "",
+   "picked": "TAMIL NADU | Tiruvallur | TN-20",
+   "how": "city and code: Tiruvallur TN-20"
+  },
+  {
+   "code": "TN23",
+   "city": "T-GUDIYATHAM",
+   "region": "",
+   "picked": "TAMIL NADU | Gudiyatham Gudiyatham | TN-23T",
+   "how": "code only, nearest city: Gudiyatham Gudiyatham TN-23T (policy city T-GUDIYATHAM, 0.63)"
+  },
+  {
+   "code": "TN28",
+   "city": "NAMAKKAL NORTH",
+   "region": "",
+   "picked": "TAMIL NADU | Namakkal | TN-28",
+   "how": "code only, nearest city: Namakkal TN-28 (policy city NAMAKKAL NORTH, 0.62)"
+  },
+  {
+   "code": "TN30",
+   "city": "OMALUR",
+   "region": "",
+   "picked": "TAMIL NADU | Omalur | TN-30",
+   "how": "city and code: Omalur TN-30"
+  },
+  {
+   "code": "TN34",
+   "city": "TIRUCHENGODE",
+   "region": "",
+   "picked": "TAMIL NADU | Thiruchengode | TN-34",
+   "how": "code only, nearest city: Thiruchengode TN-34 (policy city TIRUCHENGODE, 1.00)"
+  },
+  {
+   "code": "TN38",
+   "city": "COIMBATORE",
+   "region": "NORTH",
+   "picked": "TAMIL NADU | Coimbatore North | TN-38",
+   "how": "city and code: Coimbatore North TN-38"
+  },
+  {
+   "code": "TN42",
+   "city": "KANGEYAM",
+   "region": "",
+   "picked": "TAMIL NADU | Kangayam | TN-42Y",
+   "how": "code only, nearest city: Kangayam TN-42Y (policy city KANGEYAM, 1.00)"
+  },
+  {
+   "code": "TN46",
+   "city": "PERAMBALUR",
+   "region": "",
+   "picked": "TAMIL NADU | Perambalur | TN-46",
+   "how": "city and code: Perambalur TN-46"
+  },
+  {
+   "code": "TN48",
+   "city": "SRIRANGAM",
+   "region": "",
+   "picked": "TAMIL NADU | Sri Rangam | TN-48",
+   "how": "code only, nearest city: Sri Rangam TN-48 (policy city SRIRANGAM, 1.00)"
+  },
+  {
+   "code": "TN49",
+   "city": "THANJAVUR",
+   "region": "",
+   "picked": "TAMIL NADU | Thanjavur | TN-49",
+   "how": "city and code: Thanjavur TN-49"
+  },
+  {
+   "code": "TN54",
+   "city": "SALEM",
+   "region": "EAST",
+   "picked": "TAMIL NADU | Salem | TN-54",
+   "how": "city and code: Salem TN-54"
+  },
+  {
+   "code": "TN57",
+   "city": "BATALAGUNDU",
+   "region": "",
+   "picked": "TAMIL NADU | Batlagundu | TN-57",
+   "how": "code only, nearest city: Batlagundu TN-57 (policy city BATALAGUNDU, 1.00)"
+  },
+  {
+   "code": "TN58",
+   "city": "THIRUMANGALAM",
+   "region": "",
+   "picked": "TAMIL NADU | Thirumangalam | TN-58Z",
+   "how": "city and code: Thirumangalam TN-58Z"
+  },
+  {
+   "code": "TN60",
+   "city": "THENI",
+   "region": "",
+   "picked": "TAMIL NADU | Theni | TN-60",
+   "how": "city and code: Theni TN-60"
+  },
+  {
+   "code": "TN63",
+   "city": "SIVAGANGAI",
+   "region": "",
+   "picked": "TAMIL NADU | Sivagangai | TN-63",
+   "how": "city and code: Sivagangai TN-63"
+  },
+  {
+   "code": "TN67",
+   "city": "VIRUDHUNAGAR",
+   "region": "",
+   "picked": "TAMIL NADU | Virudhunagar | TN-67",
+   "how": "city and code: Virudhunagar TN-67"
+  },
+  {
+   "code": "TN70",
+   "city": "HOSUR",
+   "region": "",
+   "picked": "TAMIL NADU | Hosur | TN-70",
+   "how": "city and code: Hosur TN-70"
+  },
+  {
+   "code": "TN74",
+   "city": "NAGERCOIL",
+   "region": "",
+   "picked": "TAMIL NADU | Nagercoil | TN-74",
+   "how": "city and code: Nagercoil TN-74"
+  },
+  {
+   "code": "TN77",
+   "city": "ATTUR",
+   "region": "",
+   "picked": "TAMIL NADU | Attur | TN-77",
+   "how": "city and code: Attur TN-77"
+  },
+  {
+   "code": "TN82",
+   "city": "MAYILADUTHURAI",
+   "region": "",
+   "picked": "TAMIL NADU | Mayiladuthurai | TN-82",
+   "how": "city and code: Mayiladuthurai TN-82"
+  },
+  {
+   "code": "TN84",
+   "city": "RAJAPALAYAM UO",
+   "region": "",
+   "picked": "TAMIL NADU | Rajapalayam | TN-84U",
+   "how": "code only, nearest city: Rajapalayam TN-84U (policy city RAJAPALAYAM UO, 1.00)"
+  },
+  {
+   "code": "TN90",
+   "city": "SALEM",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Salem - South | TN-90",
+   "how": "city and code: Salem - South TN-90"
+  },
+  {
+   "code": "TN93",
+   "city": "METTUR",
+   "region": "",
+   "picked": "TAMIL NADU | Mettur | TN-93",
+   "how": "city and code: Mettur TN-93"
+  },
+  {
+   "code": "TN99",
+   "city": "COIMBATORE",
+   "region": "",
+   "picked": "TAMIL NADU | Coimbatore West | TN-99",
+   "how": "city and code: Coimbatore West TN-99"
+  }
+ ]
+}

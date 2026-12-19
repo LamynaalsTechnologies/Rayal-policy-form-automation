@@ -1,0 +1,181 @@
+{
+ "company": "reliance",
+ "answers": {
+  "PY-02": {
+   "typed": "PY-02",
+   "lines": [
+    "PUDUCHERRY U T | Karaikal | PY-02"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:26.509Z"
+  },
+  "TN-02": {
+   "typed": "TN-02",
+   "lines": [
+    "TAMIL NADU | Chennai North West Anna Nagar | TN-02"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:28.282Z"
+  },
+  "TN-07": {
+   "typed": "TN-07",
+   "lines": [
+    "TAMIL NADU | Chennai South (Thiruvanmiyur) | TN-07"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:29.954Z"
+  },
+  "TN-13": {
+   "typed": "TN-13",
+   "lines": [
+    "TAMIL NADU | Ambattur | TN-13"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:31.629Z"
+  },
+  "TN-19": {
+   "typed": "TN-19",
+   "lines": [
+    "TAMIL NADU | Chengalpattu | TN-19",
+    "TAMIL NADU | Madurantakam | TN-19Z",
+    "TAMIL NADU | Thirukazhukundram | TN-19Y"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:33.325Z"
+  },
+  "TN-24": {
+   "typed": "TN-24",
+   "lines": [
+    "TAMIL NADU | Krishnagiri | TN-24"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:34.983Z"
+  },
+  "TN-30": {
+   "typed": "TN-30",
+   "lines": [
+    "TAMIL NADU | Omalur | TN-30",
+    "TAMIL NADU | Omalur | TN-30W",
+    "TAMIL NADU | Salem | TN-30"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:36.652Z"
+  },
+  "TN-36": {
+   "typed": "TN-36",
+   "lines": [
+    "TAMIL NADU | Bhavani | TN-36",
+    "TAMIL NADU | Bhavani | TN-36W",
+    "TAMIL NADU | Gobichettipalayam | TN-36",
+    "TAMIL NADU | Sathyamangalam | TN-36"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:38.379Z"
+  },
+  "TN-41": {
+   "typed": "TN-41",
+   "lines": [
+    "TAMIL NADU | Kulithalai | TN-41",
+    "TAMIL NADU | Pollachi | TN-41",
+    "TAMIL NADU | Thottiyam | TN-41",
+    "TAMIL NADU | Valparai | TN-41",
+    "TAMIL NADU | Valparai | TN-41W"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:40.078Z"
+  },
+  "TN-47": {
+   "typed": "TN-47",
+   "lines": [
+    "TAMIL NADU | Aravakurichi | TN-47Y",
+    "TAMIL NADU | Karur | TN-47",
+    "TAMIL NADU | Kulithalai | TN-47",
+    "TAMIL NADU | Manmangalam | TN-47X"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:41.784Z"
+  },
+  "TN-52": {
+   "typed": "TN-52",
+   "lines": [
+    "TAMIL NADU | Mettur | TN-52",
+    "TAMIL NADU | Paramathivelur | TN-52",
+    "TAMIL NADU | Sankari | TN-52"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:43.517Z"
+  },
+  "TN-58": {
+   "typed": "TN-58",
+   "lines": [
+    "TAMIL NADU | Madurai South | TN-58",
+    "TAMIL NADU | Thirumangalam | TN-58Z",
+    "TAMIL NADU | Usilampatti | TN-58",
+    "TAMIL NADU | Usilampatti | TN-58Y"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:45.494Z"
+  },
+  "TN-64": {
+   "typed": "TN-64",
+   "lines": [
+    "TAMIL NADU | Madurai Central | TN-64"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:47.406Z"
+  },
+  "TN-69": {
+   "typed": "TN-69",
+   "lines": [
+    "TAMIL NADU | Kovilpatti | TN-69",
+    "TAMIL NADU | Tiruchendur | TN-69",
+    "TAMIL NADU | Tuticorin | TN-69"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:49.307Z"
+  },
+  "TN-75": {
+   "typed": "TN-75",
+   "lines": [
+    "TAMIL NADU | Marthandam | TN-75"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:51.209Z"
+  },
+  "TN-81": {
+   "typed": "TN-81",
+   "lines": [
+    "TAMIL NADU | Gummidipoondi | TN-81",
+    "TAMIL NADU | Tiruchirappalli | TN-81",
+    "TAMIL NADU | Tiruverumbur | TN-81Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:52.899Z"
+  },
+  "TN-86": {
+   "typed": "TN-86",
+   "lines": [
+    "TAMIL NADU | Erode West | TN-86"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:54.593Z"
+  },
+  "TN-92": {
+   "typed": "TN-92",
+   "lines": [
+    "TAMIL NADU | Tiruchendur | TN-92"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:56.323Z"
+  },
+  "TN-97": {
+   "typed": "TN-97",
+   "lines": [
+    "TAMIL NADU | Arani | TN-97",
+    "TAMIL NADU | Cheyyar | TN-97Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:58.231Z"
+  }
+ }
+}

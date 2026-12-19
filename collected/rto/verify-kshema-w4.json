@@ -1,0 +1,201 @@
+{
+ "company": "kshema",
+ "results": [
+  {
+   "code": "PY04",
+   "city": "YANAM",
+   "region": "",
+   "ok": true,
+   "picked": "PY04-YANAM"
+  },
+  {
+   "code": "TN04",
+   "city": "CHENNAI",
+   "region": "EAST",
+   "ok": true,
+   "picked": "TN04-CHENNAI EAST"
+  },
+  {
+   "code": "TN10",
+   "city": "CHENNAI",
+   "region": "SOUTH WEST",
+   "ok": true,
+   "picked": "TN10-CHENNAI SOUTHWEST"
+  },
+  {
+   "code": "TN15",
+   "city": "KALLAKURICHI",
+   "region": "",
+   "ok": true,
+   "picked": "TN15-KALLAKURICHI"
+  },
+  {
+   "code": "TN19",
+   "city": "CHENGALPATTU",
+   "region": "",
+   "ok": true,
+   "picked": "TN19-CHENGALPATTU"
+  },
+  {
+   "code": "TN22",
+   "city": "MEENAMBAKKAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN22-MEENAMBAKKAM"
+  },
+  {
+   "code": "TN25",
+   "city": "TIRUVANNAMALAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN25-TIRUVANNAMALAI"
+  },
+  {
+   "code": "TN29",
+   "city": "PALACODE",
+   "region": "",
+   "ok": true,
+   "picked": "TN29-PALACODE"
+  },
+  {
+   "code": "TN32",
+   "city": "VILLUPURAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN32-VILLUPURAM"
+  },
+  {
+   "code": "TN36",
+   "city": "SATHYAMANGALAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN36-SATHYAMANGALAM"
+  },
+  {
+   "code": "TN41",
+   "city": "POLLACHI",
+   "region": "",
+   "ok": true,
+   "picked": "TN41-POLLACHI"
+  },
+  {
+   "code": "TN45",
+   "city": "MANAPPARAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN45-MANAPPARAI"
+  },
+  {
+   "code": "TN47",
+   "city": "KULITHALAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN47-KULITHALAI"
+  },
+  {
+   "code": "TN48",
+   "city": "UO MUSIRI",
+   "region": "",
+   "ok": true,
+   "picked": "TN48-UO MUSIRI"
+  },
+  {
+   "code": "TN51",
+   "city": "NAGAPATTINAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN51-NAGAPATTINAM"
+  },
+  {
+   "code": "TN55",
+   "city": "PUDUKOTTAI",
+   "region": "",
+   "ok": true,
+   "picked": "TN55-PUDUKOTTAI"
+  },
+  {
+   "code": "TN57",
+   "city": "VADASANDUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN57-VADASANDUR"
+  },
+  {
+   "code": "TN59",
+   "city": "MELUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN59-MELUR"
+  },
+  {
+   "code": "TN61",
+   "city": "ARIYALUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN61-ARIYALUR"
+  },
+  {
+   "code": "TN66",
+   "city": "COIMBATORE",
+   "region": "CENTRAL",
+   "ok": true,
+   "picked": "TN66-COIMBATORE CENTRAL"
+  },
+  {
+   "code": "TN69",
+   "city": "TIRUCHENDUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN69-TIRUCHENDUR"
+  },
+  {
+   "code": "TN73",
+   "city": "ARAKKONAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN73-ARAKKONAM"
+  },
+  {
+   "code": "TN76",
+   "city": "SANKARANKOIL",
+   "region": "",
+   "ok": true,
+   "picked": "TN76-AMBASAMUDRAM"
+  },
+  {
+   "code": "TN79",
+   "city": "SANKARANKOIL",
+   "region": "",
+   "ok": true,
+   "picked": "TN79-SANKARANKOVIL"
+  },
+  {
+   "code": "TN84",
+   "city": "SIVAKASI",
+   "region": "",
+   "ok": true,
+   "picked": "TN84-SIVAKASI"
+  },
+  {
+   "code": "TN87",
+   "city": "SRIPERUMBUDUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN87-SRIPERUMBUDUR"
+  },
+  {
+   "code": "TN91",
+   "city": "VRIDHACHALAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN91-VRIDHACHALAM"
+  },
+  {
+   "code": "TN96",
+   "city": "KOVILPATTI",
+   "region": "",
+   "ok": true,
+   "picked": "TN96-KOVILPATTI"
+  }
+ ]
+}

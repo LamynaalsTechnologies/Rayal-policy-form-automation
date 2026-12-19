@@ -1,0 +1,208 @@
+{
+ "company": "reliance",
+ "results": [
+  {
+   "code": "PY02",
+   "city": "KARAIKAL",
+   "region": "",
+   "picked": "PUDUCHERRY U T | Karaikal | PY-02",
+   "how": "city and code: Karaikal PY-02"
+  },
+  {
+   "code": "TN02",
+   "city": "CHENNAI",
+   "region": "NORTH WEST",
+   "picked": "TAMIL NADU | Chennai North West Anna Nagar | TN-02",
+   "how": "city and code: Chennai North West Anna Nagar TN-02"
+  },
+  {
+   "code": "TN07",
+   "city": "CHENNAI",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Chennai South (Thiruvanmiyur) | TN-07",
+   "how": "city and code: Chennai South (Thiruvanmiyur) TN-07"
+  },
+  {
+   "code": "TN13",
+   "city": "AMBATTUR",
+   "region": "",
+   "picked": "TAMIL NADU | Ambattur | TN-13",
+   "how": "city and code: Ambattur TN-13"
+  },
+  {
+   "code": "TN16",
+   "city": "TINDIVANAM",
+   "region": "",
+   "picked": "TAMIL NADU | Tindivanam | TN-16",
+   "how": "city and code: Tindivanam TN-16"
+  },
+  {
+   "code": "TN21",
+   "city": "SRIPERUMBUDUR",
+   "region": "",
+   "picked": "TAMIL NADU | Sriperumbudur | TN-21",
+   "how": "city and code: Sriperumbudur TN-21"
+  },
+  {
+   "code": "TN24",
+   "city": "KRISHNAGIRI",
+   "region": "",
+   "picked": "TAMIL NADU | Krishnagiri | TN-24",
+   "how": "city and code: Krishnagiri TN-24"
+  },
+  {
+   "code": "TN29",
+   "city": "DHARMAPURI",
+   "region": "",
+   "picked": "TAMIL NADU | Dharmapuri | TN-29",
+   "how": "city and code: Dharmapuri TN-29"
+  },
+  {
+   "code": "TN31",
+   "city": "CUDDALORE",
+   "region": "",
+   "picked": "TAMIL NADU | Cuddalore | TN-31",
+   "how": "city and code: Cuddalore TN-31"
+  },
+  {
+   "code": "TN36",
+   "city": "BHAVANI",
+   "region": "",
+   "picked": "TAMIL NADU | Bhavani | TN-36",
+   "how": "city and code: Bhavani TN-36"
+  },
+  {
+   "code": "TN39",
+   "city": "TIRUPUR",
+   "region": "NORTH",
+   "picked": "TAMIL NADU | Tiruppur | TN-39",
+   "how": "code only, nearest city: Tiruppur TN-39 (policy city TIRUPUR, 0.62)"
+  },
+  {
+   "code": "TN42",
+   "city": "TIRUPUR",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Kangayam-Tirupur | TN-42",
+   "how": "city and code: Kangayam-Tirupur TN-42"
+  },
+  {
+   "code": "TN47",
+   "city": "ARAVAKURICHI",
+   "region": "",
+   "picked": "TAMIL NADU | Aravakurichi | TN-47Y",
+   "how": "city and code: Aravakurichi TN-47Y"
+  },
+  {
+   "code": "TN48",
+   "city": "THURAIYUR",
+   "region": "",
+   "picked": "TAMIL NADU | Thuraiyur | TN-48",
+   "how": "city and code: Thuraiyur TN-48"
+  },
+  {
+   "code": "TN50",
+   "city": "MANNARGUDI",
+   "region": "",
+   "picked": "TAMIL NADU | Mannargudi | TN-50Z",
+   "how": "city and code: Mannargudi TN-50Z"
+  },
+  {
+   "code": "TN55",
+   "city": "ARANTHANGI",
+   "region": "",
+   "picked": "TAMIL NADU | Aranthangi | TN-55",
+   "how": "city and code: Aranthangi TN-55"
+  },
+  {
+   "code": "TN57",
+   "city": "DINDIGUL",
+   "region": "",
+   "picked": "TAMIL NADU | Dindigul | TN-57",
+   "how": "city and code: Dindigul TN-57"
+  },
+  {
+   "code": "TN58",
+   "city": "USILAMPATTI",
+   "region": "",
+   "picked": "TAMIL NADU | Usilampatti | TN-58",
+   "how": "city and code: Usilampatti TN-58"
+  },
+  {
+   "code": "TN60",
+   "city": "PERIYAKULAM",
+   "region": "",
+   "picked": "TAMIL NADU | Periyakulam | TN-60",
+   "how": "city and code: Periyakulam TN-60"
+  },
+  {
+   "code": "TN64",
+   "city": "MADURAI",
+   "region": "CENTRAL",
+   "picked": "TAMIL NADU | Madurai Central | TN-64",
+   "how": "city and code: Madurai Central TN-64"
+  },
+  {
+   "code": "TN68",
+   "city": "KUMBAKONAM",
+   "region": "",
+   "picked": "TAMIL NADU | KUMBAKONAM | TN-68",
+   "how": "city and code: KUMBAKONAM TN-68"
+  },
+  {
+   "code": "TN72",
+   "city": "TIRUNELVELI",
+   "region": "",
+   "picked": "TAMIL NADU | Tirunelveli | TN-72",
+   "how": "city and code: Tirunelveli TN-72"
+  },
+  {
+   "code": "TN75",
+   "city": "MARTHANDAM",
+   "region": "",
+   "picked": "TAMIL NADU | Marthandam | TN-75",
+   "how": "city and code: Marthandam TN-75"
+  },
+  {
+   "code": "TN78",
+   "city": "DHARAPURAM",
+   "region": "",
+   "picked": "TAMIL NADU | Dharapuram | TN-78",
+   "how": "city and code: Dharapuram TN-78"
+  },
+  {
+   "code": "TN83",
+   "city": "AMBUR",
+   "region": "",
+   "picked": "TAMIL NADU | Ambur | TN-83",
+   "how": "city and code: Ambur TN-83"
+  },
+  {
+   "code": "TN85",
+   "city": "KUNDRATHUR",
+   "region": "",
+   "picked": "TAMIL NADU | Kundrathur | TN-85",
+   "how": "city and code: Kundrathur TN-85"
+  },
+  {
+   "code": "TN91",
+   "city": "CHIDAMBARAM",
+   "region": "",
+   "picked": "TAMIL NADU | Chidambaram | TN-91",
+   "how": "city and code: Chidambaram TN-91"
+  },
+  {
+   "code": "TN94",
+   "city": "PALANI",
+   "region": "",
+   "picked": "TAMIL NADU | Palani | TN-94",
+   "how": "city and code: Palani TN-94"
+  },
+  {
+   "code": "TN99",
+   "city": "COIMBATORE",
+   "region": "WEST",
+   "picked": "TAMIL NADU | Coimbatore West | TN-99",
+   "how": "city and code: Coimbatore West TN-99"
+  }
+ ]
+}

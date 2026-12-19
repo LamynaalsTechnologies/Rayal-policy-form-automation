@@ -1,0 +1,141 @@
+{
+ "company": "kshema",
+ "answers": {
+  "PY-05": {
+   "typed": "PY05",
+   "lines": [
+    "PY05-OULGARET"
+   ],
+   "at": "2026-12-19T07:01:56.625Z"
+  },
+  "TN-05": {
+   "typed": "TN05",
+   "lines": [
+    "TN05-CHENNAI NORTH"
+   ],
+   "at": "2026-12-19T07:02:00.855Z"
+  },
+  "TN-11": {
+   "typed": "TN11",
+   "lines": [
+    "TN11-TAMBARAM WEST"
+   ],
+   "at": "2026-12-19T07:02:04.249Z"
+  },
+  "TN-16": {
+   "typed": "TN16",
+   "lines": [
+    "TN16-GINGEE",
+    "TN16-TINDIVANAM"
+   ],
+   "at": "2026-12-19T07:02:10.944Z"
+  },
+  "TN-22": {
+   "typed": "TN22",
+   "lines": [
+    "TN22-MEENAMBAKKAM",
+    "TN22-ALANDUR"
+   ],
+   "at": "2026-12-19T07:02:19.063Z"
+  },
+  "TN-28": {
+   "typed": "TN28",
+   "lines": [
+    "TN28-NAMAKKAL NORTH"
+   ],
+   "at": "2026-12-19T07:02:22.190Z"
+  },
+  "TN-33": {
+   "typed": "TN33",
+   "lines": [
+    "TN33-ERODE EAST"
+   ],
+   "at": "2026-12-19T07:02:25.956Z"
+  },
+  "TN-39": {
+   "typed": "TN39",
+   "lines": [
+    "TN39-TIRUPPUR NORTH"
+   ],
+   "at": "2026-12-19T07:02:29.487Z"
+  },
+  "TN-45": {
+   "typed": "TN45",
+   "lines": [
+    "TN45-MANAPPARAI",
+    "TN45-TIRUCHIRAPALLI WEST"
+   ],
+   "at": "2026-12-19T07:02:33.432Z"
+  },
+  "TN-50": {
+   "typed": "TN50",
+   "lines": [
+    "TN50-MANNARGUDI",
+    "TN50-THIRUTHRAIPOONDI",
+    "TN50-THIRUVARUR"
+   ],
+   "at": "2026-12-19T07:02:36.580Z"
+  },
+  "TN-56": {
+   "typed": "TN56",
+   "lines": [
+    "TN56-PERUNDURAI"
+   ],
+   "at": "2026-12-19T07:02:39.265Z"
+  },
+  "TN-61": {
+   "typed": "TN61",
+   "lines": [
+    "TN61-ARIYALUR"
+   ],
+   "at": "2026-12-19T07:02:41.387Z"
+  },
+  "TN-67": {
+   "typed": "TN67",
+   "lines": [
+    "TN67-ARUPPUKKOTTAI",
+    "TN67-VIRUDHUNAGAR"
+   ],
+   "at": "2026-12-19T07:02:42.996Z"
+  },
+  "TN-73": {
+   "typed": "TN73",
+   "lines": [
+    "TN73-ARAKKONAM",
+    "TN73-RANIPET"
+   ],
+   "at": "2026-12-19T07:02:44.394Z"
+  },
+  "TN-78": {
+   "typed": "TN78",
+   "lines": [
+    "TN78-DHARAPURAM",
+    "TN78-UDUMALPET"
+   ],
+   "at": "2026-12-19T07:02:45.704Z"
+  },
+  "TN-84": {
+   "typed": "TN84",
+   "lines": [
+    "TN84-SIVAKASI",
+    "TN84-SRIVILLIPUTHUR",
+    "TN84-Rajapalayam UO"
+   ],
+   "at": "2026-12-19T07:02:47.587Z"
+  },
+  "TN-90": {
+   "typed": "TN90",
+   "lines": [
+    "TN90-SALEM SOUTH"
+   ],
+   "at": "2026-12-19T07:02:48.901Z"
+  },
+  "TN-95": {
+   "typed": "TN95",
+   "lines": [
+    "TN95-SIVAKASI"
+   ],
+   "at": "2026-12-19T07:02:50.578Z"
+  }
+ }
+}

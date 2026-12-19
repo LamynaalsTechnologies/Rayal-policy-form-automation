@@ -1,0 +1,179 @@
+{
+ "company": "reliance",
+ "answers": {
+  "PY-03": {
+   "typed": "PY-03",
+   "lines": [
+    "PUDUCHERRY U T | Mahe | PY-03"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:30.725Z"
+  },
+  "TN-03": {
+   "typed": "TN-03",
+   "lines": [
+    "TAMIL NADU | CHENNAI NORTH EAST (TONDIARPET) | TN-03"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:32.447Z"
+  },
+  "TN-09": {
+   "typed": "TN-09",
+   "lines": [
+    "TAMIL NADU | Chennai West | TN-09",
+    "TAMIL NADU | K K Nagar | TN-09"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:34.124Z"
+  },
+  "TN-14": {
+   "typed": "TN-14",
+   "lines": [
+    "TAMIL NADU | Sholinganallur | TN-14"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:35.792Z"
+  },
+  "TN-20": {
+   "typed": "TN-20",
+   "lines": [
+    "TAMIL NADU | Tiruttani | TN-20X",
+    "TAMIL NADU | Tiruvallur | TN-20"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:37.508Z"
+  },
+  "TN-25": {
+   "typed": "TN-25",
+   "lines": [
+    "TAMIL NADU | Cheyyar | TN-25",
+    "TAMIL NADU | Thiruvannamalai | TN-25"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:39.214Z"
+  },
+  "TN-31": {
+   "typed": "TN-31",
+   "lines": [
+    "TAMIL NADU | Cuddalore | TN-31",
+    "TAMIL NADU | Neyveli | TN-31Y",
+    "TAMIL NADU | Panruti | TN-31Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:40.935Z"
+  },
+  "TN-37": {
+   "typed": "TN-37",
+   "lines": [
+    "TAMIL NADU | Coimbatore South | TN-37",
+    "TAMIL NADU | Sulur | TN-37",
+    "TAMIL NADU | Sulur | TN-37Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:42.630Z"
+  },
+  "TN-42": {
+   "typed": "TN-42",
+   "lines": [
+    "TAMIL NADU | Kangayam | TN-42Y",
+    "TAMIL NADU | Kangayam-Tirupur | TN-42",
+    "TAMIL NADU | TIRUPPUR SOUTH | TN-42"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:44.388Z"
+  },
+  "TN-48": {
+   "typed": "TN-48",
+   "lines": [
+    "TAMIL NADU | Lalgudi | TN-48",
+    "TAMIL NADU | Lalgudi | TN-48X",
+    "TAMIL NADU | Musiri | TN-48",
+    "TAMIL NADU | Sri Rangam | TN-48",
+    "TAMIL NADU | Thuraiyur | TN-48",
+    "TAMIL NADU | Thuraiyur | TN-48Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:46.080Z"
+  },
+  "TN-54": {
+   "typed": "TN-54",
+   "lines": [
+    "TAMIL NADU | Salem | TN-54"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:47.790Z"
+  },
+  "TN-59": {
+   "typed": "TN-59",
+   "lines": [
+    "TAMIL NADU | Madurai North | TN-59",
+    "TAMIL NADU | Melur | TN-59",
+    "TAMIL NADU | Melur | TN-59Z",
+    "TAMIL NADU | Vadipatti | TN-59V"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:49.488Z"
+  },
+  "TN-65": {
+   "typed": "TN-65",
+   "lines": [
+    "TAMIL NADU | Paramakudi | TN-65Z",
+    "TAMIL NADU | Ramanathapuram | TN-65"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:51.173Z"
+  },
+  "TN-70": {
+   "typed": "TN-70",
+   "lines": [
+    "TAMIL NADU | Hosur | TN-70"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:52.853Z"
+  },
+  "TN-76": {
+   "typed": "TN-76",
+   "lines": [
+    "TAMIL NADU | Ambasamudram | TN-76",
+    "TAMIL NADU | Sankarankovil | TN-76",
+    "TAMIL NADU | Tenkasi | TN-76"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:54.556Z"
+  },
+  "TN-82": {
+   "typed": "TN-82",
+   "lines": [
+    "TAMIL NADU | Mayiladuthurai | TN-82",
+    "TAMIL NADU | Sirkazhi | TN-82"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:56.263Z"
+  },
+  "TN-87": {
+   "typed": "TN-87",
+   "lines": [
+    "TAMIL NADU | Chidambaram | TN-87",
+    "TAMIL NADU | Sriperumbudur | TN-87"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:57.999Z"
+  },
+  "TN-93": {
+   "typed": "TN-93",
+   "lines": [
+    "TAMIL NADU | Mettur | TN-93"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:59.768Z"
+  },
+  "TN-99": {
+   "typed": "TN-99",
+   "lines": [
+    "TAMIL NADU | Coimbatore West | TN-99"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:09:01.565Z"
+  }
+ }
+}

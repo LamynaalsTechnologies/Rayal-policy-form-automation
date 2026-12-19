@@ -1,0 +1,168 @@
+{
+ "company": "reliance",
+ "answers": {
+  "PY-05": {
+   "typed": "PY-05",
+   "lines": [
+    "PUDUCHERRY U T | Oulgaret | PY-05"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:36.244Z"
+  },
+  "TN-05": {
+   "typed": "TN-05",
+   "lines": [
+    "TAMIL NADU | Chennai North | TN-05",
+    "TAMIL NADU | Perambur | TN-05"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:37.936Z"
+  },
+  "TN-11": {
+   "typed": "TN-11",
+   "lines": [
+    "TAMIL NADU | Tambaram | TN-11"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:39.600Z"
+  },
+  "TN-16": {
+   "typed": "TN-16",
+   "lines": [
+    "TAMIL NADU | Gingee | TN-16",
+    "TAMIL NADU | Gingee Unit Office | TN-16Z",
+    "TAMIL NADU | Tindivanam | TN-16",
+    "TAMIL NADU | Villpuram | TN-16"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:41.357Z"
+  },
+  "TN-22": {
+   "typed": "TN-22",
+   "lines": [
+    "TAMIL NADU | Meenambakkam | TN-22"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:43.075Z"
+  },
+  "TN-28": {
+   "typed": "TN-28",
+   "lines": [
+    "TAMIL NADU | Namakkal | TN-28",
+    "TAMIL NADU | Rasipuram | TN-28",
+    "TAMIL NADU | Rasipuram | TN-28Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:45.055Z"
+  },
+  "TN-33": {
+   "typed": "TN-33",
+   "lines": [
+    "TAMIL NADU | Erode | TN-33"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:46.804Z"
+  },
+  "TN-39": {
+   "typed": "TN-39",
+   "lines": [
+    "TAMIL NADU | Avinashi | TN-39",
+    "TAMIL NADU | Avinashi | TN-39Z",
+    "TAMIL NADU | Tiruppur | TN-39"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:48.496Z"
+  },
+  "TN-45": {
+   "typed": "TN-45",
+   "lines": [
+    "TAMIL NADU | Manapparai | TN-45",
+    "TAMIL NADU | Manapparai | TN-45Z",
+    "TAMIL NADU | Tiruchirapalli | TN-45"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:50.215Z"
+  },
+  "TN-50": {
+   "typed": "TN-50",
+   "lines": [
+    "TAMIL NADU | Mannargudi | TN-50Z",
+    "TAMIL NADU | Tiruvarur | TN-50"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:52.315Z"
+  },
+  "TN-56": {
+   "typed": "TN-56",
+   "lines": [
+    "TAMIL NADU | Erode | TN-56",
+    "TAMIL NADU | Perundurai | TN-56"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:54.006Z"
+  },
+  "TN-61": {
+   "typed": "TN-61",
+   "lines": [
+    "TAMIL NADU | Ariyalur | TN-61"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:55.774Z"
+  },
+  "TN-67": {
+   "typed": "TN-67",
+   "lines": [
+    "TAMIL NADU | Aruppukkottai | TN-67",
+    "TAMIL NADU | Aruppukottai | TN-67W",
+    "TAMIL NADU | Virudhunagar | TN-67"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:57.485Z"
+  },
+  "TN-73": {
+   "typed": "TN-73",
+   "lines": [
+    "TAMIL NADU | Arakkonam | TN-73Z",
+    "TAMIL NADU | Ranipet | TN-73"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:08:59.151Z"
+  },
+  "TN-78": {
+   "typed": "TN-78",
+   "lines": [
+    "TAMIL NADU | Dharapuram | TN-78",
+    "TAMIL NADU | Udumalpet | TN-78",
+    "TAMIL NADU | Udumalpet | TN-78Z"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:09:01.137Z"
+  },
+  "TN-84": {
+   "typed": "TN-84",
+   "lines": [
+    "TAMIL NADU | Rajapalayam | TN-84U",
+    "TAMIL NADU | Sivakasi | TN-84",
+    "TAMIL NADU | Srivilliputhur | TN-84"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:09:02.840Z"
+  },
+  "TN-90": {
+   "typed": "TN-90",
+   "lines": [
+    "TAMIL NADU | Salem - South | TN-90"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:09:04.523Z"
+  },
+  "TN-95": {
+   "typed": "TN-95",
+   "lines": [
+    "TAMIL NADU | Sivakasi | TN-95"
+   ],
+   "noData": false,
+   "at": "2026-12-19T07:09:06.236Z"
+  }
+ }
+}

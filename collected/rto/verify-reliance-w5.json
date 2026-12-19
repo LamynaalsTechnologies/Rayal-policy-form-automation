@@ -1,0 +1,201 @@
+{
+ "company": "reliance",
+ "results": [
+  {
+   "code": "PY05",
+   "city": "OULGARET",
+   "region": "",
+   "picked": "PUDUCHERRY U T | Oulgaret | PY-05",
+   "how": "city and code: Oulgaret PY-05"
+  },
+  {
+   "code": "TN05",
+   "city": "CHENNAI",
+   "region": "NORTH",
+   "picked": "TAMIL NADU | Chennai North | TN-05",
+   "how": "city and code: Chennai North TN-05"
+  },
+  {
+   "code": "TN11",
+   "city": "TAMBARAM WEST",
+   "region": "",
+   "picked": "TAMIL NADU | Tambaram | TN-11",
+   "how": "code only, nearest city: Tambaram TN-11 (policy city TAMBARAM WEST, 0.66)"
+  },
+  {
+   "code": "TN15",
+   "city": "ULUNDURPET",
+   "region": "",
+   "picked": "TAMIL NADU | Ulundurpet | TN-15",
+   "how": "city and code: Ulundurpet TN-15"
+  },
+  {
+   "code": "TN19",
+   "city": "MADHURANTHAGAM",
+   "region": "",
+   "picked": "TAMIL NADU | Madurantakam | TN-19Z",
+   "how": "code only, nearest city: Madurantakam TN-19Z (policy city MADHURANTHAGAM, 0.86)"
+  },
+  {
+   "code": "TN23",
+   "city": "VELLORE",
+   "region": "",
+   "picked": "TAMIL NADU | Vellore | TN-23",
+   "how": "city and code: Vellore TN-23"
+  },
+  {
+   "code": "TN27",
+   "city": "SALEM",
+   "region": "",
+   "picked": "TAMIL NADU | Salem | TN-27",
+   "how": "city and code: Salem TN-27"
+  },
+  {
+   "code": "TN30",
+   "city": "SALEM",
+   "region": "WEST",
+   "picked": "TAMIL NADU | Salem | TN-30",
+   "how": "city and code: Salem TN-30"
+  },
+  {
+   "code": "TN33",
+   "city": "ERODE",
+   "region": "EAST",
+   "picked": "TAMIL NADU | Erode | TN-33",
+   "how": "city and code: Erode TN-33"
+  },
+  {
+   "code": "TN37",
+   "city": "COIMBATORE",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Coimbatore South | TN-37",
+   "how": "city and code: Coimbatore South TN-37"
+  },
+  {
+   "code": "TN41",
+   "city": "VALPARAI",
+   "region": "",
+   "picked": "TAMIL NADU | Valparai | TN-41",
+   "how": "city and code: Valparai TN-41"
+  },
+  {
+   "code": "TN45",
+   "city": "TIRUCHIRAPALLI WEST",
+   "region": "",
+   "picked": "TAMIL NADU | Tiruchirapalli | TN-45",
+   "how": "code only, nearest city: Tiruchirapalli TN-45 (policy city TIRUCHIRAPALLI WEST, 0.70)"
+  },
+  {
+   "code": "TN47",
+   "city": "MANMANGALAM",
+   "region": "",
+   "picked": "TAMIL NADU | Manmangalam | TN-47X",
+   "how": "city and code: Manmangalam TN-47X"
+  },
+  {
+   "code": "TN49",
+   "city": "PATTUKOTTAI",
+   "region": "",
+   "picked": "TAMIL NADU | Pattukottai | TN-49",
+   "how": "city and code: Pattukottai TN-49"
+  },
+  {
+   "code": "TN52",
+   "city": "SANKARI",
+   "region": "",
+   "picked": "TAMIL NADU | Sankari | TN-52",
+   "how": "city and code: Sankari TN-52"
+  },
+  {
+   "code": "TN56",
+   "city": "PERUNDURAI",
+   "region": "",
+   "picked": "TAMIL NADU | Perundurai | TN-56",
+   "how": "city and code: Perundurai TN-56"
+  },
+  {
+   "code": "TN58",
+   "city": "MADURAI",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Madurai South | TN-58",
+   "how": "city and code: Madurai South TN-58"
+  },
+  {
+   "code": "TN59",
+   "city": "VADIPATTI",
+   "region": "",
+   "picked": "TAMIL NADU | Vadipatti | TN-59V",
+   "how": "city and code: Vadipatti TN-59V"
+  },
+  {
+   "code": "TN63",
+   "city": "KARAIKUDI",
+   "region": "",
+   "picked": "TAMIL NADU | Karaikudi | TN-63Z",
+   "how": "city and code: Karaikudi TN-63Z"
+  },
+  {
+   "code": "TN67",
+   "city": "ARUPPUKKOTTAI",
+   "region": "",
+   "picked": "TAMIL NADU | Aruppukkottai | TN-67",
+   "how": "city and code: Aruppukkottai TN-67"
+  },
+  {
+   "code": "TN69",
+   "city": "TUTICORIN",
+   "region": "",
+   "picked": "TAMIL NADU | Tuticorin | TN-69",
+   "how": "city and code: Tuticorin TN-69"
+  },
+  {
+   "code": "TN73",
+   "city": "RANIPET",
+   "region": "",
+   "picked": "TAMIL NADU | Ranipet | TN-73",
+   "how": "city and code: Ranipet TN-73"
+  },
+  {
+   "code": "TN76",
+   "city": "TENKASI",
+   "region": "",
+   "picked": "TAMIL NADU | Tenkasi | TN-76",
+   "how": "city and code: Tenkasi TN-76"
+  },
+  {
+   "code": "TN81",
+   "city": "TIRUCHIRAPALLI",
+   "region": "EAST",
+   "picked": "TAMIL NADU | Tiruchirappalli | TN-81",
+   "how": "code only, nearest city: Tiruchirappalli TN-81 (policy city TIRUCHIRAPALLI, 0.78)"
+  },
+  {
+   "code": "TN84",
+   "city": "SRIVILLIPUTHUR",
+   "region": "",
+   "picked": "TAMIL NADU | Srivilliputhur | TN-84",
+   "how": "city and code: Srivilliputhur TN-84"
+  },
+  {
+   "code": "TN88",
+   "city": "NAMAKKAL",
+   "region": "SOUTH",
+   "picked": "TAMIL NADU | Namakkal (South) | TN-88",
+   "how": "city and code: Namakkal (South) TN-88"
+  },
+  {
+   "code": "TN92",
+   "city": "TIRUCHENDUR",
+   "region": "",
+   "picked": "TAMIL NADU | Tiruchendur | TN-92",
+   "how": "city and code: Tiruchendur TN-92"
+  },
+  {
+   "code": "TN97",
+   "city": "ARANI",
+   "region": "",
+   "picked": "TAMIL NADU | Arani | TN-97",
+   "how": "city and code: Arani TN-97"
+  }
+ ]
+}

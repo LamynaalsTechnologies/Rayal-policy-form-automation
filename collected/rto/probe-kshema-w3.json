@@ -1,0 +1,150 @@
+{
+ "company": "kshema",
+ "answers": {
+  "PY-03": {
+   "typed": "PY03",
+   "lines": [
+    "PY03-MAHE"
+   ],
+   "at": "2026-12-19T07:01:31.797Z"
+  },
+  "TN-03": {
+   "typed": "TN03",
+   "lines": [
+    "TN03-CHENNAI NORTH EAST"
+   ],
+   "at": "2026-12-19T07:01:35.715Z"
+  },
+  "TN-09": {
+   "typed": "TN09",
+   "lines": [
+    "TN09-CHENNAI WEST"
+   ],
+   "at": "2026-12-19T07:01:39.021Z"
+  },
+  "TN-14": {
+   "typed": "TN14",
+   "lines": [
+    "TN14-SHOLINGANALLUR"
+   ],
+   "at": "2026-12-19T07:01:42.736Z"
+  },
+  "TN-20": {
+   "typed": "TN20",
+   "lines": [
+    "TN20-TIRUVALLUR"
+   ],
+   "at": "2026-12-19T07:01:46.244Z"
+  },
+  "TN-25": {
+   "typed": "TN25",
+   "lines": [
+    "TN25-ARANI",
+    "TN25-CHEYYAR",
+    "TN25-TIRUVANNAMALAI"
+   ],
+   "at": "2026-12-19T07:01:49.556Z"
+  },
+  "TN-31": {
+   "typed": "TN31",
+   "lines": [
+    "TN31-CUDDALORE",
+    "TN31-PANRUTI"
+   ],
+   "at": "2026-12-19T07:01:52.776Z"
+  },
+  "TN-37": {
+   "typed": "TN37",
+   "lines": [
+    "TN37-COIMBATORE SOUTH"
+   ],
+   "at": "2026-12-19T07:01:56.793Z"
+  },
+  "TN-42": {
+   "typed": "TN42",
+   "lines": [
+    "TN42-KANGEYAM",
+    "TN42-TIRUPPUR SOUTH"
+   ],
+   "at": "2026-12-19T07:02:00.227Z"
+  },
+  "TN-48": {
+   "typed": "TN48",
+   "lines": [
+    "TN48-SRIRANGAM",
+    "TN48-THURAIYUR",
+    "TN48-UO LALGUDI",
+    "TN48-UO MUSIRI"
+   ],
+   "at": "2026-12-19T07:02:04.126Z"
+  },
+  "TN-54": {
+   "typed": "TN54",
+   "lines": [
+    "TN54-SALEM EAST"
+   ],
+   "at": "2026-12-19T07:02:07.631Z"
+  },
+  "TN-59": {
+   "typed": "TN59",
+   "lines": [
+    "TN59-MADURAI NORTH",
+    "TN59-MELUR",
+    "TN59-VADIPATTI"
+   ],
+   "at": "2026-12-19T07:02:11.639Z"
+  },
+  "TN-65": {
+   "typed": "TN65",
+   "lines": [
+    "TN65-RAMANATHAPURAM"
+   ],
+   "at": "2026-12-19T07:02:16.299Z"
+  },
+  "TN-70": {
+   "typed": "TN70",
+   "lines": [
+    "TN70-HOSUR"
+   ],
+   "at": "2026-12-19T07:02:19.756Z"
+  },
+  "TN-76": {
+   "typed": "TN76",
+   "lines": [
+    "TN76-AMBASAMUDRAM",
+    "TN76-SANKARANKOVIL",
+    "TN76-TENKASI"
+   ],
+   "at": "2026-12-19T07:02:22.986Z"
+  },
+  "TN-82": {
+   "typed": "TN82",
+   "lines": [
+    "TN82-MAYILADUTHURAI"
+   ],
+   "at": "2026-12-19T07:02:25.979Z"
+  },
+  "TN-87": {
+   "typed": "TN87",
+   "lines": [
+    "TN87-SRIPERUMBUDUR"
+   ],
+   "at": "2026-12-19T07:02:28.943Z"
+  },
+  "TN-93": {
+   "typed": "TN93",
+   "lines": [
+    "TN93-METTUR"
+   ],
+   "at": "2026-12-19T07:02:31.970Z"
+  },
+  "TN-99": {
+   "typed": "TN99",
+   "lines": [
+    "TN99-COIMBATORE",
+    "TN99-COIMBATORE WEST"
+   ],
+   "at": "2026-12-19T07:02:34.790Z"
+  }
+ }
+}

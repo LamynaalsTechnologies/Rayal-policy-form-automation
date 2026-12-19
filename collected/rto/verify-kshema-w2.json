@@ -1,0 +1,208 @@
+{
+ "company": "kshema",
+ "results": [
+  {
+   "code": "PY02",
+   "city": "KARAIKAL",
+   "region": "",
+   "ok": true,
+   "picked": "PY02-KARAIKAL"
+  },
+  {
+   "code": "TN02",
+   "city": "CHENNAI",
+   "region": "NORTH WEST",
+   "ok": true,
+   "picked": "TN02-CHENNAI NORTHWEST"
+  },
+  {
+   "code": "TN07",
+   "city": "CHENNAI",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN07-CHENNAI SOUTH"
+  },
+  {
+   "code": "TN13",
+   "city": "AMBATTUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN13-AMBATTUR"
+  },
+  {
+   "code": "TN16",
+   "city": "TINDIVANAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN16-TINDIVANAM"
+  },
+  {
+   "code": "TN21",
+   "city": "SRIPERUMBUDUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN21-SRIPERUMBUDUR"
+  },
+  {
+   "code": "TN24",
+   "city": "KRISHNAGIRI",
+   "region": "",
+   "ok": true,
+   "picked": "TN24-KRISHNAGIRI"
+  },
+  {
+   "code": "TN29",
+   "city": "DHARMAPURI",
+   "region": "",
+   "ok": true,
+   "picked": "TN29-DHARMAPURI"
+  },
+  {
+   "code": "TN31",
+   "city": "CUDDALORE",
+   "region": "",
+   "ok": true,
+   "picked": "TN31-CUDDALORE"
+  },
+  {
+   "code": "TN36",
+   "city": "BHAVANI",
+   "region": "",
+   "ok": true,
+   "picked": "TN36-BHAVANI"
+  },
+  {
+   "code": "TN39",
+   "city": "TIRUPUR",
+   "region": "NORTH",
+   "ok": true,
+   "picked": "TN39-TIRUPPUR NORTH"
+  },
+  {
+   "code": "TN42",
+   "city": "TIRUPUR",
+   "region": "SOUTH",
+   "ok": true,
+   "picked": "TN42-KANGEYAM"
+  },
+  {
+   "code": "TN47",
+   "city": "ARAVAKURICHI",
+   "region": "",
+   "ok": true,
+   "picked": "TN47-ARAVAKURICHI"
+  },
+  {
+   "code": "TN48",
+   "city": "THURAIYUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN48-THURAIYUR"
+  },
+  {
+   "code": "TN50",
+   "city": "MANNARGUDI",
+   "region": "",
+   "ok": true,
+   "picked": "TN50-MANNARGUDI"
+  },
+  {
+   "code": "TN55",
+   "city": "ARANTHANGI",
+   "region": "",
+   "ok": true,
+   "picked": "TN55-ARANTHANGI"
+  },
+  {
+   "code": "TN57",
+   "city": "DINDIGUL",
+   "region": "",
+   "ok": true,
+   "picked": "TN57-DINDIGUL"
+  },
+  {
+   "code": "TN58",
+   "city": "USILAMPATTI",
+   "region": "",
+   "ok": true,
+   "picked": "TN58-USILAMPATTI"
+  },
+  {
+   "code": "TN60",
+   "city": "PERIYAKULAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN60-PERIYAKULAM"
+  },
+  {
+   "code": "TN64",
+   "city": "MADURAI",
+   "region": "CENTRAL",
+   "ok": true,
+   "picked": "TN64-MADURAI CENTRAL"
+  },
+  {
+   "code": "TN68",
+   "city": "KUMBAKONAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN68-KUMBAKONAM"
+  },
+  {
+   "code": "TN72",
+   "city": "TIRUNELVELI",
+   "region": "",
+   "ok": true,
+   "picked": "TN72-TIRUNELVELI"
+  },
+  {
+   "code": "TN75",
+   "city": "MARTHANDAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN75-MARTHANDAM"
+  },
+  {
+   "code": "TN78",
+   "city": "DHARAPURAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN78-DHARAPURAM"
+  },
+  {
+   "code": "TN83",
+   "city": "AMBUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN83-AMBUR"
+  },
+  {
+   "code": "TN85",
+   "city": "KUNDRATHUR",
+   "region": "",
+   "ok": true,
+   "picked": "TN85-KUNDRATHUR"
+  },
+  {
+   "code": "TN91",
+   "city": "CHIDAMBARAM",
+   "region": "",
+   "ok": true,
+   "picked": "TN91-CHIDAMBARAM"
+  },
+  {
+   "code": "TN94",
+   "city": "PALANI",
+   "region": "",
+   "ok": true,
+   "picked": "TN94-PALANI"
+  },
+  {
+   "code": "TN99",
+   "city": "COIMBATORE",
+   "region": "WEST",
+   "ok": true,
+   "picked": "TN99-COIMBATORE WEST"
+  }
+ ]
+}
