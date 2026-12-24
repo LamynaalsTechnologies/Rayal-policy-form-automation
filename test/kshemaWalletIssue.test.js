@@ -747,3 +747,86 @@ test("Hold: every answer KSHEMA gives after the press (not clicked, unconfirmed,
   assert.ok(!/await store\.outcome\(\{ state:/.test(fn.slice(back, issued)), "every answer after the press releases the Hold");
   assert.equal((fn.slice(back, issued + 60).match(/await recordOutcome\(\{ state: STATES\.(FAILED|UNCONFIRMED|ISSUED)/g) || []).length, 3);
 });
+
+/* ------------------------------ our premium against KSHEMA's (2026-12-24) ------------------------------ */
+test("KSHEMA asks more than our premium + ₹5: an error, no note, nothing pressed", async () => {
+  const { r, w, store } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => 600000 } }); // KSHEMA asks ₹6,437
+  assert.equal(r.ok, false);
+  assert.equal(r.code, "PREMIUM_MISMATCH");
+  assert.equal(r.paid, false);
+  assert.equal(w.state.presses, 0);
+  assert.equal(store.calls.claim.length, 0);
+  assert.match(r.error, /KSHEMA asks ₹6,437\.00 for this policy but our premium is ₹6,000\.00 \(₹437\.00 more\), so Pay with CD Balance was not pressed\. Nothing was submitted or paid/);
+  noColonIn(r.error);
+});
+
+test("within ₹5 of our premium, or less, or our premium unknown: paid as before", async () => {
+  for (const expected of [643700 - 500, 643700, 700000, null]) {
+    const { r, w } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => expected } });
+    assert.equal(r.ok, true, `${expected} ${r.error}`);
+    assert.equal(w.state.presses, 1);
+  }
+});
+
+test("our premium cannot be read: not an error (owner 2026-12-24) - paid as before the check, behind the note", async () => {
+  const { r, w, store } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => { throw new Error("ECONNREFUSED"); } } });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(w.state.presses, 1);
+  assert.equal(store.calls.claim.length, 1);
+});
+
+test("KSHEMA's premium not read: our premium is not even looked up (never guessed)", async () => {
+  let asked = 0;
+  const { r } = await pay({ premium: [] }, {}, { extraDeps: { readExpectedPaise: async () => (asked++, 1) } });
+  assert.equal(r.ok, true);
+  assert.equal(asked, 0);
+});
+
+/* ------------------------------ finding KSHEMA's premium by itself (2026-12-24) ------------------------------ */
+test("premiumFromText: labelled amounts anywhere, the balance never", () => {
+  // the proposal page's Payment card (the owner's screenshot)
+  assert.equal(wi.premiumFromText("Payment\nTotal Amount\n6360\nTotal Received\nBalance Amount\n6360\nPayment Status\nPending"), 636000);
+  // the CD Balance card with the account's balance only -> nothing (a balance is not the premium)
+  assert.equal(wi.premiumFromText("CD Balance\nPay directly from your CD account\nAVAILABLE BALANCE ₹65,329\nUpdated 22 Oct 2026, 03:44 pm"), null);
+  // an amount inside a card / button
+  assert.equal(wi.premiumFromText("CD Balance\nAmount payable ₹6,360\nAvailable balance ₹65,329"), 636000);
+  assert.equal(wi.premiumFromText("Pay ₹6,360.50"), 636050);
+  assert.equal(wi.premiumFromText("Total Premium\nINR 6,360"), 636000);
+  // two different amounts -> not read (never guessed)
+  assert.equal(wi.premiumFromText("OD Premium ₹1,200\nTP Premium ₹714"), null);
+  assert.equal(wi.premiumFromText(""), null);
+  assert.equal(wi.premiumFromText(null), null);
+});
+
+test("readKshemaPremium: payment page first, the proposal page's amount when the payment page shows none", async () => {
+  const drv = (bar, text) => ({ executeScript: async (sc) => (sc === wi.PREMIUM_SCRIPT ? bar : sc === wi.PAGE_TEXT_SCRIPT ? text : null) });
+  assert.deepEqual((await wi.readKshemaPremium(drv([], "Choose Payment Method\nCD Balance"), { fromProposalPaise: 636000 })).paise, 636000);
+  assert.equal((await wi.readKshemaPremium(drv([], "Choose Payment Method"), { fromProposalPaise: 636000 })).from, "proposal page");
+  const both = await wi.readKshemaPremium(drv(["INR 6,400"], ""), { fromProposalPaise: 636000 });
+  assert.equal(both.paise, 640000);
+  assert.equal(both.proposalPaise, 636000);
+  // top bar and the page text disagree -> not read, and the proposal amount is NOT used over a page that shows something else
+  assert.equal((await wi.readKshemaPremium(drv(["INR 6,400"], "Total Amount ₹6,360"), { fromProposalPaise: 636000 })).paise, null);
+  // nothing anywhere -> not read
+  assert.equal((await wi.readKshemaPremium(drv([], ""), {})).paise, null);
+  // the page cannot be read at all -> never throws
+  const broken = { executeScript: async () => { throw new Error("gone"); } };
+  assert.equal((await wi.readKshemaPremium(broken, { fromProposalPaise: 636000 })).paise, 636000);
+  assert.equal((await wi.readProposalPremium(broken)).paise, null);
+});
+
+test("the proposal page's amount reaches the check when the payment page shows none: more than ours -> stopped, nothing pressed", async () => {
+  const { r, w } = await pay({ premium: [] }, {}, { choice: { ...CHOICE, proposalPremiumPaise: 700000 }, extraDeps: { readExpectedPaise: async () => 636000 } });
+  assert.equal(r.code, "PREMIUM_MISMATCH", r.error);
+  assert.equal(w.state.presses, 0);
+});
+
+for (const file of ["fullPolicycompany/kshema/kshemaQuoteForm.js", "multiCompany/tpCompany/kshemaTP/kshemaTPQuoteForm.js"]) {
+  test(`${file}: the proposal page's premium is read before Make Payment and handed to the CD Balance step`, () => {
+    const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", file), "utf8");
+    const read = src.indexOf("readProposalPremium(driver)");
+    const click = src.indexOf('log("   🚀 Clicked Make Payment")');
+    assert.ok(read > 0 && read < click);
+    assert.ok(src.includes("...(await chooseCdBalance(driver, { capture, jobId })), proposalPremiumPaise }"));
+  });
+}

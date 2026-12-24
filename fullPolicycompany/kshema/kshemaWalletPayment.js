@@ -162,15 +162,39 @@ const snapshotKey = (snap) => JSON.stringify(snap.cards.map((c) => [c.name, c.di
  * Wait for the cards to show, then for them to stop changing (KSHEMA checks the CD account after the page opens, so a
  * card can flip from clickable to switched off a moment later). Counted in polls, never longer than `timeoutMs`.
  */
-async function awaitPaymentCards(driver, { timeoutMs = 15000, stableMs = 1500, settleMs = 6000, pollMs = 500 } = {}) {
+/** In the page: KSHEMA's payment page still says "Loading payment gateways...". */
+function gatewaysLoadingInPage() {
+  return /loading payment gateways/i.test(String((document.body && document.body.innerText) || ""));
+}
+
+// While the page still says "Loading payment gateways..." with no card, the wait goes on up to loadingMaxMs in all
+// (job 6b2ceefb, 2026-12-24: still loading at 15 s, failed as "no CD Balance option"). Only reads.
+async function awaitPaymentCards(
+  driver,
+  { timeoutMs = 15000, stableMs = 1500, settleMs = 6000, pollMs = 500, loadingMaxMs = 45000, stillLoading = null } = {}
+) {
   const maxPolls = Math.max(1, Math.ceil(timeoutMs / pollMs));
+  const loadingPolls = Math.max(maxPolls, Math.ceil(loadingMaxMs / pollMs));
   const stablePolls = Math.max(1, Math.ceil(stableMs / pollMs));
   const settlePolls = Math.max(1, Math.ceil(settleMs / pollMs));
+  const loading = stillLoading || (() => driver.executeScript(gatewaysLoadingInPage));
   let snap = { cards: [], action: "" };
   let lastKey = "";
   let stableFor = 0;
   let shownFor = 0;
-  for (let poll = 0; poll < maxPolls; poll++) {
+  for (let poll = 0; poll < loadingPolls; poll++) {
+    if (poll >= maxPolls) {
+      // past the usual wait: only while there is no card yet and KSHEMA still says it is loading them
+      if (snap.cards.length > 0) break;
+      let still = false;
+      try {
+        still = (await loading()) === true;
+      } catch (e) {
+        still = false;
+      }
+      if (!still) break;
+      if (poll === maxPolls) log("   … KSHEMA is still loading the payment gateways - waiting longer");
+    }
     try {
       snap = await readPaymentCards(driver);
     } catch (e) {

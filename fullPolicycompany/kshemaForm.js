@@ -1606,7 +1606,12 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     }
 
     const { proceedToPayment } = require("./kshema/kshemaQuoteForm");
-    const paymentResult = !consent.ok ? consent : await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
+    let paymentResult = !consent.ok ? consent : await proceedToPayment(driver, capture, jobId, { paymentMethod: data.Paymentmethod });
+    // Make Payment refused by KSHEMA because the customer's consent is not finished: the proposal page is opened ONCE more (the
+    // consent stage shows again after a reload), else parked as waiting for the customer's consent - never a failure.
+    if (paymentResult && paymentResult.consentRefused === true) {
+      paymentResult = await require("./kshema/kshemaConsent").retryConsentAfterRefusal(driver, data, { capture, jobId, said: paymentResult.said });
+    }
     // Done = the payment page was reached (the QR is the customer's to pay); a failure is recorded with its reason.
     const paymentStage = paymentStageOf(paymentResult);
     await markStage(data, "payment", paymentStage.status, paymentStage.extra, { jobId }); // step 3

@@ -208,15 +208,106 @@ function unconfirmedMessage(why, amountPaise) {
 /* Page helpers                                                               */
 /* -------------------------------------------------------------------------- */
 
-/** The premium KSHEMA shows in its top bar, or { paise: null } when it cannot be read for certain. Never throws. */
-async function readKshemaPremium(driver) {
+/** In the page: its visible text, line by line (the CD Balance card and the buttons included). */
+const PAGE_TEXT_SCRIPT = "return String((document.body && document.body.innerText) || '');";
+
+// A premium-like label next to an amount, and the words that make an amount something else (the CD account's balance).
+const PREMIUM_LABEL = /\b(total|payable|premium|amount|pay)\b/i;
+const NOT_PREMIUM = /\b(balance|received|discount|idv|sum insured|refund|updated)\b/i;
+const AMOUNT_RX = /(?:₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d{1,2})?)/gi;
+const BARE_AMOUNT = /^(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d{1,2})?$/i;
+
+/**
+ * The premium in a page's text, found by its label wherever it is (owner, 2026-12-24: "find where it is yourself"):
+ *   "Total Amount ₹6,360", "Amount payable INR 6,360", "Pay ₹6,360", or a label line with the amount on the next line
+ *   ("Total Amount" / "6360"). A line about a balance (the CD account's "Available balance", "Balance Amount") is never
+ *   taken. Exactly ONE distinct amount -> its paise; none, or two that disagree -> null (not read - never guessed).
+ */
+function premiumFromText(text) {
+  const lines = String(text || "").split(/\n+/).map(norm).filter(Boolean);
+  const found = [];
+  const take = (p) => {
+    if (Number.isInteger(p) && p > 0 && !found.includes(p)) found.push(p);
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const prev = i > 0 ? lines[i - 1] : "";
+    // a label line alone, its amount on the next line
+    if (PREMIUM_LABEL.test(line) && !NOT_PREMIUM.test(line) && line.length <= 40 && !/\d/.test(line)) {
+      const next = lines[i + 1] || "";
+      if (BARE_AMOUNT.test(next)) take(parseRupees(next));
+      continue;
+    }
+    AMOUNT_RX.lastIndex = 0;
+    let m;
+    while ((m = AMOUNT_RX.exec(line))) {
+      const before = line.slice(0, m.index);
+      const label = before.trim() ? before : prev;
+      if (NOT_PREMIUM.test(label)) continue;
+      if (PREMIUM_LABEL.test(label)) take(parseRupees(m[1]));
+    }
+  }
+  return found.length === 1 ? found[0] : null;
+}
+
+/** One amount from several readings: all that were read must agree, else null. */
+function agreedPaise(...values) {
+  const read = [...new Set(values.filter((p) => Number.isInteger(p) && p > 0))];
+  return read.length === 1 ? read[0] : null;
+}
+
+/** KSHEMA's top bar and the page's labelled amounts, read together. Never throws (a stop excepted). */
+async function readPremiumHere(driver) {
+  let texts = [];
+  let bar = null;
+  let inText = null;
   try {
-    const texts = (await driver.executeScript(PREMIUM_SCRIPT)) || [];
-    return { texts, paise: premiumOf(texts) };
+    texts = (await driver.executeScript(PREMIUM_SCRIPT)) || [];
+    bar = premiumOf(texts);
   } catch (e) {
     if (isStop(e)) throw e;
-    return { texts: [], paise: null, error: (e && e.message) || String(e) };
   }
+  try {
+    inText = premiumFromText(await driver.executeScript(PAGE_TEXT_SCRIPT));
+  } catch (e) {
+    if (isStop(e)) throw e;
+  }
+  return { texts, bar, inText, paise: agreedPaise(bar, inText) };
+}
+
+/**
+ * The premium on KSHEMA's proposal page, read right before Make Payment (its top bar "INR 6,360" and the Payment card's
+ * "Total Amount 6360"). Kept for the payment page, which may show no amount. { paise } or { paise: null }. Never throws.
+ */
+async function readProposalPremium(driver) {
+  try {
+    const r = await readPremiumHere(driver);
+    return { paise: r.paise };
+  } catch (e) {
+    if (isStop(e)) throw e;
+    return { paise: null };
+  }
+}
+
+/**
+ * The premium KSHEMA asks, or { paise: null } when it cannot be read for certain. Never throws.
+ * The payment page first (its top bar, else a labelled amount anywhere on it, the CD Balance card included); when that page
+ * shows none, the amount read on the proposal page before Make Payment (fromProposalPaise). Two readings that disagree ->
+ * the payment page's (what KSHEMA charges now), noted in the log.
+ */
+async function readKshemaPremium(driver, { fromProposalPaise = null } = {}) {
+  let here = { texts: [], bar: null, inText: null, paise: null };
+  try {
+    here = await readPremiumHere(driver);
+  } catch (e) {
+    if (isStop(e)) throw e;
+  }
+  const proposal = Number.isInteger(fromProposalPaise) && fromProposalPaise > 0 ? fromProposalPaise : null;
+  if (here.paise !== null) {
+    return { texts: here.texts, paise: here.paise, from: "payment page", ...(proposal !== null && proposal !== here.paise ? { proposalPaise: proposal } : {}) };
+  }
+  if (here.bar === null && here.inText === null && proposal !== null) return { texts: here.texts, paise: proposal, from: "proposal page" };
+  return { texts: here.texts, paise: null };
 }
 
 async function findPayButton(driver, { timeoutMs, pollMs, now, sleep }) {
@@ -488,10 +579,11 @@ async function payWithCdBalanceAndIssue(o = {}) {
   const store = deps.store || issue.createIssueStore({ MongoClient: deps.MongoClient, field, policyId });
 
   // 1. the premium KSHEMA asks against the CD balance (the owner: lower = error, nothing pressed)
-  const premium = await readKshemaPremium(driver);
+  const premium = await readKshemaPremium(driver, { fromProposalPaise: choice.proposalPremiumPaise });
   const balancePaise = parseRupees(choice.balance);
   if (premium.paise !== null) {
-    log(`   💰 Premium KSHEMA asks - ${rupees(premium.paise)}${balancePaise !== null ? ` · CD balance ${rupees(balancePaise)}` : ""}`);
+    log(`   💰 Premium KSHEMA asks - ${rupees(premium.paise)} (read on the ${premium.from || "payment page"})${balancePaise !== null ? ` · CD balance ${rupees(balancePaise)}` : ""}`);
+    if (premium.proposalPaise) warn(`   The proposal page showed ${rupees(premium.proposalPaise)} - the payment page's ${rupees(premium.paise)} is used`);
     if (balancePaise !== null && balancePaise < premium.paise) {
       return fail(
         "LOW_BALANCE",
@@ -500,7 +592,29 @@ async function payWithCdBalanceAndIssue(o = {}) {
       );
     }
   } else {
-    warn(`   The premium in KSHEMA's top bar could not be read${premium.texts && premium.texts.length ? ` (it shows ${premium.texts.join(" and ")})` : ""} - KSHEMA checks the balance itself`);
+    warn(`   The premium KSHEMA asks could not be read${premium.texts && premium.texts.length ? ` (it shows ${premium.texts.join(" and ")})` : ""} - KSHEMA checks the balance itself`);
+  }
+
+  // 1b. KSHEMA must not take more than our premium (owner, 2026-12-24, as Reliance): read fresh from the policy. Only when
+  //     KSHEMA's premium was read - an amount not read is never guessed
+  if (premium.paise !== null) {
+    const readExpected =
+      deps.readExpectedPaise ||
+      (deps.store ? null : () => issue.readExpectedPaise({ MongoClient: deps.MongoClient, policyId, insurer: INSURER, partKey: data._partKey }));
+    if (readExpected) {
+      let expected;
+      try {
+        expected = await readExpected();
+      } catch (e) {
+        if (isStop(e)) throw e;
+        // The owner (2026-12-24): a check that cannot be made is never an error - the run goes on as before the check.
+        warn(`   Our premium could not be read (${noEndStop((e && e.message) || e)}) - KSHEMA's ${rupees(premium.paise)} is not checked, going on`);
+        expected = null;
+      }
+      const mismatch = issue.premiumMismatchWords(premium.paise, expected, "this policy", { insurer: INSURER, button: "Pay with CD Balance" });
+      if (mismatch) return fail("PREMIUM_MISMATCH", mismatch);
+      if (expected !== null) log(`   KSHEMA's ${rupees(premium.paise)} matches our premium ${rupees(expected)}`);
+    }
   }
 
   // 2. the button, and no message of KSHEMA's open
@@ -741,6 +855,10 @@ module.exports = {
   METHOD,
   PAY_BUTTON_SCRIPT,
   PREMIUM_SCRIPT,
+  PAGE_TEXT_SCRIPT,
+  premiumFromText,
+  agreedPaise,
+  readProposalPremium,
   POLICY_NUMBER_SCRIPT,
   POLICY_ICON_CSS,
   readPolicyPageUrl,

@@ -2096,6 +2096,13 @@ async function proceedToPayment(driver, capture = null, jobId = "", { paymentMet
     }
 
     // 2. Click Make Payment
+    // WALLET policy: KSHEMA's premium as the proposal page shows it (top bar "INR 6,360", Payment "Total Amount"), kept for the
+    // CD Balance step when the payment page itself shows no amount. Only reads; not read = null, never an error.
+    const proposalPremiumPaise = isWalletPayment(paymentMethod)
+      ? (await require("../../../fullPolicycompany/kshema/kshemaWalletIssue").readProposalPremium(driver)).paise
+      : null;
+    if (proposalPremiumPaise) log(`   💰 Premium on the proposal page - ₹${(proposalPremiumPaise / 100).toLocaleString("en-IN")}`);
+
     const makePaymentBtn = await driver.wait(
       async () => {
         const btns = await driver.findElements(By.xpath('//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "make payment")] | //span[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "make payment")]/ancestor::button'));
@@ -2113,6 +2120,14 @@ async function proceedToPayment(driver, capture = null, jobId = "", { paymentMet
     await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", makePaymentBtn);
     await clickElement(driver, makePaymentBtn, "Make Payment Button");
     log("   🚀 Clicked Make Payment");
+    // KSHEMA can show Make Payment while the customer's consent is not finished, and then refuses the click with a toast
+    // ("complete the consent first" - OP068756463282, 2026-12-24). That is waiting for the customer, not an error: handed back
+    // as consentRefused, the form parks the policy like a pending consent (kshemaConsent.consentNotDoneAtPayment). Only reads.
+    const consentSaid = await require("../../../fullPolicycompany/kshema/kshemaConsent").consentRefusalAfterMakePayment(driver);
+    if (consentSaid) {
+      log(`   ✋ KSHEMA did not open the payment - it says "${consentSaid}"`);
+      return { ok: false, consentRefused: true, said: consentSaid, error: `KSHEMA did not open the payment - it says "${consentSaid}"` };
+    }
     // Wait for transition to payment gateway: KSHEMA's payment page loaded (old: a flat 4 s; never longer now - speed
     // round 4). Its cards / options are waited for below as before.
     await kshemaSettle.untilReady(driver, () => kshemaSettle.paymentPageLoaded(driver), { capMs: 4000, everyMs: 200, quietMs: 300 });
@@ -2120,7 +2135,7 @@ async function proceedToPayment(driver, capture = null, jobId = "", { paymentMet
     // WALLET policy: not the customer's Razorpay QR. Keep this page's address, try the CD Balance card and hand back - the
     // form stops here on purpose (kshemaWalletPayment.js). Everything below is the link flow, untouched.
     if (isWalletPayment(paymentMethod)) {
-      return await chooseCdBalance(driver, { capture, jobId });
+      return { ...(await chooseCdBalance(driver, { capture, jobId })), proposalPremiumPaise };
     }
     
     let qrScreenshotUrl = null;

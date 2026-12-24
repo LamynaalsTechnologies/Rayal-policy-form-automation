@@ -498,7 +498,7 @@ for (const [name, file] of [
     const branch = fn.indexOf("if (isWalletPayment(paymentMethod)) {");
     const razorpay = fn.indexOf("// 3. Select Razorpay option");
     assert.ok(clicked > 0 && clicked < branch && branch < razorpay, "Make Payment, the wallet branch, then the Razorpay road");
-    assert.match(fn.slice(branch, razorpay), /return await chooseCdBalance\(driver, \{ capture, jobId \}\);/);
+    assert.match(fn.slice(branch, razorpay), /return \{ \.\.\.\(await chooseCdBalance\(driver, \{ capture, jobId \}\)\), proposalPremiumPaise \};/);
   });
 }
 

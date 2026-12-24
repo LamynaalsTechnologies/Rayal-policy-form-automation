@@ -135,7 +135,7 @@ for (const file of ["fullPolicycompany/kshemaForm.js", "multiCompany/tpCompany/k
     const at = (s) => { const i = src.indexOf(s); assert.ok(i > 0, s); return i; };
     const gate = at("await passCustomerConsent(");
     assert.ok(gate < at("const briskDecision =") && gate < at("await createBriskCertificate("));
-    assert.ok(at("const paymentResult = !consent.ok ? consent : await proceedToPayment(") > gate);
+    assert.ok(at("let paymentResult = !consent.ok ? consent : await proceedToPayment(") > gate); // let: a refused Make Payment is parked (kshemaConsentAtPayment.test.js)
     if (file.startsWith("full")) assert.match(src, /const briskDecision = !consent\.ok\s*\? \{ create: false/);
   });
 }

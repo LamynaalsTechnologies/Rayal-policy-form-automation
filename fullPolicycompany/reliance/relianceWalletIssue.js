@@ -454,6 +454,68 @@ async function withDb(MongoClient, work, { uri = process.env.MONGODB_URI } = {})
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* The premium check — the insurer must not take more than our premium        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * An insurer may ask at most this much more than our premium (its rounding) before the payment is refused (owner,
+ * 2026-12-24: OP930463443959 - our premium ₹7,126, Reliance took ₹8,896 and the wallet was charged ₹7,126). Reliance's
+ * Submit Details and KSHEMA's Pay with CD Balance use it.
+ */
+const PREMIUM_TOLERANCE_PAISE = 500;
+const companyKey = (c) => String(c || "").replace(/\s+/g, " ").trim().toLowerCase();
+const rupeesToPaise = (n) => Math.round((Number(n) || 0) * 100);
+
+/**
+ * What OUR side expects the insurer to take for this job part, in paise, or null when the policy does not say (then the
+ * check is skipped, never guessed). The insurer's PA goes with its first part.
+ *   reserve-then-charge policy: its legs of that insurer (payment.legs) - exactly what the wallet is charged when issued
+ *   older policy:               the saved premium split (premiumCalculation.split.legs) - what Create charged
+ */
+function expectedInsurerPaise(policy, insurer, partKey = null) {
+  const part = String(partKey || "").toLowerCase();
+  const want = companyKey(insurer);
+  const pick = (legs, amountOf) => {
+    const mine = legs.filter((l) => l && l.kind !== "provider" && companyKey(l.company) === want);
+    if (!mine.length) return null;
+    let chosen = mine;
+    if (part === "od" || part === "tp") {
+      const own = mine.filter((l) => String(l.key).toLowerCase() === part);
+      if (!own.length) return null;
+      const first = mine.find((l) => String(l.key).toLowerCase() !== "pa");
+      const pa = first && String(first.key).toLowerCase() === part ? mine.filter((l) => String(l.key).toLowerCase() === "pa") : [];
+      chosen = [...own, ...pa];
+    }
+    const total = chosen.reduce((s, l) => s + amountOf(l), 0);
+    return total > 0 ? total : null;
+  };
+  const legs = policy && policy.payment && Array.isArray(policy.payment.legs) ? policy.payment.legs : [];
+  const fromLegs = legs.length ? pick(legs, (l) => Math.round(Number(l.companyPaise) || 0)) : null;
+  if (fromLegs !== null) return fromLegs;
+  const split = policy && policy.premiumCalculation && policy.premiumCalculation.split;
+  return split && Array.isArray(split.legs) ? pick(split.legs, (l) => rupeesToPaise(l.total)) : null;
+}
+
+const expectedReliancePaise = (policy, partKey = null) => expectedInsurerPaise(policy, "Reliance", partKey);
+
+/** Our premium for this insurer and part, read fresh from the policy (null = the policy does not say). Throws when the read fails. */
+const readExpectedPaise = ({ MongoClient, policyId, insurer, partKey = null }) =>
+  withDb(MongoClient, ({ onlinePolicy }) => onlinePolicy.findOne({ _id: policyId }, { projection: { payment: 1, premiumCalculation: 1 } })).then((p) =>
+    expectedInsurerPaise(p, insurer, partKey)
+  );
+
+/** "" when the insurer's amount may be paid, else why not (it asks more than our premium + the tolerance). */
+function premiumMismatchWords(portalPaise, expectedPaise, proposal = "the proposal", { insurer = "Reliance", button = "Submit Details" } = {}) {
+  if (expectedPaise === null || expectedPaise === undefined || portalPaise === null || portalPaise === undefined) return "";
+  if (portalPaise <= expectedPaise + PREMIUM_TOLERANCE_PAISE) return "";
+  return (
+    `${insurer} asks ₹${formatPaise(portalPaise)} for ${proposal} but our premium is ₹${formatPaise(expectedPaise)} ` +
+    `(₹${formatPaise(portalPaise - expectedPaise)} more), so ${button} was not pressed. Nothing was submitted or paid. ` +
+    `Check the premium (IDV, add-ons, discount) and correct the policy, then run it again`
+  );
+}
+
 /** What the operator reads when a run is refused because a payment was already submitted. */
 function gateMessage(marker = {}) {
   const proposal = marker.proposalNumber ? `proposal ${plain(marker.proposalNumber)}, ` : "";
@@ -1513,6 +1575,29 @@ async function payWithCdtAndIssue(o = {}) {
   const ctx = { driver, data, jobId, proposalNumber, paise, downloadDir, fsImpl, log, sleep, now, timing };
   log(`CDT amount ${amount} added — checking the payment details before Submit Details`);
 
+  // 1b. Reliance must not take more than our premium (2026-12-24): read fresh from the policy, before the note and the press
+  const premiumPolicyId = data._id || data.policyId;
+  const readExpected =
+    deps.readExpectedPaise ||
+    (deps.store
+      ? null // a test's own store: no database to read
+      : () => readExpectedPaise({ MongoClient: deps.MongoClient, policyId: premiumPolicyId, insurer: "Reliance", partKey: data._partKey }));
+  if (readExpected && premiumPolicyId) {
+    let expected;
+    try {
+      expected = await readExpected();
+    } catch (e) {
+      throw new PaymentStepError(
+        `Our premium for ${proposal} could not be read (${plain((e && e.message) || e)}), so it could not be checked against Reliance's ${amount} ` +
+          `and Submit Details was not pressed. Nothing was submitted or paid.`,
+        { code: "PREMIUM_NOT_CHECKED" }
+      );
+    }
+    const mismatch = premiumMismatchWords(paise, expected, proposal);
+    if (mismatch) throw new PaymentStepError(mismatch, { code: "PREMIUM_MISMATCH" });
+    log(expected === null ? "our premium is not on the policy - the amount check is skipped" : `Reliance's ${amount} matches our premium ${formatPaise(expected)}`);
+  }
+
   const readIssue = () => cdt.guarded(() => driver.executeScript(readIssuePageInPage, IDS), [], { retry: true });
   const rows = await cdt.poll(
     async () => {
@@ -1954,6 +2039,11 @@ module.exports = {
   selectKendoOptionInPage,
   gateMessage,
   checkSubmitGate,
+  expectedReliancePaise,
+  expectedInsurerPaise,
+  readExpectedPaise,
+  premiumMismatchWords,
+  PREMIUM_TOLERANCE_PAISE,
   createIssueStore,
   classifyIssuePage,
   awaitIssueResult,

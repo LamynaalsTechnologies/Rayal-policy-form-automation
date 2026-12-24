@@ -1518,10 +1518,26 @@ test("a message of Reliance's stays open and the page cannot be re-read: still t
 
 test("the note cannot be written: Submit Details is NOT pressed", async () => {
   const w = makeWorld();
+  // the database is down: the premium check (2026-12-24) is its first read now, so the run stops there - still before
+  // the note and the press
   const r = await runFlow(w, { mongo: { connectError: "ECONNREFUSED 127.0.0.1:27017" } });
-  assert.equal(r.error.code, "NOTE_NOT_SAVED");
-  assert.match(r.error.message, /could not be saved on the policy \(ECONNREFUSED 127\.0\.0\.1 - 27017\), so Submit Details was not pressed/);
+  assert.equal(r.error.code, "PREMIUM_NOT_CHECKED");
+  assert.match(r.error.message, /could not be read \(ECONNREFUSED 127\.0\.0\.1 - 27017\).*Submit Details was not pressed\. Nothing was submitted or paid/);
   pressedNothing(r, w);
+
+  // Reliance asks more than our premium (+₹5): stopped before the note and the press (OP930463443959)
+  const dear = makeWorld();
+  const seed = seedPolicy({ onlinePolicy: { payment: { legs: [{ key: "motor", kind: "insurer", company: "Reliance", companyPaise: PAISE - 600 }] } } });
+  const d = await runFlow(dear, { seed });
+  assert.equal(d.error.code, "PREMIUM_MISMATCH");
+  assert.match(d.error.message, /Reliance asks ₹6,268\.00 .* our premium is ₹6,262\.00 \(₹6\.00 more\), so Submit Details was not pressed/);
+  pressedNothing(d, dear);
+  assert.equal(d.mongo.data.onlinePolicy[0].walletPayment, undefined, "no note written");
+
+  // within ₹5 (rounding) it goes on as before
+  const close = makeWorld();
+  const c = await runFlow(close, { seed: seedPolicy({ onlinePolicy: { payment: { legs: [{ key: "motor", kind: "insurer", company: "Reliance", companyPaise: PAISE - 100 }] } } }) });
+  assert.ok(!c.error || c.error.code !== "PREMIUM_MISMATCH", "₹1 rounding is not stopped");
 
   const unmatched = makeWorld();
   const u = await runFlow(unmatched, { data: { _id: "no-such-policy" } });
