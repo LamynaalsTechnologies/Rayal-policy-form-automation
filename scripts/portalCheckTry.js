@@ -16,7 +16,8 @@ const arg = (f, d = "") => { const i = process.argv.indexOf(f); return i > -1 ? 
   const provider = arg("--provider");
   const clientId = arg("--client");
   const hold = Number(arg("--hold", "8")) * 1000;
-  const searchText = arg("--search");
+  const searchText = arg("--search") || arg("--make");
+  const want = { make: arg("--make") || searchText, model: arg("--model"), variant: arg("--variant") };
   const shotFile = arg("--shot");
   if (!["reliance", "kshema", "national"].includes(provider) || !/^[0-9a-f]{24}$/i.test(clientId)) {
     console.error("Usage: --provider reliance|kshema|national --client <clientId> [--hold seconds] [--show]");
@@ -34,7 +35,9 @@ const arg = (f, d = "") => { const i = process.argv.indexOf(f); return i > -1 ? 
   const row = await col.insertOne({
     clientId, provider, company: pc.PROVIDERS[provider], status: "pending", step: "queued", message: pc.STEP_LABEL.queued,
     requestedBy: "try-script", requestedByName: "try script", openKey: `${clientId}:${provider}`,
-    ...(searchText && provider === "reliance" ? { query: searchText, search: { seq: 1, text: searchText, at: now } } : {}),
+    ...(searchText && provider !== "national"
+      ? { query: searchText, search: { seq: 1, text: [want.make, want.model, want.variant].filter(Boolean).join(" "), ...want, at: now } }
+      : {}),
     steps: [{ step: "queued", message: pc.STEP_LABEL.queued, at: now }], createdAt: now, updatedAt: now,
   });
   const id = row.insertedId;
@@ -54,8 +57,9 @@ const arg = (f, d = "") => { const i = process.argv.indexOf(f); return i > -1 ? 
     if (searchText && doc.result && doc.result.seq === 1 && !printed) {
       printed = true;
       const r = doc.result;
-      console.log(`SEARCH "${r.text}": ${r.error ? "ERROR " + r.error : r.count + " lines"}; picture ${doc.shot && doc.shot.data ? Math.round(doc.shot.data.length / 1024) + " KB" : "none"}`);
-      console.log((r.lines || []).slice(0, 12).join("\n"));
+      console.log(`SEARCH "${r.text}": ${r.error ? "ERROR " + r.error : r.count + " found"}; picture ${doc.shot && doc.shot.data ? Math.round(doc.shot.data.length / 1024) + " KB" : "none"}`);
+      console.log((r.lines || (r.items || []).map((i) => [i.make, i.model, i.variant].filter(Boolean).join(" / "))).slice(0, 25).join("\n"));
+      if (r.notes && r.notes.length) console.log("notes:", r.notes);
       if (shotFile && doc.shot && doc.shot.data) require("fs").writeFileSync(shotFile, Buffer.from(doc.shot.data.split(",")[1], "base64"));
     }
     if (doc.status === "ready" && !doc.closeRequested && (!searchText || printed)) {
