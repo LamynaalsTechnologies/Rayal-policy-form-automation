@@ -55,6 +55,7 @@ const {
   decideAfterGate,
   payWithCdtAndIssue,
   recoverIssuedPolicyPdf,
+  checkAcceptedPolicy,
   createPolicyPdfUploader,
   policyNumberFileStem,
 } = require("../../../fullPolicycompany/reliance/relianceWalletIssue");
@@ -1197,6 +1198,7 @@ async function fillRelianceMultiForm( // [MC] 6
     // ISSUED is the exception: its payment is done and only the PDF is left — such a policy is finished (below), nothing
     // is paid again. Every other blocking note refuses.
     let issuedRecovery = null;
+    let acceptanceCheck = null; // paid, waiting for Reliance's acceptance: View Policy only, never paid again
     if (isWalletSubmitEnabled()) {
       const gate = await checkSubmitGate(data, jobId);
       const decision = decideAfterGate(gate, {
@@ -1207,6 +1209,11 @@ async function fillRelianceMultiForm( // [MC] 6
         issuedRecovery = decision;
         console.log(
           `♻️ [${jobId}] Policy ${decision.number} was already issued at Reliance (note state issued) — nothing is paid again; only its PDF is fetched, then the run completes.`
+        );
+      } else if (decision.action === "acceptance-check") {
+        acceptanceCheck = decision;
+        console.log(
+          `🔎 [${jobId}] Proposal ${decision.proposalNumber} was paid and is waiting for Reliance's acceptance — only View Policy is checked; nothing is paid again.`
         );
       } else if (decision.action === "refuse") {
         console.error(`[${jobId}] ⛔ ${decision.message}`);
@@ -1325,6 +1332,37 @@ async function fillRelianceMultiForm( // [MC] 6
     // The payment was made by an earlier run (its note says issued). No form, no Pay, no Submit Details — the PDF is fetched
     // from View Policy by the policy number, stored and set on the policy; the steps below the form (Brisk certificate,
     // merge) then run exactly as after a normal payment and the policy completes.
+    // === Paid, waiting for Reliance's acceptance (2026-12-28): accepted = finished like an issued policy below ===
+    // checkAcceptedPolicy only searches View Policy; the note becomes `issued` only once the policy's PDF downloads.
+    // Not accepted yet (or anything unsure) = a post-submission failure, the note unchanged, nothing paid or charged.
+    if (acceptanceCheck) {
+      try {
+        const accepted = await checkAcceptedPolicy({
+          driver,
+          data,
+          jobId,
+          proposalNumber: acceptanceCheck.proposalNumber,
+          log: (line) => console.log(`[${jobId}] ↳ ${line}`),
+          downloadDir:
+            jobBrowser?.profileInfo?.downloadDir ||
+            path.join(ROOT_DIR, "reliance_pdf", `job_${jobId}`),
+        });
+        issuedRecovery = { action: "recover", number: accepted.policyNumber };
+      } catch (acceptanceErr) {
+        if (isAutomationStop(acceptanceErr)) throw acceptanceErr;
+        hadError = true;
+        const info = await captureErrorScreenshot(driver, acceptanceErr, data, "acceptance-check");
+        return {
+          success: false,
+          error: acceptanceErr.keepMessage ? acceptanceErr.message : info.onPageError || acceptanceErr.message,
+          postSubmissionFailed: true,
+          stage: "post-submission",
+          screenshotUrl: info.screenshotUrl,
+          screenshotKey: info.screenshotKey,
+        };
+      }
+    }
+
     if (issuedRecovery) {
       try {
         const recovered = await recoverIssuedPolicyPdf({

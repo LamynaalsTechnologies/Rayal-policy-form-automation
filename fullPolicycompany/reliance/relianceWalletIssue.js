@@ -391,7 +391,26 @@ function readViewPolicyInPage(ids) {
     if (!inGrid && !/GenerateShedule|GenerateSchedule|GenerateMotorSchedule/i.test(href)) continue;
     var linkToken = "lk-" + i;
     a.setAttribute("data-rwi", linkToken);
-    out.links.push({ token: linkToken, text: text(a).slice(0, 60), href: href.slice(0, 200), shown: shown(a), inGrid: inGrid });
+    var linkRow = a.closest ? a.closest("tr") : null;
+    out.links.push({
+      token: linkToken,
+      text: text(a).slice(0, 60),
+      href: href.slice(0, 200),
+      shown: shown(a),
+      inGrid: inGrid,
+      rowText: linkRow ? text(linkRow).slice(0, 400) : "",
+    });
+  }
+
+  // the result rows, cell by cell (the acceptance check reads the policy number of a proposal's own row)
+  out.rows = [];
+  var trs = document.querySelectorAll("tbody tr");
+  for (i = 0; i < trs.length && out.rows.length < 60; i++) {
+    var tds = trs[i].querySelectorAll("td");
+    if (!tds.length || !shown(trs[i])) continue;
+    var cells = [];
+    for (j = 0; j < tds.length && j < 30; j++) cells.push(text(tds[j]).slice(0, 80));
+    out.rows.push({ text: text(trs[i]).slice(0, 400), cells: cells });
   }
 
   var words = String((document.body && (document.body.innerText || document.body.textContent)) || "")
@@ -572,6 +591,12 @@ function decideAfterGate(gate, { recoverEnabled = true, proposalNumber = "" } = 
   if (!gate || !gate.blocked) return { action: "go" };
   const number = recoverEnabled ? issuedNumberOf(gate, proposalNumber) : "";
   if (number) return { action: "recover", number, marker: gate.marker };
+  // paid, waiting for Reliance's acceptance (2026-12-28): look it up on View Policy - never paid again (checkAcceptedPolicy)
+  const m = gate.marker || {};
+  const proposal = normalisePolicyNumber(m.proposalNumber);
+  if (recoverEnabled && gate.state === STATES.UNCONFIRMED && m.pendingAcceptance === true && /^R\d{6,}$/.test(proposal)) {
+    return { action: "acceptance-check", proposalNumber: proposal, marker: m, message: gate.message || "" };
+  }
   return { action: "refuse", message: gate.message || "" };
 }
 
@@ -656,6 +681,50 @@ function createIssueStore({ MongoClient, field = "walletPayment", policyId } = {
       } catch (e) {
         return { ok: false, error: (e && e.message) || String(e) };
       }
+    },
+
+    /** The note and the parts saved as issued by hand (Payment needs check -> Paid at the insurer): {found, marker, handIssued}. */
+    async readAcceptance() {
+      return withDb(MongoClient, async ({ onlinePolicy }) => {
+        const doc = await onlinePolicy.findOne({ _id: policyId }, { projection: { [field]: 1, issuedByHand: 1 } });
+        const hand = Object.entries((doc && doc.issuedByHand) || {})
+          .filter(([, v]) => v && String(v.policyNumber || "").trim())
+          .map(([k, v]) => `${k} ${String(v.policyNumber).trim()}`);
+        return { found: !!doc, marker: doc && doc[field] ? doc[field] : null, handIssued: hand };
+      });
+    },
+
+    /**
+     * Reliance accepted a policy that was paid and waiting (2026-12-28): `unconfirmed` + pendingAcceptance -> `issued` with
+     * its number. GUARDED on the note exactly as it was (same state, flag, proposal, never a number already there) and on
+     * no part saved by hand - an admin's save is never overwritten. The server is told only when this write happened: it
+     * charges the reserved money for the part ONCE (its own unique charge key). {matched, modified} or throws.
+     */
+    async acceptPending({ proposalNumber, policyNumber }) {
+      return withDb(MongoClient, async ({ onlinePolicy }) => {
+        const filter = {
+          _id: policyId,
+          [`${field}.state`]: STATES.UNCONFIRMED,
+          [`${field}.pendingAcceptance`]: true,
+          [`${field}.proposalNumber`]: proposalNumber,
+          [`${field}.policyNumber`]: { $exists: false },
+          "issuedByHand.motor.policyNumber": { $exists: false },
+          "issuedByHand.od.policyNumber": { $exists: false },
+          "issuedByHand.tp.policyNumber": { $exists: false },
+        };
+        const at = new Date();
+        const result = await onlinePolicy.updateOne(filter, {
+          $set: {
+            [`${field}.state`]: STATES.ISSUED,
+            [`${field}.policyNumber`]: policyNumber,
+            [`${field}.acceptedAt`]: at,
+            [`${field}.issuedVia`]: "acceptance-check",
+            updatedAt: at,
+          },
+        });
+        if (result.modifiedCount === 1) require("../../lib/settlePayment").settlePaymentLater(policyId);
+        return { matched: result.matchedCount, modified: result.modifiedCount };
+      });
     },
 
     /** The note as it is now: {found, marker}. */
@@ -1220,10 +1289,10 @@ async function readViewPolicy(driver) {
   return driver.executeScript(readViewPolicyInPage, IDS);
 }
 
-/** Make "Policy Number" the search option: click the list item, then the Kendo API; read the choice back each time. */
-async function chooseSearchOption(ctx, dropdown) {
+/** Make `wanted` ("Policy Number") the search option: click the list item, then the Kendo API; read the choice back each time. */
+async function chooseSearchOption(ctx, dropdown, wanted = "Policy Number") {
   const { driver, log, sleep, timing } = ctx;
-  const WANTED = "Policy Number";
+  const WANTED = wanted;
   const same = (t) => String(t || "").replace(/\s+/g, " ").trim().toLowerCase() === WANTED.toLowerCase();
   if (same(dropdown.current)) return { ok: true, via: "already" };
 
@@ -2043,6 +2112,237 @@ async function recoverIssuedPolicyPdf(o = {}) {
   };
 }
 
+/* -------------------------------------------------------------------------- */
+/* Paid, waiting for Reliance's acceptance — the check on a re-run (2026-12-28) */
+/* -------------------------------------------------------------------------- */
+
+/** A Reliance policy number: digits only (every Reliance policy issued so far has 18). Never a proposal (R...) or a transaction (C...). */
+const RELIANCE_POLICY_NUMBER_RE = /^\d{15,20}$/;
+const isProposalOption = (label) => /^proposal\s*(?:no\.?|number)$/i.test(String(label || "").replace(/\s+/g, " ").trim());
+const squash = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCase();
+
+/**
+ * The policy numbers View Policy shows on THIS proposal's own rows (a row whose text holds the proposal number): the
+ * schedule link's policyNo, a link's text, a cell's text - digits only. Pure.
+ * @returns {{ rows:number, numbers:string[] }}
+ */
+function policyNumbersForProposal(page, proposalNumber) {
+  const proposal = squash(proposalNumber);
+  const ok = (v) => {
+    const n = normalisePolicyNumber(v);
+    return RELIANCE_POLICY_NUMBER_RE.test(n) && n !== proposal ? n : "";
+  };
+  const numbers = new Set();
+  let rows = 0;
+  for (const row of (page && page.rows) || []) {
+    if (!squash(row.text).includes(proposal)) continue;
+    rows += 1;
+    for (const cell of row.cells || []) {
+      const n = ok(cell);
+      if (n) numbers.add(n);
+    }
+  }
+  for (const link of (page && page.links) || []) {
+    if (!squash(link.rowText).includes(proposal)) continue;
+    for (const n of [ok(link.text), ok(policyNumberFromHref(link.href))]) if (n) numbers.add(n);
+  }
+  return { rows, numbers: [...numbers] };
+}
+
+/**
+ * View Policy, searched by the PROPOSAL number. Reads only: opens the page, chooses the option, types, presses Search.
+ * @returns {Promise<{ok:true, rows:number, numbers:string[]}|{ok:false, reason:string, message:string}>}
+ */
+async function searchProposalOnViewPolicy(ctx) {
+  const { driver, proposalNumber, log, sleep, now, timing } = ctx;
+  const fail = (reason, message) => ({ ok: false, reason, message });
+  const opened = await openViewPolicy(ctx);
+  if (!opened.ok) return fail("menu", opened.message);
+  log(`View Policy opened (${opened.via})`);
+
+  const page = opened.page;
+  const dropdowns = (page.dropdowns || []).filter((d) => d.shown);
+  const dropdown =
+    dropdowns.find((d) => (d.items || []).some(isProposalOption)) || dropdowns.find((d) => isProposalOption(d.current));
+  if (!dropdown) {
+    return fail("search-option", `the View Policy page offers no "Proposal Number" search (${(page.dropdowns || []).length} dropdowns)`);
+  }
+  const label = isProposalOption(dropdown.current) ? String(dropdown.current).trim() : (dropdown.items || []).find(isProposalOption);
+  const chosen = await chooseSearchOption(ctx, dropdown, label);
+  if (!chosen.ok) return fail("search-option", `"${plain(label)}" could not be chosen as the search option (the dropdown shows "${plain(chosen.shows)}")`);
+  log(`search option "${label}" chosen (${chosen.via})`);
+
+  const afterChoice = await readViewPolicy(driver);
+  const boxes = (afterChoice.inputs || []).filter((i) => i.shown && i.enabled);
+  const box = boxes.find((i) => i.id === IDS.searchText) || boxes[0];
+  if (!box) return fail("search-box", "no search box is shown on the View Policy page");
+  try {
+    const el = await driver.findElement(By.css(`[data-rwi="${box.token}"]`));
+    try {
+      await el.clear();
+    } catch (e) {
+      if (cdt.isStop(e)) throw e;
+    }
+    await el.sendKeys(proposalNumber);
+    await sleep(timing.settleMs / 2);
+    const typed = await driver.executeScript("return String(arguments[0].value || '');", el);
+    if (squash(typed) !== squash(proposalNumber)) return fail("search-box", `the search box reads "${plain(typed)}" after the proposal number was typed`);
+  } catch (e) {
+    if (cdt.isStop(e)) throw e;
+    return fail("search-box", `the proposal number could not be typed into the search box (${plain((e && e.message) || e)})`);
+  }
+  try {
+    const buttons = (afterChoice.buttons || []).filter((b) => b.shown && b.enabled);
+    const button = buttons.find((b) => b.id === IDS.searchButton) || buttons[0];
+    if (!button) return fail("search-button", "the Search button was not found on the View Policy page");
+    const clicked = await clickOnce(driver, await driver.findElement(By.css(`[data-rwi="${button.token}"]`)));
+    if (!clicked.clicked) return fail("search-button", `the Search button could not be clicked (${plain(clicked.error)})`);
+  } catch (e) {
+    if (cdt.isStop(e)) throw e;
+    return fail("search-button", `Search could not be pressed (${plain((e && e.message) || e)})`);
+  }
+  log(`proposal ${proposalNumber} searched`);
+  await sleep(timing.afterClickMs);
+
+  // the proposal's own row(s); a number may come with them or not (not accepted yet)
+  const ownRows = async () => {
+    const p = await readViewPolicy(driver);
+    if (p.loading) return null;
+    const found = policyNumbersForProposal(p, proposalNumber);
+    return found.rows || found.numbers.length ? found : null;
+  };
+  let found = await cdt.poll(ownRows, { timeoutMs: Math.min(8000, timing.searchResultWaitMs), pollMs: timing.pdfPollMs * 2, now, sleep });
+  if (!found) {
+    try {
+      if (await driver.executeScript(runPolicySearchInPage)) log("Search run by the page's own function as well");
+    } catch (e) {
+      if (cdt.isStop(e)) throw e;
+    }
+    found = await cdt.poll(ownRows, { timeoutMs: timing.searchResultWaitMs, pollMs: timing.pdfPollMs * 2, now, sleep });
+  }
+  if (!found) {
+    const last = await readViewPolicy(driver).catch(() => null);
+    return fail("no-result", `View Policy listed no row for proposal ${plain(proposalNumber)}${last && last.noRecords ? " (Reliance said no records were found)" : ""}`);
+  }
+  // the rows may still be filling in: one more read, the same answer, before it counts
+  await sleep(timing.settleMs);
+  const again = await ownRows().catch(() => null);
+  if (again && again.numbers.join("|") !== found.numbers.join("|")) found = again;
+  return { ok: true, rows: found.rows, numbers: found.numbers };
+}
+
+/**
+ * A policy that was PAID and is waiting for Reliance's acceptance (note `unconfirmed` + pendingAcceptance): did Reliance
+ * accept it? Nothing here pays: no form, no Pay, no CDT, no Submit Details - only View Policy.
+ *
+ *   1. the note is read again: still unconfirmed + pendingAcceptance for this proposal, and no part saved by hand (an
+ *      admin's Paid at the insurer is final - nothing is touched);
+ *   2. View Policy, searched by the proposal number: the policy number on the proposal's own row (digits only);
+ *   3. that number is PROVED - its PDF downloads from View Policy by the number - before anything is written;
+ *   4. only then the note becomes `issued` with the number (a guarded write); the server then charges the reserved money
+ *      ONCE, and the caller finishes the policy like any issued one (recoverIssuedPolicyPdf: number, PDF, completion).
+ * Every other end throws a PaymentStepError (the form adds the screenshot); the note stays as it was, so the customer is
+ * never charged and the policy stays blocked until Reliance accepts it.
+ *
+ * @returns {Promise<{ok:true, policyNumber:string}>}
+ */
+async function checkAcceptedPolicy(o = {}) {
+  const { driver, data = {}, jobId = "", proposalNumber = "", log = () => {}, downloadDir = "", deps = {} } = o;
+  const sleep = deps.sleep || ((ms) => driver.sleep(ms));
+  const now = deps.now || Date.now;
+  const fsImpl = deps.fsImpl || fs;
+  const timing = { ...TIMING, ...(deps.timing || {}) };
+  const proposal = normalisePolicyNumber(proposalNumber);
+  const field = markerFieldFor(data);
+  const policyId = data._id || data.policyId;
+  const nothing = "Nothing was paid and nothing was charged.";
+  const stays = "The policy stays blocked so the customer is not charged twice.";
+  if (!policyId) throw new PaymentStepError(`The policy has no id on the job, so Reliance's acceptance was not checked. ${nothing}`, { code: "NO_POLICY_ID" });
+  const store = deps.store || createIssueStore({ MongoClient: deps.MongoClient, field, policyId });
+
+  // 1. the note, as it is now
+  let state;
+  try {
+    state = await store.readAcceptance();
+  } catch (e) {
+    throw new PaymentStepError(`The payment note could not be read (${plain((e && e.message) || e)}), so Reliance's acceptance was not checked. ${nothing}`, {
+      code: "NOTE_NOT_READ",
+    });
+  }
+  const m = (state && state.marker) || {};
+  if (state && state.handIssued && state.handIssued.length) {
+    throw new PaymentStepError(
+      `This policy was already saved as issued by hand (${plain(state.handIssued.join(", "))}), so nothing was checked or changed. ${nothing}`,
+      { code: "HAND_ISSUED" }
+    );
+  }
+  if (!(m.state === STATES.UNCONFIRMED && m.pendingAcceptance === true && normalisePolicyNumber(m.proposalNumber) === proposal && proposal)) {
+    throw new PaymentStepError(`The payment note changed meanwhile (state ${plain(m.state || "none")}), so Reliance's acceptance was not checked. ${nothing} Run it again.`, {
+      code: "NOTE_CHANGED",
+    });
+  }
+  const txn = m.transactionNo ? ` (transaction ${plain(m.transactionNo)})` : "";
+  log(`proposal ${proposal} was paid${txn} and was waiting for Reliance's acceptance - looking it up on View Policy; nothing is paid`);
+
+  // 2. View Policy by the proposal number
+  const ctx = { driver, data, jobId, proposalNumber: proposal, paise: 0, downloadDir, fsImpl, log, sleep, now, timing };
+  const found = await searchProposalOnViewPolicy(ctx);
+  if (!found.ok) {
+    throw new PaymentStepError(`Reliance's acceptance of proposal ${plain(proposal)} could not be checked - ${plain(found.message)}. ${nothing} ${stays}`, {
+      code: "ACCEPTANCE_NOT_CHECKED",
+    });
+  }
+  if (found.numbers.length > 1) {
+    throw new PaymentStepError(
+      `View Policy shows more than one policy number for proposal ${plain(proposal)} (${found.numbers.map(plain).join(" and ")}), so none was saved. ${nothing} ` +
+        `Check the policy at Reliance and save it with Payment needs check (Paid at the insurer).`,
+      { code: "ACCEPTANCE_CONFLICT" }
+    );
+  }
+  if (!found.numbers.length) {
+    throw new PaymentStepError(
+      `Reliance has not accepted proposal ${plain(proposal)} yet${txn} - View Policy lists it with no policy number. ${nothing} ` +
+        `${stays} Run it again later, or once Reliance accepts it save the policy with Payment needs check (Paid at the insurer).`,
+      { code: "PENDING_ACCEPTANCE" }
+    );
+  }
+  const number = found.numbers[0];
+  log(`View Policy shows policy ${number} for proposal ${proposal}`);
+
+  // 3. the number proved by its PDF, before anything is written
+  const folderThere = !!downloadDir && (fsImpl.existsSync ? fsImpl.existsSync(downloadDir) : true);
+  const pdf = folderThere
+    ? await pdfFromViewPolicyWithRetries({ ...ctx, number })
+    : { ok: false, message: "this job has no download folder to take the PDF into" };
+  if (!pdf.ok) {
+    throw new PaymentStepError(
+      `View Policy shows policy ${plain(number)} for proposal ${plain(proposal)}, but its PDF could not be downloaded yet (${plain(pdf.message)}), so nothing was saved. ` +
+        `${nothing} ${stays} Run it again in a while.`,
+      { code: "ACCEPTED_PDF_NOT_READY" }
+    );
+  }
+  log(`policy ${number} proved - its PDF downloaded (${pdf.name}, ${pdf.size} bytes)`);
+
+  // 4. the note -> issued, guarded on the note exactly as read
+  let written;
+  try {
+    written = await store.acceptPending({ proposalNumber: m.proposalNumber, policyNumber: number });
+  } catch (e) {
+    throw new PaymentStepError(
+      `Policy ${plain(number)} was found for proposal ${plain(proposal)}, but it could not be saved on the payment note (${plain((e && e.message) || e)}). ${nothing} Run it again.`,
+      { code: "NOTE_NOT_SAVED" }
+    );
+  }
+  if (!(written && written.modified === 1)) {
+    throw new PaymentStepError(
+      `Policy ${plain(number)} was found for proposal ${plain(proposal)}, but the payment note changed meanwhile, so it was not saved. ${nothing} Refresh the policy and check it.`,
+      { code: "NOTE_CHANGED" }
+    );
+  }
+  log(`note ${field} -> issued with policy ${number} (Reliance accepted it); the reserved money is charged once by the server`);
+  return { ok: true, policyNumber: number };
+}
+
 /**
  * The uploader the form hands to the issue / recovery steps: a downloaded policy PDF into the bucket — private, in the
  * Policy folder the app's own policy uploads use, nothing expires there. `s3Client` is the form's own client (the one the
@@ -2076,6 +2376,9 @@ module.exports = {
   decideAfterGate,
   issuedNumberOf,
   recoverIssuedPolicyPdf,
+  checkAcceptedPolicy,
+  policyNumbersForProposal,
+  RELIANCE_POLICY_NUMBER_RE,
   openViewPolicy,
   findViewPolicyHrefInPage,
   runPolicySearchInPage,

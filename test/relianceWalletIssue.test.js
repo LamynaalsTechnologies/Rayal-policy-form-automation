@@ -875,7 +875,10 @@ function makeWorld(o = {}) {
       ],
       inputs: [{ token: "in-3", id: "txtSearchText", name: "SearchText", value: v.box, shown: true, enabled: true }],
       buttons: [{ token: "bt-5", id: "btnViewPolicySearch", label: "Search", shown: true, enabled: true }],
-      links: v.searched ? v.results.map((r, i) => ({ token: `lk-${i}`, text: r.text, href: r.href, shown: true, inGrid: true })) : [],
+      links: v.searched
+        ? v.results.map((r, i) => ({ token: `lk-${i}`, text: r.text, href: r.href, shown: true, inGrid: true, rowText: r.rowText || "" }))
+        : [],
+      rows: v.searched ? v.rows || [] : [],
       noRecords: v.searched && v.results.length === 0,
     };
   };
@@ -982,6 +985,15 @@ function makeWorld(o = {}) {
   };
   const runSearch = () => {
     w.view.searched = true;
+    // the acceptance check searches by the PROPOSAL number: its rows (o.proposalRows) and links (o.proposalLinks)
+    if (/proposal/i.test(w.view.option)) {
+      w.proposalSearches = (w.proposalSearches || 0) + 1;
+      log(`proposal-search:${w.view.box}`);
+      w.view.rows = w.view.box === PROPOSAL ? o.proposalRows || [] : [];
+      w.view.results = w.view.box === PROPOSAL ? o.proposalLinks || [] : [];
+      return;
+    }
+    w.view.rows = [];
     const own = { text: NUMBER, href: `/Policy/GenerateSheduleEncrption?policyNumber=ENC${NUMBER}` };
     w.view.results = o.results || [own];
   };
@@ -1735,7 +1747,8 @@ test("'made live after Acceptance': paid, no policy yet — note unconfirmed + p
 
   const gate = await quiet(() => issue.checkSubmitGate({ _id: DOC_ID }, "J", { MongoClient: r.mongo.Client }));
   assert.equal(gate.blocked, true);
-  assert.equal(issue.decideAfterGate(gate, { proposalNumber: PROPOSAL }).action, "refuse");
+  // a re-run looks Reliance's acceptance up on View Policy (checkAcceptedPolicy) - it never pays again
+  assert.equal(issue.decideAfterGate(gate, { proposalNumber: PROPOSAL }).action, "acceptance-check");
   assert.match(gate.message, /^Reliance already took the CDT payment for this policy \(proposal R141026125974, CDT 6,268\.00, on .+, transaction C228122625733\)/);
   assert.match(gate.message, /will be made live after its acceptance\. This run was not started so the customer is not charged twice\./);
   assert.ok(!gate.message.includes(":"), gate.message);
@@ -2203,4 +2216,182 @@ test("Hold: every answer written after Submit Details (refused, not found, uncon
   const issued = fn.indexOf("await recordOutcome({\n    state: STATES.ISSUED");
   assert.ok(noted > 0 && noted < back && back < press && press < issued, "note -> hold back -> press -> issued");
   assert.ok(!/await store\.outcome\(/.test(fn.slice(back + 200, issued)), "no answer is written without releasing the Hold");
+});
+
+/* -------------------------------------------------------------------------- */
+/* Paid, waiting for Reliance's acceptance — the check on a re-run (2026-12-28) */
+/* -------------------------------------------------------------------------- */
+
+const TXN = "C228122625733";
+const pendingNote = (extra = {}) => ({
+  state: "unconfirmed",
+  pendingAcceptance: true,
+  transactionNo: TXN,
+  proposalNumber: PROPOSAL,
+  amountPaise: PAISE,
+  amount: "6,268.00",
+  at: new Date(2026, 11, 28, 11, 24),
+  words: `Payment Success, transaction ${TXN}. Policy will be made live after Acceptance`,
+  ...extra,
+});
+const pendingSeed = (note = pendingNote(), extra = {}) => seedPolicy({ onlinePolicy: { walletPayment: note, ...extra } });
+const acceptedRow = { text: `${PROPOSAL} A CUSTOMER ${NUMBER} ${TXN} 6,268.00`, cells: [PROPOSAL, "A CUSTOMER", NUMBER, TXN, "6,268.00"] };
+const waitingRow = { text: `${PROPOSAL} A CUSTOMER ${TXN} 6,268.00 DO KYC`, cells: [PROPOSAL, "A CUSTOMER", "", TXN, "6,268.00", "DO KYC"] };
+
+async function runAcceptance(world, o = {}) {
+  world.page = "home";
+  const mongo = makeMongo(o.seed || pendingSeed(), { order: world.order });
+  const args = {
+    driver: world.driver,
+    data: { _id: DOC_ID, policyId: OP_ID, _jobId: "job-3" },
+    jobId: "Test_3",
+    proposalNumber: PROPOSAL,
+    log: () => {},
+    downloadDir: DIR,
+    deps: { MongoClient: mongo.Client, fsImpl: world.folder.fsImpl, now: world.now, sleep: world.sleep, ...(o.deps || {}) },
+  };
+  try {
+    return { result: await quiet(() => issue.checkAcceptedPolicy(args)), mongo };
+  } catch (error) {
+    return { error, mongo };
+  }
+}
+
+test("decideAfterGate: a paid note waiting for acceptance is CHECKED (View Policy only); a plain unconfirmed still refuses", () => {
+  const gateFor = (marker) => ({ blocked: true, state: marker.state, marker, message: "refused" });
+  const d = issue.decideAfterGate(gateFor(pendingNote()), { proposalNumber: PROPOSAL });
+  assert.equal(d.action, "acceptance-check");
+  assert.equal(d.proposalNumber, PROPOSAL);
+  assert.equal(issue.decideAfterGate(gateFor(pendingNote()), { recoverEnabled: false }).action, "refuse", "the switch");
+  assert.equal(issue.decideAfterGate(gateFor(pendingNote({ pendingAcceptance: undefined }))).action, "refuse");
+  assert.equal(issue.decideAfterGate(gateFor(pendingNote({ proposalNumber: "" }))).action, "refuse");
+  assert.equal(issue.decideAfterGate(gateFor(pendingNote({ state: "submit-pressed" }))).action, "refuse");
+});
+
+test("policyNumbersForProposal: digits only, from the proposal's OWN rows - never the proposal, the transaction or another row", () => {
+  const page = {
+    rows: [acceptedRow, { text: `R999 OTHER 120122623750220000`, cells: ["R999", "OTHER", "120122623750220000"] }],
+    links: [{ text: "DO KYC", href: "#", rowText: acceptedRow.text }],
+  };
+  assert.deepEqual(issue.policyNumbersForProposal(page, PROPOSAL), { rows: 1, numbers: [NUMBER] });
+  assert.deepEqual(issue.policyNumbersForProposal({ rows: [waitingRow], links: [] }, PROPOSAL), { rows: 1, numbers: [] });
+  // a schedule link on the row counts; a link on another row does not
+  const linked = issue.policyNumbersForProposal(
+    {
+      rows: [],
+      links: [
+        { text: "View", href: `/Motor/GenerateMotorSchedule?policyNo=${NUMBER}`, rowText: waitingRow.text },
+        { text: "120122623750229999", href: "#", rowText: "R111 SOMEONE" },
+      ],
+    },
+    PROPOSAL
+  );
+  assert.deepEqual(linked, { rows: 0, numbers: [NUMBER] });
+  for (const bad of [TXN, PROPOSAL, "9876543210", "OP1760400000000", "12-28-2026"]) assert.equal(issue.RELIANCE_POLICY_NUMBER_RE.test(bad), false, bad);
+});
+
+test("acceptance check, accepted: the number is PROVED by its PDF before the note becomes issued; the amount is untouched; nothing is paid", async () => {
+  const w = makeWorld({ proposalRows: [acceptedRow] });
+  const r = await runAcceptance(w);
+  assert.ok(!r.error, r.error && r.error.message);
+  assert.equal(r.result.policyNumber, NUMBER);
+  const note = r.mongo.data.onlinePolicy[0].walletPayment;
+  assert.equal(note.state, "issued");
+  assert.equal(note.policyNumber, NUMBER);
+  assert.equal(note.issuedVia, "acceptance-check");
+  assert.equal(note.amountPaise, PAISE, "the paid amount is never changed");
+  assert.equal(note.transactionNo, TXN);
+  assert.equal(w.submitClicks, 0, "Submit Details is never pressed");
+  assert.equal(w.proposalSearches, 1);
+  // the PDF of the number came BEFORE the one write, which is the note alone
+  const o = w.order;
+  const pdfClick = indexOf(o, `result-click:${NUMBER}`);
+  const write = o.findIndex((x) => x.startsWith("db:onlinePolicy:"));
+  assert.ok(pdfClick >= 0 && write > pdfClick, o.join(" > "));
+  assert.equal(o.filter((x) => x.startsWith("db:")).length, 1, o.join(" > "));
+  assert.equal(o[write], "db:onlinePolicy:walletPayment.state,walletPayment.policyNumber,walletPayment.acceptedAt,walletPayment.issuedVia");
+  // and the policy is now a normal issued one: the gate sends it to the PDF recovery
+  const gate = await quiet(() => issue.checkSubmitGate({ _id: DOC_ID }, "J", { MongoClient: r.mongo.Client }));
+  assert.equal(issue.decideAfterGate(gate, { proposalNumber: PROPOSAL }).action, "recover");
+});
+
+test("acceptance check, not accepted yet / unsure: the note is NOT touched, nothing paid or charged, the policy stays blocked", async () => {
+  const cases = [
+    [{ proposalRows: [waitingRow] }, "PENDING_ACCEPTANCE", /^Reliance has not accepted proposal R141026125974 yet \(transaction C228122625733\) - View Policy lists it with no policy number\. Nothing was paid and nothing was charged\./],
+    [{ proposalRows: [] }, "ACCEPTANCE_NOT_CHECKED", /View Policy listed no row for proposal R141026125974/],
+    [
+      { proposalRows: [acceptedRow, { ...acceptedRow, text: `${PROPOSAL} 120122623750229999`, cells: [PROPOSAL, "120122623750229999"] }] },
+      "ACCEPTANCE_CONFLICT",
+      /more than one policy number for proposal R141026125974/,
+    ],
+    [{ proposalRows: [acceptedRow], viewDownloads: false }, "ACCEPTED_PDF_NOT_READY", /shows policy 120122623750221335 .* but its PDF could not be downloaded yet/],
+  ];
+  for (const [opts, code, pattern] of cases) {
+    const w = makeWorld(opts);
+    const r = await runAcceptance(w);
+    assert.equal(r.error && r.error.code, code, JSON.stringify(opts));
+    assert.match(r.error.message, pattern);
+    assert.match(r.error.message, /Nothing was paid and nothing was charged\./);
+    assert.ok(!r.error.message.includes(":"), r.error.message);
+    assert.deepEqual(r.mongo.data.onlinePolicy[0].walletPayment, JSON.parse(JSON.stringify(pendingNote())), code);
+    assert.equal(r.mongo.writes.length, 0, code);
+    assert.equal(w.submitClicks, 0);
+    const gate = await quiet(() => issue.checkSubmitGate({ _id: DOC_ID }, "J", { MongoClient: r.mongo.Client }));
+    assert.equal(gate.blocked, true, code);
+  }
+});
+
+test("acceptance check: a policy saved by hand (Paid at the insurer) or a note that changed is left alone - not even searched", async () => {
+  const hand = makeWorld({ proposalRows: [acceptedRow] });
+  const a = await runAcceptance(hand, { seed: pendingSeed(pendingNote(), { issuedByHand: { motor: { policyNumber: NUMBER } } }) });
+  assert.equal(a.error.code, "HAND_ISSUED");
+  assert.equal(a.mongo.writes.length, 0);
+  assert.equal(hand.gets.length + (hand.proposalSearches || 0), 0, "View Policy was not opened");
+
+  const changed = makeWorld({ proposalRows: [acceptedRow] });
+  const b = await runAcceptance(changed, { seed: pendingSeed(pendingNote({ state: "issued", policyNumber: NUMBER })) });
+  assert.equal(b.error.code, "NOTE_CHANGED");
+  assert.equal(b.mongo.writes.length, 0);
+});
+
+test("store.acceptPending is GUARDED: only unconfirmed + pendingAcceptance, the same proposal, no number, nothing saved by hand", async () => {
+  const run = async (note, extra) => {
+    const db = makeMongo(pendingSeed(note, extra));
+    const store = issue.createIssueStore({ MongoClient: db.Client, policyId: DOC_ID });
+    return { db, r: await store.acceptPending({ proposalNumber: PROPOSAL, policyNumber: NUMBER }) };
+  };
+  const ok = await run(pendingNote());
+  assert.equal(ok.r.modified, 1);
+  assert.equal(ok.db.data.onlinePolicy[0].walletPayment.state, "issued");
+  for (const [label, note, extra] of [
+    ["issued already", pendingNote({ state: "issued" })],
+    ["no flag", pendingNote({ pendingAcceptance: undefined })],
+    ["another proposal", pendingNote({ proposalNumber: "R1" })],
+    ["a number already there", pendingNote({ policyNumber: "120122623750229999" })],
+    ["saved by hand", pendingNote(), { issuedByHand: { od: { policyNumber: NUMBER } } }],
+  ]) {
+    const x = await run(note, extra);
+    assert.equal(x.r.modified, 0, label);
+    assert.notEqual(x.db.data.onlinePolicy[0].walletPayment.state === "issued" && !note.state, true);
+  }
+});
+
+test("relianceForm.js / relianceMultiForm.js: the acceptance check runs after the login, before the PDF recovery, and never reaches the form", () => {
+  const multiSrc = fs.readFileSync(path.join(__dirname, "..", "multiCompany", "common", "reliance", "relianceMultiForm.js"), "utf8");
+  for (const src of [formSrc, multiSrc]) {
+    const decide = at(src, "const decision = decideAfterGate(gate, {");
+    const toCheck = at(src, '} else if (decision.action === "acceptance-check") {', decide);
+    const toRefuse = at(src, '} else if (decision.action === "refuse") {', toCheck);
+    const motors = at(src, 'console.log("Motors menu detected!");', toRefuse);
+    const check = at(src, "const accepted = await checkAcceptedPolicy({", motors);
+    const becomes = at(src, 'issuedRecovery = { action: "recover", number: accepted.policyNumber };', check);
+    const recovery = at(src, "const recovered = await recoverIssuedPolicyPdf({", becomes);
+    const skip = at(src, "if (!issuedRecovery) {", recovery);
+    assert.ok(decide < toCheck && toCheck < toRefuse && motors < check && check < becomes && becomes < recovery && recovery < skip);
+    const body = src.slice(check, recovery);
+    assert.match(body, /postSubmissionFailed: true/);
+    assert.match(body, /captureErrorScreenshot\(driver, acceptanceErr, data, "acceptance-check"\)/);
+    assert.match(body, /return \{/);
+    assert.ok(!/payWithCdt|Submit Details|btnPaymentSubmit/.test(body));
+  }
 });
