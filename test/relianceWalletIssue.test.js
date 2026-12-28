@@ -2417,3 +2417,40 @@ test("the owner's 2026-12-28 PDF timing: one View Policy try, 30 s for the downl
   assert.equal(e.mongo.data.onlinePolicy[0].walletPayment.state, "issued");
   assert.equal(never.submitClicks, 1);
 });
+
+test("a PDF link click runs with a 5 s page-load wait and the old one comes back (live 2026-12-28: one click held 101 s)", async () => {
+  assert.equal(issue.TIMING.downloadPageLoadMs, 5000);
+  const calls = [];
+  let pageLoad = 40000;
+  const driver = {
+    manage: () => ({
+      getTimeouts: async () => ({ implicit: 20000, pageLoad, script: 30000 }),
+      setTimeouts: async (t) => {
+        calls.push(t);
+        pageLoad = t.pageLoad;
+      },
+    }),
+  };
+  let during = null;
+  const out = await issue.withShortPageLoad(driver, 5000, async () => {
+    during = pageLoad;
+    return "done";
+  });
+  assert.equal(out, "done");
+  assert.equal(during, 5000);
+  assert.equal(pageLoad, 40000);
+  assert.deepEqual(calls, [{ pageLoad: 5000 }, { pageLoad: 40000 }]);
+
+  // put back even when the click fails
+  await assert.rejects(issue.withShortPageLoad(driver, 5000, async () => { throw new Error("boom"); }), /boom/);
+  assert.equal(pageLoad, 40000);
+
+  // a driver without timeouts: the work runs unchanged
+  assert.equal(await issue.withShortPageLoad({}, 5000, async () => 7), 7);
+
+  // both download clicks are inside it
+  const src = fs.readFileSync(require.resolve("../fullPolicycompany/reliance/relianceWalletIssue"), "utf8");
+  assert.match(src, /async function pdfFromScheduleLink\(ctx\) \{\s*return withShortPageLoad\(/);
+  const view = src.slice(src.indexOf("async function pdfFromViewPolicy("));
+  assert.ok(view.indexOf("return withShortPageLoad(driver") < view.indexOf("const click = await clickOnce(driver, link);"));
+});

@@ -81,6 +81,9 @@ const TIMING = {
   // 2026-12-28 (owner): when Reliance's site gives no PDF (it kept loading, by hand as well), 30 s is the end - the run
   // says the PDF was not downloaded and frees the browser for the next job (it held one for ~7 minutes)
   pdfWaitMs: 30000,
+  // 2026-12-28 (live): Selenium's page-load wait while a PDF link is clicked - a schedule page that never finishes loading
+  // held one click 101 s; with this the click hands back in 5 s and pdfWaitMs is the real limit (withShortPageLoad)
+  downloadPageLoadMs: 5000,
   pdfPollMs: 500,
   pdfStableMs: 500, // old 1500 - Chrome renames the .crdownload only when the file is complete (checked too); speed round 4
   menuWaitMs: 10000,
@@ -1231,7 +1234,43 @@ async function scheduleLinkLook(ctx, { before, started, budgetMs }) {
   }
 }
 
+/**
+ * Run `fn` with Selenium's page-load wait cut to `ms`, then put the old one back (2026-12-28, live: EZHILARASI and
+ * SUBHASHINI). A click on a PDF link that sends the tab to Reliance's schedule page is held by Selenium until that page
+ * has loaded - Reliance's kept loading, so the ONE click took 101 s and the 30 s PDF limit only began after it. With the
+ * short wait the click hands back within `ms` and the 30 s is the real limit. Only around download clicks: nothing
+ * there pays. A driver that cannot read or set its timeouts runs `fn` unchanged.
+ */
+async function withShortPageLoad(driver, ms, fn) {
+  let saved = null;
+  try {
+    const t = await driver.manage().getTimeouts();
+    if (t && Number.isFinite(t.pageLoad) && t.pageLoad > ms) {
+      await driver.manage().setTimeouts({ pageLoad: ms });
+      saved = t.pageLoad;
+    }
+  } catch (e) {
+    if (cdt.isStop(e)) throw e;
+    saved = null;
+  }
+  try {
+    return await fn();
+  } finally {
+    if (saved != null) {
+      try {
+        await driver.manage().setTimeouts({ pageLoad: saved });
+      } catch (e) {
+        /* the run ends with this browser anyway */
+      }
+    }
+  }
+}
+
 async function pdfFromScheduleLink(ctx) {
+  return withShortPageLoad(ctx.driver, ctx.timing.downloadPageLoadMs || TIMING.downloadPageLoadMs, () => pdfFromScheduleLinkOnce(ctx));
+}
+
+async function pdfFromScheduleLinkOnce(ctx) {
   const { driver, number, downloadDir, fsImpl, log, sleep, now, timing } = ctx;
   let home = null;
   try {
@@ -1574,23 +1613,26 @@ async function pdfFromViewPolicy(ctx) {
     if (cdt.isStop(e)) throw e;
     return fail("result-link", "the policy number's link could not be found in the results");
   }
-  const click = await clickOnce(driver, link);
-  if (!click.clicked) return fail("result-link", `the policy number's link in the results could not be clicked (${plain(click.error)})`);
-  log(`policy number link in the View Policy results clicked${click.via === "script" ? " (by script)" : ""}`);
-  await sleep(timing.afterClickMs);
-  const got = await waitForDownloadedPdf({
-    dir: downloadDir,
-    before,
-    timeoutMs: timing.pdfWaitMs,
-    pollMs: timing.pdfPollMs,
-    stableMs: timing.pdfStableMs,
-    now,
-    sleep,
-    fsImpl,
+  // the click and the wait for its PDF run with a short page-load wait (withShortPageLoad: live, this one click took 101 s)
+  return withShortPageLoad(driver, timing.downloadPageLoadMs || TIMING.downloadPageLoadMs, async () => {
+    const click = await clickOnce(driver, link);
+    if (!click.clicked) return fail("result-link", `the policy number's link in the results could not be clicked (${plain(click.error)})`);
+    log(`policy number link in the View Policy results clicked${click.via === "script" ? " (by script)" : ""}`);
+    await sleep(timing.afterClickMs);
+    const got = await waitForDownloadedPdf({
+      dir: downloadDir,
+      before,
+      timeoutMs: timing.pdfWaitMs,
+      pollMs: timing.pdfPollMs,
+      stableMs: timing.pdfStableMs,
+      now,
+      sleep,
+      fsImpl,
+    });
+    if (home) await closeExtraWindows(driver, home, log);
+    if (!got.ok) return fail(got.reason, `the policy number's link in the results did not download a PDF (${plain(got.detail)})`);
+    return { ...got, via: "view-policy" };
   });
-  if (home) await closeExtraWindows(driver, home, log);
-  if (!got.ok) return fail(got.reason, `the policy number's link in the results did not download a PDF (${plain(got.detail)})`);
-  return { ...got, via: "view-policy" };
 }
 
 /**
@@ -2466,5 +2508,6 @@ module.exports = {
   pdfFromScheduleLink,
   scheduleLinkLook, // tests (speed round 4)
   pdfFromViewPolicy,
+  withShortPageLoad,
   payWithCdtAndIssue,
 };
