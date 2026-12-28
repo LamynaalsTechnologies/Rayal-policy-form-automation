@@ -1434,7 +1434,7 @@ test("View Policy: a Search click that does nothing is helped once by the page's
 
 test("View Policy right after issue gives no PDF (live 2026-12-10): it is tried again after a wait, and the PDF taken", async () => {
   const w = makeWorld({ linkDownloads: false, viewDownloadsFrom: 3 });
-  const r = await runFlow(w, { deps: { timing: { viewPolicyRetryWaitMs: 30000, pdfWaitMs: 5000 } } });
+  const r = await runFlow(w, { deps: { timing: { viewPolicyRetries: 3, viewPolicyRetryWaitMs: 30000, pdfWaitMs: 5000 } } });
   assert.ok(!r.error, r.error && r.error.message);
   assert.equal(r.result.pdf.via, "view-policy");
   assert.deepEqual(w.resultClicks, [NUMBER, NUMBER, NUMBER]);
@@ -2402,4 +2402,18 @@ test("acceptance check: the grid's whole-rupee premium matches the paise paid on
   const off = await runAcceptance(makeWorld({ proposalRows: [liveRow(NUMBER, "Active", "6268")] }), { seed: pendingSeed(pendingNote({ amountPaise: 626940 })) });
   assert.equal(off.error.code, "ACCEPTANCE_AMOUNT_MISMATCH");
   assert.equal(off.mongo.writes.length, 0);
+});
+
+test("the owner's 2026-12-28 PDF timing: one View Policy try, 30 s for the download, then PDF_MISSING - the browser is freed", async () => {
+  assert.equal(issue.TIMING.pdfWaitMs, 30000);
+  assert.equal(issue.TIMING.viewPolicyRetries, 0);
+  const never = makeWorld({ linkDownloads: false, viewDownloads: false });
+  const started = never.now();
+  const e = await runFlow(never);
+  assert.equal(e.error.code, "PDF_MISSING");
+  assert.equal(never.resultClicks.length, 1, "View Policy is tried once");
+  assert.ok(never.now() - started < 90000, `the PDF step ended in ${never.now() - started} ms`);
+  // the payment is done and recorded: a re-run fetches only the PDF
+  assert.equal(e.mongo.data.onlinePolicy[0].walletPayment.state, "issued");
+  assert.equal(never.submitClicks, 1);
 });

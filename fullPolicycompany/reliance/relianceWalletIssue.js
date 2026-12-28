@@ -78,7 +78,9 @@ const TIMING = {
   afterClickMs: 1500,
   linkWaitMs: 20000,
   schedulePageGraceMs: 2000, // the schedule page loaded and no download started this long = the link gave no PDF (speed round 4)
-  pdfWaitMs: 60000,
+  // 2026-12-28 (owner): when Reliance's site gives no PDF (it kept loading, by hand as well), 30 s is the end - the run
+  // says the PDF was not downloaded and frees the browser for the next job (it held one for ~7 minutes)
+  pdfWaitMs: 30000,
   pdfPollMs: 500,
   pdfStableMs: 500, // old 1500 - Chrome renames the .crdownload only when the file is complete (checked too); speed round 4
   menuWaitMs: 10000,
@@ -88,7 +90,9 @@ const TIMING = {
   // 2026-12-10 (live: three policies in a row): right after issue Reliance's schedule is not ready - the link and View
   // Policy open the schedule PAGE and no PDF comes; the same View Policy search a while later downloads it at once. So
   // View Policy is tried again, after a wait, before the run gives up.
-  viewPolicyRetries: 3,
+  // 2026-12-28 (owner): no more retries inside the run - a waiting run blocks the next job. One View Policy try; a PDF
+  // that is not ready is fetched by a later re-run (an issued policy re-runs to its PDF only, nothing is paid again).
+  viewPolicyRetries: 0,
   viewPolicyRetryWaitMs: 30000,
 };
 
