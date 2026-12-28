@@ -879,6 +879,7 @@ function makeWorld(o = {}) {
         ? v.results.map((r, i) => ({ token: `lk-${i}`, text: r.text, href: r.href, shown: true, inGrid: true, rowText: r.rowText || "" }))
         : [],
       rows: v.searched ? v.rows || [] : [],
+      pagerInfo: v.searched && (v.rows || []).length ? o.pagerInfo || `1 - ${v.rows.length} of ${v.rows.length} items` : "",
       noRecords: v.searched && v.results.length === 0,
     };
   };
@@ -2235,8 +2236,13 @@ const pendingNote = (extra = {}) => ({
   ...extra,
 });
 const pendingSeed = (note = pendingNote(), extra = {}) => seedPolicy({ onlinePolicy: { walletPayment: note, ...extra } });
-const acceptedRow = { text: `${PROPOSAL} A CUSTOMER ${NUMBER} ${TXN} 6,268.00`, cells: [PROPOSAL, "A CUSTOMER", NUMBER, TXN, "6,268.00"] };
-const waitingRow = { text: `${PROPOSAL} A CUSTOMER ${TXN} 6,268.00 DO KYC`, cells: [PROPOSAL, "A CUSTOMER", "", TXN, "6,268.00", "DO KYC"] };
+// the live View Policy grid of a Proposal Number search (2026-12-28, R28122625158): no proposal number on the row
+const GRID_HEADERS = ["Premium Summary", "Policy No", "Policy Holder Name", "Policy Type", "MasterPolicyNo", "Status", "SumInsured", "Premium Amount", "Risk St Date", "Risk End Date", "Policy Issue Date"];
+const liveRow = (number = NUMBER, status = "Active", premium = "6268") => {
+  const cells = ["View Summary", number, "Ms. Agila .", "IndusInd Two Wheeler Policy - Bundled", "", status, "125676", premium, "28/12/2026", "27/12/2031", "28/12/2026"];
+  return { text: cells.join(" "), cells, headers: GRID_HEADERS };
+};
+const acceptedRow = liveRow();
 
 async function runAcceptance(world, o = {}) {
   world.page = "home";
@@ -2268,25 +2274,16 @@ test("decideAfterGate: a paid note waiting for acceptance is CHECKED (View Polic
   assert.equal(issue.decideAfterGate(gateFor(pendingNote({ state: "submit-pressed" }))).action, "refuse");
 });
 
-test("policyNumbersForProposal: digits only, from the proposal's OWN rows - never the proposal, the transaction or another row", () => {
-  const page = {
-    rows: [acceptedRow, { text: `R999 OTHER 120122623750220000`, cells: ["R999", "OTHER", "120122623750220000"] }],
-    links: [{ text: "DO KYC", href: "#", rowText: acceptedRow.text }],
-  };
-  assert.deepEqual(issue.policyNumbersForProposal(page, PROPOSAL), { rows: 1, numbers: [NUMBER] });
-  assert.deepEqual(issue.policyNumbersForProposal({ rows: [waitingRow], links: [] }, PROPOSAL), { rows: 1, numbers: [] });
-  // a schedule link on the row counts; a link on another row does not
-  const linked = issue.policyNumbersForProposal(
-    {
-      rows: [],
-      links: [
-        { text: "View", href: `/Motor/GenerateMotorSchedule?policyNo=${NUMBER}`, rowText: waitingRow.text },
-        { text: "120122623750229999", href: "#", rowText: "R111 SOMEONE" },
-      ],
-    },
-    PROPOSAL
-  );
-  assert.deepEqual(linked, { rows: 0, numbers: [NUMBER] });
+test("readProposalSearchRows: Policy No / Status / Premium Amount by column title; digits only; the pager's count", () => {
+  const read = issue.readProposalSearchRows({ rows: [acceptedRow], pagerInfo: "1 - 1 of 1 items" }, PROPOSAL);
+  assert.deepEqual(read, { rows: [{ number: NUMBER, rawNumber: NUMBER, status: "Active", premiumPaise: PAISE }], total: 1 });
+  // the live row: 8065 -> 806500 paise
+  assert.equal(issue.readProposalSearchRows({ rows: [liveRow("120122623750240981", "Active", "8065")] }, "R28122625158").rows[0].premiumPaise, 806500);
+  // not a policy number in the Policy No column: no number (the proposal, a transaction, empty)
+  for (const bad of [PROPOSAL, TXN, "", "Pending"]) assert.equal(issue.readProposalSearchRows({ rows: [liveRow(bad)] }, PROPOSAL).rows[0].number, "", bad);
+  // a grid with no "Policy No" column (the KYC list) is not read at all
+  assert.deepEqual(issue.readProposalSearchRows({ rows: [{ text: "x", cells: [PROPOSAL, NUMBER], headers: ["Proposal No", "Quote"] }] }, PROPOSAL).rows, []);
+  assert.equal(issue.readProposalSearchRows({ rows: [], pagerInfo: "1 - 10 of 23 items" }, PROPOSAL).total, 23);
   for (const bad of [TXN, PROPOSAL, "9876543210", "OP1760400000000", "12-28-2026"]) assert.equal(issue.RELIANCE_POLICY_NUMBER_RE.test(bad), false, bad);
 });
 
@@ -2317,13 +2314,15 @@ test("acceptance check, accepted: the number is PROVED by its PDF before the not
 
 test("acceptance check, not accepted yet / unsure: the note is NOT touched, nothing paid or charged, the policy stays blocked", async () => {
   const cases = [
-    [{ proposalRows: [waitingRow] }, "PENDING_ACCEPTANCE", /^Reliance has not accepted proposal R141026125974 yet \(transaction C228122625733\) - View Policy lists it with no policy number\. Nothing was paid and nothing was charged\./],
+    [{ proposalRows: [liveRow("")] }, "PENDING_ACCEPTANCE", /^Reliance has not accepted proposal R141026125974 yet \(transaction C228122625733\) - View Policy lists it with no policy number\. Nothing was paid and nothing was charged\./],
     [{ proposalRows: [] }, "ACCEPTANCE_NOT_CHECKED", /View Policy listed no row for proposal R141026125974/],
-    [
-      { proposalRows: [acceptedRow, { ...acceptedRow, text: `${PROPOSAL} 120122623750229999`, cells: [PROPOSAL, "120122623750229999"] }] },
-      "ACCEPTANCE_CONFLICT",
-      /more than one policy number for proposal R141026125974/,
-    ],
+    [{ proposalRows: [{ text: "DO KYC", cells: [PROPOSAL, "DO KYC"], headers: ["Proposal No", "Action"] }] }, "ACCEPTANCE_NOT_CHECKED", /listed no row/],
+    [{ proposalRows: [acceptedRow, liveRow("120122623750229999")] }, "ACCEPTANCE_CONFLICT", /View Policy lists 2 policies for proposal R141026125974, so none was saved/],
+    [{ proposalRows: [acceptedRow], pagerInfo: "1 - 1 of 3 items" }, "ACCEPTANCE_CONFLICT", /lists 3 policies/],
+    [{ proposalRows: [liveRow(NUMBER, "Cancelled")] }, "ACCEPTANCE_NOT_ACTIVE", /with the status "Cancelled", not Active, so it was not saved/],
+    [{ proposalRows: [liveRow(NUMBER, "Active", "7000")] }, "ACCEPTANCE_AMOUNT_MISMATCH", /with the premium 7,000\.00, but Reliance took 6,268\.00 for it, so it was not saved/],
+    [{ proposalRows: [liveRow(NUMBER, "Active", "6270")] }, "ACCEPTANCE_AMOUNT_MISMATCH", /premium 6,270\.00/],
+    [{ proposalRows: [liveRow(NUMBER, "Active", "")] }, "ACCEPTANCE_AMOUNT_MISMATCH", /with the premium not shown/],
     [{ proposalRows: [acceptedRow], viewDownloads: false }, "ACCEPTED_PDF_NOT_READY", /shows policy 120122623750221335 .* but its PDF could not be downloaded yet/],
   ];
   for (const [opts, code, pattern] of cases) {
@@ -2394,4 +2393,13 @@ test("relianceForm.js / relianceMultiForm.js: the acceptance check runs after th
     assert.match(body, /return \{/);
     assert.ok(!/payWithCdt|Submit Details|btnPaymentSubmit/.test(body));
   }
+});
+
+test("acceptance check: the grid's whole-rupee premium matches the paise paid only within the same rupee", async () => {
+  const ok = await runAcceptance(makeWorld({ proposalRows: [liveRow(NUMBER, "Active", "6268")] }), { seed: pendingSeed(pendingNote({ amountPaise: 626840 })) });
+  assert.ok(!ok.error, ok.error && ok.error.message);
+  assert.equal(ok.mongo.data.onlinePolicy[0].walletPayment.amountPaise, 626840, "the paid amount is never rewritten");
+  const off = await runAcceptance(makeWorld({ proposalRows: [liveRow(NUMBER, "Active", "6268")] }), { seed: pendingSeed(pendingNote({ amountPaise: 626940 })) });
+  assert.equal(off.error.code, "ACCEPTANCE_AMOUNT_MISMATCH");
+  assert.equal(off.mongo.writes.length, 0);
 });

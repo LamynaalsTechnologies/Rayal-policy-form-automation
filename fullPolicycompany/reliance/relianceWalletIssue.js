@@ -402,7 +402,8 @@ function readViewPolicyInPage(ids) {
     });
   }
 
-  // the result rows, cell by cell (the acceptance check reads the policy number of a proposal's own row)
+  // the result rows, cell by cell, with their grid's column titles (the acceptance check reads "Policy No", "Status" and
+  // "Premium Amount" by title - live 2026-12-28: the rows of a Proposal Number search do not show the proposal number)
   out.rows = [];
   var trs = document.querySelectorAll("tbody tr");
   for (i = 0; i < trs.length && out.rows.length < 60; i++) {
@@ -410,8 +411,14 @@ function readViewPolicyInPage(ids) {
     if (!tds.length || !shown(trs[i])) continue;
     var cells = [];
     for (j = 0; j < tds.length && j < 30; j++) cells.push(text(tds[j]).slice(0, 80));
-    out.rows.push({ text: text(trs[i]).slice(0, 400), cells: cells });
+    var grid = trs[i].closest ? trs[i].closest(".k-grid") || trs[i].closest("table") : null;
+    var heads = grid ? grid.querySelectorAll("thead th") : [];
+    var headers = [];
+    for (j = 0; j < heads.length && j < 30; j++) headers.push(text(heads[j]).slice(0, 60) || String(heads[j].getAttribute("data-title") || ""));
+    out.rows.push({ text: text(trs[i]).slice(0, 400), cells: cells, headers: headers });
   }
+  var pagerInfo = document.querySelector(".k-pager-info");
+  out.pagerInfo = pagerInfo ? text(pagerInfo) : "";
 
   var words = String((document.body && (document.body.innerText || document.body.textContent)) || "")
     .replace(/\s+/g, " ")
@@ -2121,33 +2128,46 @@ const RELIANCE_POLICY_NUMBER_RE = /^\d{15,20}$/;
 const isProposalOption = (label) => /^proposal\s*(?:no\.?|number)$/i.test(String(label || "").replace(/\s+/g, " ").trim());
 const squash = (t) => String(t == null ? "" : t).replace(/\s+/g, "").toUpperCase();
 
+/** The column of a grid row whose title matches `re` (-1 when there is none). */
+const columnOf = (headers, re) => (headers || []).findIndex((h) => re.test(String(h || "").replace(/\s+/g, " ").trim()));
+const POLICY_NO_COLUMN = /^policy\s*(?:no\.?|number)$/i;
+const STATUS_COLUMN = /^status$/i;
+const PREMIUM_COLUMN = /^premium\s*amount$/i;
+
 /**
- * The policy numbers View Policy shows on THIS proposal's own rows (a row whose text holds the proposal number): the
- * schedule link's policyNo, a link's text, a cell's text - digits only. Pure.
- * @returns {{ rows:number, numbers:string[] }}
+ * The result rows of a View Policy search by Proposal Number (live 2026-12-28: "Premium Summary | Policy No | Policy
+ * Holder Name | Policy Type | MasterPolicyNo | Status | SumInsured | Premium Amount | ..." - the proposal number itself is
+ * not shown). Only rows of a grid that HAS a "Policy No" column count. Pure.
+ *
+ * @returns {{ rows: Array<{ number:string, rawNumber:string, status:string, premiumPaise:number|null }>, total:number|null }}
+ *   number: the Policy No cell when it is a Reliance policy number (digits only, never the proposal), else ""
+ *   total:  the pager's "1 - 1 of N items" N (null when there is no pager)
  */
-function policyNumbersForProposal(page, proposalNumber) {
+function readProposalSearchRows(page, proposalNumber) {
   const proposal = squash(proposalNumber);
-  const ok = (v) => {
-    const n = normalisePolicyNumber(v);
-    return RELIANCE_POLICY_NUMBER_RE.test(n) && n !== proposal ? n : "";
-  };
-  const numbers = new Set();
-  let rows = 0;
+  const rows = [];
   for (const row of (page && page.rows) || []) {
-    if (!squash(row.text).includes(proposal)) continue;
-    rows += 1;
-    for (const cell of row.cells || []) {
-      const n = ok(cell);
-      if (n) numbers.add(n);
-    }
+    const iNo = columnOf(row.headers, POLICY_NO_COLUMN);
+    if (iNo < 0) continue;
+    const cells = row.cells || [];
+    const raw = String(cells[iNo] || "").trim();
+    const n = normalisePolicyNumber(raw);
+    const iStatus = columnOf(row.headers, STATUS_COLUMN);
+    const iPremium = columnOf(row.headers, PREMIUM_COLUMN);
+    const premium = iPremium >= 0 ? parseRupees(String(cells[iPremium] || "").trim()) : null;
+    rows.push({
+      number: RELIANCE_POLICY_NUMBER_RE.test(n) && n !== proposal ? n : "",
+      rawNumber: raw,
+      status: iStatus >= 0 ? String(cells[iStatus] || "").trim() : "",
+      premiumPaise: Number.isInteger(premium) ? premium : null,
+    });
   }
-  for (const link of (page && page.links) || []) {
-    if (!squash(link.rowText).includes(proposal)) continue;
-    for (const n of [ok(link.text), ok(policyNumberFromHref(link.href))]) if (n) numbers.add(n);
-  }
-  return { rows, numbers: [...numbers] };
+  const m = String((page && page.pagerInfo) || "").match(/of\s+(\d+)\s+items?/i);
+  return { rows, total: m ? parseInt(m[1], 10) : null };
 }
+
+/** The premium a View Policy row may show for the amount Reliance took: the same rupees (the grid rounds, "8065"). */
+const PREMIUM_ROUNDING_PAISE = 100;
 
 /**
  * View Policy, searched by the PROPOSAL number. Reads only: opens the page, chooses the option, types, presses Search.
@@ -2204,13 +2224,16 @@ async function searchProposalOnViewPolicy(ctx) {
   log(`proposal ${proposalNumber} searched`);
   await sleep(timing.afterClickMs);
 
-  // the proposal's own row(s); a number may come with them or not (not accepted yet)
+  // the result rows - read only while the search box still holds THIS proposal number (the grid is that search's answer)
   const ownRows = async () => {
     const p = await readViewPolicy(driver);
     if (p.loading) return null;
-    const found = policyNumbersForProposal(p, proposalNumber);
-    return found.rows || found.numbers.length ? found : null;
+    const box = (p.inputs || []).find((i) => i.id === IDS.searchText) || (p.inputs || []).find((i) => i.shown);
+    if (!box || squash(box.value) !== squash(proposalNumber)) return null;
+    const found = readProposalSearchRows(p, proposalNumber);
+    return found.rows.length ? found : null;
   };
+  const key = (f) => JSON.stringify(f);
   let found = await cdt.poll(ownRows, { timeoutMs: Math.min(8000, timing.searchResultWaitMs), pollMs: timing.pdfPollMs * 2, now, sleep });
   if (!found) {
     try {
@@ -2224,11 +2247,14 @@ async function searchProposalOnViewPolicy(ctx) {
     const last = await readViewPolicy(driver).catch(() => null);
     return fail("no-result", `View Policy listed no row for proposal ${plain(proposalNumber)}${last && last.noRecords ? " (Reliance said no records were found)" : ""}`);
   }
-  // the rows may still be filling in: one more read, the same answer, before it counts
-  await sleep(timing.settleMs);
-  const again = await ownRows().catch(() => null);
-  if (again && again.numbers.join("|") !== found.numbers.join("|")) found = again;
-  return { ok: true, rows: found.rows, numbers: found.numbers };
+  // the rows may still be filling in: a second read must give the same answer before it counts
+  for (let tries = 0; tries < 5; tries += 1) {
+    await sleep(timing.settleMs);
+    const again = await ownRows().catch(() => null);
+    if (again && key(again) === key(found)) return { ok: true, rows: found.rows, total: found.total };
+    found = again || found;
+  }
+  return fail("unsettled", "the View Policy results kept changing while they were read");
 }
 
 /**
@@ -2237,7 +2263,9 @@ async function searchProposalOnViewPolicy(ctx) {
  *
  *   1. the note is read again: still unconfirmed + pendingAcceptance for this proposal, and no part saved by hand (an
  *      admin's Paid at the insurer is final - nothing is touched);
- *   2. View Policy, searched by the proposal number: the policy number on the proposal's own row (digits only);
+ *   2. View Policy, searched by the proposal number (the search box still holding it when the grid is read): exactly ONE
+ *      row (page and pager), its "Policy No" a Reliance number (digits only), "Status" Active, and "Premium Amount" the
+ *      amount Reliance took for this note (to the rupee) - anything else saves nothing;
  *   3. that number is PROVED - its PDF downloads from View Policy by the number - before anything is written;
  *   4. only then the note becomes `issued` with the number (a guarded write); the server then charges the reserved money
  *      ONCE, and the caller finishes the policy like any issued one (recoverIssuedPolicyPdf: number, PDF, completion).
@@ -2292,22 +2320,39 @@ async function checkAcceptedPolicy(o = {}) {
       code: "ACCEPTANCE_NOT_CHECKED",
     });
   }
-  if (found.numbers.length > 1) {
+  const byHand = "Check the policy at Reliance and save it with Payment needs check (Paid at the insurer).";
+  // exactly ONE row for this proposal - on the page and by the pager's count
+  if (found.rows.length > 1 || (found.total !== null && found.total !== 1)) {
     throw new PaymentStepError(
-      `View Policy shows more than one policy number for proposal ${plain(proposal)} (${found.numbers.map(plain).join(" and ")}), so none was saved. ${nothing} ` +
-        `Check the policy at Reliance and save it with Payment needs check (Paid at the insurer).`,
+      `View Policy lists ${Math.max(found.rows.length, found.total || 0)} policies for proposal ${plain(proposal)}, so none was saved. ${nothing} ${byHand}`,
       { code: "ACCEPTANCE_CONFLICT" }
     );
   }
-  if (!found.numbers.length) {
+  const row = found.rows[0];
+  if (!row.number) {
     throw new PaymentStepError(
-      `Reliance has not accepted proposal ${plain(proposal)} yet${txn} - View Policy lists it with no policy number. ${nothing} ` +
-        `${stays} Run it again later, or once Reliance accepts it save the policy with Payment needs check (Paid at the insurer).`,
+      `Reliance has not accepted proposal ${plain(proposal)} yet${txn} - View Policy lists it with no policy number${row.rawNumber ? ` ("${plain(row.rawNumber)}")` : ""}. ` +
+        `${nothing} ${stays} Run it again later, or once Reliance accepts it save the policy with Payment needs check (Paid at the insurer).`,
       { code: "PENDING_ACCEPTANCE" }
     );
   }
-  const number = found.numbers[0];
-  log(`View Policy shows policy ${number} for proposal ${proposal}`);
+  const number = row.number;
+  if (!/^active$/i.test(row.status)) {
+    throw new PaymentStepError(
+      `View Policy shows policy ${plain(number)} for proposal ${plain(proposal)} with the status "${plain(row.status || "none")}", not Active, so it was not saved. ` +
+        `${nothing} ${stays} ${byHand}`,
+      { code: "ACCEPTANCE_NOT_ACTIVE" }
+    );
+  }
+  // the policy's premium must be the amount Reliance took for THIS note (the grid shows whole rupees)
+  if (!Number.isInteger(m.amountPaise) || row.premiumPaise === null || Math.abs(row.premiumPaise - m.amountPaise) >= PREMIUM_ROUNDING_PAISE) {
+    throw new PaymentStepError(
+      `View Policy shows policy ${plain(number)} for proposal ${plain(proposal)} with the premium ${row.premiumPaise === null ? "not shown" : formatPaise(row.premiumPaise)}, ` +
+        `but Reliance took ${Number.isInteger(m.amountPaise) ? formatPaise(m.amountPaise) : "an unknown amount"} for it, so it was not saved. ${nothing} ${stays} ${byHand}`,
+      { code: "ACCEPTANCE_AMOUNT_MISMATCH" }
+    );
+  }
+  log(`View Policy shows policy ${number} for proposal ${proposal} - Active, premium ${formatPaise(row.premiumPaise)} matches the ${formatPaise(m.amountPaise)} paid`);
 
   // 3. the number proved by its PDF, before anything is written
   const folderThere = !!downloadDir && (fsImpl.existsSync ? fsImpl.existsSync(downloadDir) : true);
@@ -2377,7 +2422,7 @@ module.exports = {
   issuedNumberOf,
   recoverIssuedPolicyPdf,
   checkAcceptedPolicy,
-  policyNumbersForProposal,
+  readProposalSearchRows,
   RELIANCE_POLICY_NUMBER_RE,
   openViewPolicy,
   findViewPolicyHrefInPage,
