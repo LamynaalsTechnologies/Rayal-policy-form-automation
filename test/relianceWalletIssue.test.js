@@ -222,6 +222,44 @@ test("classifyIssuePage: success needs the schedule link's number, consistent wi
   assert.equal(issue.classifyIssuePage(successPageFor(OP_ID), {}).kind, "conflict");
 });
 
+test("classifyIssuePage: 'Payment Success ... made live after Acceptance' with no link = pending-acceptance, only off the payment page", () => {
+  const page = { links: [], dialogs: [], success: true, awaitingAcceptance: true, transactionNo: "C228122625733", submit: { exists: false, shown: false } };
+  assert.deepEqual(issue.classifyIssuePage(page, {}), { kind: "pending-acceptance", transactionNo: "C228122625733" });
+  // a schedule link still wins: the policy WAS issued
+  assert.equal(issue.classifyIssuePage({ ...successPageFor(NUMBER), awaitingAcceptance: true }, {}).kind, "success");
+  // the payment page itself (Submit Details still shown), a refusal seen, or no success words: not this
+  assert.equal(issue.classifyIssuePage({ ...page, submit: { exists: true, shown: true } }, {}).kind, "pending");
+  assert.equal(issue.classifyIssuePage({ ...page, dialogs: ["Insufficient CDT balance"] }, {}).kind, "pending");
+  assert.equal(issue.classifyIssuePage({ ...page, success: false }, {}).kind, "pending");
+});
+
+test("readIssuePageInPage: the live Payment Success page (2026-12-28) reads as success + awaiting acceptance + its transaction", () => {
+  const bodyText =
+    "Marine Package Liability MISC Travel Health Motor Utilities Payment Admin Last Login Date 28-12-2026 11.22.35 " +
+    "Payment Success Your Transaction No is C228122625733 Policy will be made live after Acceptance. " +
+    "We now recommend attaching customer's policy to an e-insurance account";
+  const fakeDocument = {
+    title: "IGI",
+    body: { innerText: bodyText },
+    getElementById: () => null,
+    querySelectorAll: () => [],
+  };
+  const saved = { window: global.window, document: global.document };
+  global.window = { location: { href: "https://smartzone.reliancegeneral.co.in/Payment/PaymentSuccess" }, getComputedStyle: () => ({}) };
+  global.document = fakeDocument;
+  try {
+    const out = issue.readIssuePageInPage(issue.IDS);
+    assert.equal(out.success, true);
+    assert.equal(out.awaitingAcceptance, true);
+    assert.equal(out.transactionNo, "C228122625733");
+    assert.deepEqual(out.policyNoTexts, []);
+    assert.equal(issue.classifyIssuePage(out, {}).kind, "pending-acceptance");
+  } finally {
+    global.window = saved.window;
+    global.document = saved.document;
+  }
+});
+
 test("classifyIssuePage: no link yet = pending; a refusal is only a refusal when it carries no success words", () => {
   const empty = issue.classifyIssuePage({ links: [], dialogs: [], success: false }, { alerts: [] });
   assert.equal(empty.kind, "pending");
@@ -795,6 +833,18 @@ function makeWorld(o = {}) {
         transactionNo: "TXN9981",
       };
     }
+    if (pageKind === "acceptance") {
+      // live 2026-12-28 (R28122625158): "Payment Success / Your Transaction No is C228122625733 / Policy will be made live
+      // after Acceptance." - no schedule link, no policy number
+      return {
+        ...common,
+        url: `${BASE}/Payment/PaymentSuccess`,
+        submit: { exists: false, shown: false, enabled: false },
+        success: true,
+        awaitingAcceptance: true,
+        transactionNo: "C228122625733",
+      };
+    }
     if (pageKind === "success-no-link") {
       return { ...common, url: `${BASE}/Payment/PaymentSuccess`, submit: { exists: false, shown: false, enabled: false }, success: true };
     }
@@ -838,6 +888,7 @@ function makeWorld(o = {}) {
       w.page2 = "success";
     } else if (answer === "success" || answer === "conflict" || answer === "numberMismatch") w.page = "success";
     else if (answer === "successNoLink") w.page = "success-no-link";
+    else if (answer === "acceptance") w.page = "acceptance";
     else if (answer === "login") w.page = "login";
     else if (answer === "refused") {
       w.refused = true;
@@ -1658,6 +1709,36 @@ test("success words but no policy number link; two different numbers; the login 
     assert.equal(w.submitClicks, 1);
     assert.equal(r.uploads.length, 0);
   }
+});
+
+test("'made live after Acceptance': paid, no policy yet — note unconfirmed + pendingAcceptance + transaction, re-runs blocked, nothing saved", async () => {
+  const w = makeWorld({ answer: "acceptance" });
+  const r = await runFlow(w);
+  assert.equal(r.error.code, "PENDING_ACCEPTANCE");
+  assert.match(
+    r.error.message,
+    /^Reliance took the CDT payment of 6,268\.00 for proposal R141026125974 \(transaction C228122625733\) and says the policy will be made live after its acceptance\./
+  );
+  assert.match(r.error.message, /Do not run this policy again\. Once Reliance accepts it, save the issued policy number and PDF with Payment needs check \(Paid at the insurer\)\./);
+  assert.ok(!r.error.message.includes(":"), r.error.message);
+  const note = r.mongo.data.onlinePolicy[0].walletPayment;
+  // the state the backend's money rules know: blocks, charges nothing, "Payment needs check"
+  assert.equal(note.state, "unconfirmed");
+  assert.equal(note.pendingAcceptance, true);
+  assert.equal(note.transactionNo, "C228122625733");
+  assert.equal(note.words, "Payment Success, transaction C228122625733. Policy will be made live after Acceptance");
+  assert.equal(r.mongo.data.onlinePolicy[0].policyNumber, undefined);
+  assert.equal(w.submitClicks, 1);
+  assert.equal(w.scheduleClicks, 0);
+  assert.equal(r.uploads.length, 0);
+  assert.ok(w.shots.includes("pending-acceptance"), JSON.stringify(w.shots));
+
+  const gate = await quiet(() => issue.checkSubmitGate({ _id: DOC_ID }, "J", { MongoClient: r.mongo.Client }));
+  assert.equal(gate.blocked, true);
+  assert.equal(issue.decideAfterGate(gate, { proposalNumber: PROPOSAL }).action, "refuse");
+  assert.match(gate.message, /^Reliance already took the CDT payment for this policy \(proposal R141026125974, CDT 6,268\.00, on .+, transaction C228122625733\)/);
+  assert.match(gate.message, /will be made live after its acceptance\. This run was not started so the customer is not charged twice\./);
+  assert.ok(!gate.message.includes(":"), gate.message);
 });
 
 /* -------------------------------------------------------------------------- */

@@ -284,13 +284,20 @@ function readIssuePageInPage(ids) {
   var words = String((document.body && (document.body.innerText || document.body.textContent)) || "")
     .replace(/\s+/g, " ")
     .trim();
+  // 2026-12-28 (live, R28122625158): the page's heading is "Payment Success", not "... successful"
   out.success =
-    /payment\s+(?:was\s+|is\s+|has\s+been\s+)?(?:done\s+)?successful/i.test(words) || /has\s+been\s+made\s+live/i.test(words);
+    /payment\s+(?:was\s+|is\s+|has\s+been\s+)?(?:done\s+)?successful/i.test(words) ||
+    /payment\s+success\b/i.test(words) ||
+    /has\s+been\s+made\s+live/i.test(words);
+  // "Policy will be made live after Acceptance." - Reliance took the money, the policy waits for its acceptance: no
+  // policy number and no schedule link on this page
+  out.awaitingAcceptance = /will\s+be\s+made\s+live\s+after\s+(?:the\s+)?acceptance/i.test(words);
   out.policyNoTexts = [];
   var policyRe = /Policy\s*(?:No\.?|Number)\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\/\-]{5,29})/gi;
   var m;
   while ((m = policyRe.exec(words)) && out.policyNoTexts.length < 5) out.policyNoTexts.push(m[1]);
-  var tm = words.match(/Transaction\s*(?:No\.?|Number|Id)\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\/\-]{3,39})/i);
+  // "Your Transaction No is C228122625733" (live, 2026-12-28) as well as "Transaction No: ..."
+  var tm = words.match(/Transaction\s*(?:No\.?|Number|Id)\s*(?:is\s+)?[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\/\-]{3,39})/i);
   out.transactionNo = tm ? tm[1] : "";
   out.excerpt = words.slice(0, 300);
   return out;
@@ -521,6 +528,15 @@ function gateMessage(marker = {}) {
   const proposal = marker.proposalNumber ? `proposal ${plain(marker.proposalNumber)}, ` : "";
   const amount = Number.isInteger(marker.amountPaise) ? `CDT ${formatPaise(marker.amountPaise)}, ` : "";
   const when = marker.at ? `on ${whenText(marker.at)}, ` : "";
+  if (marker.state === STATES.UNCONFIRMED && marker.pendingAcceptance) {
+    const known = `${proposal}${amount}${when}`.replace(/, $/, "");
+    const facts = [known, marker.transactionNo ? `transaction ${plain(marker.transactionNo)}` : ""].filter(Boolean).join(", ");
+    return (
+      `Reliance already took the CDT payment for this policy${facts ? ` (${facts})` : ""} and said the policy ` +
+      `will be made live after its acceptance. This run was not started so the customer is not charged twice. Once Reliance ` +
+      `accepts it, save the issued policy number and PDF with Payment needs check (Paid at the insurer).`
+    );
+  }
   const outcome =
     marker.state === STATES.ISSUED
       ? "and the policy was issued"
@@ -849,6 +865,12 @@ function classifyIssuePage(page, { alerts = [], proposalNumber = "" } = {}) {
   const words = [...(alerts || []), ...(((page && page.dialogs) || []))].filter(Boolean);
   const refusal = words.find((w) => REFUSAL_WORDS.test(w) && !SUCCESS_WORDS.test(w)) || "";
   const successWords = !!(page && page.success) || words.some((w) => SUCCESS_WORDS.test(w));
+  // "Payment Success ... Policy will be made live after Acceptance": paid, no policy yet. Only off the payment page (no
+  // Submit Details shown) and with no refusal seen - anything less stays "pending" and ends as a plain unconfirmed.
+  const onPayPage = !!(page && page.submit && page.submit.exists && page.submit.shown);
+  if (page && page.success && page.awaitingAcceptance && !onPayPage && !refusal) {
+    return { kind: "pending-acceptance", transactionNo: String(page.transactionNo || "").trim() };
+  }
   return { kind: "pending", refusal, successWords, words };
 }
 
@@ -866,6 +888,7 @@ async function awaitIssueResult(driver, { alerts = [], proposalNumber = "", time
   let last = null;
   let onLogin = 0;
   let followed = null;
+  let acceptanceSince = null; // the "made live after Acceptance" page, first seen (it must stay graceMs: a link may still come)
   for (;;) {
     // the answer may open in a window of its own — the one the press opened is the one to read
     if (handlesBefore) {
@@ -903,6 +926,18 @@ async function awaitIssueResult(driver, { alerts = [], proposalNumber = "", time
       last = page;
       const verdict = classifyIssuePage(page, { alerts: seen, proposalNumber });
       if (verdict.kind === "success" || verdict.kind === "conflict") return { ...verdict, page, alerts: seen };
+      if (verdict.kind === "pending-acceptance") {
+        if (acceptanceSince === null) {
+          acceptanceSince = now();
+          log(
+            `Reliance says "Payment Success"${verdict.transactionNo ? ` (transaction ${plain(verdict.transactionNo)})` : ""} ` +
+              `and that the policy will be made live after its acceptance`
+          );
+        }
+        if (now() - acceptanceSince >= graceMs) return { ...verdict, page, alerts: seen };
+      } else {
+        acceptanceSince = null;
+      }
       if (isLoginUrl(page.url)) {
         onLogin += 1;
         if (onLogin >= 2) return { kind: "lost-session", page, alerts: seen };
@@ -1788,6 +1823,32 @@ async function payWithCdtAndIssue(o = {}) {
       `Reliance refused the CDT payment of ${amount} for ${proposal} when Submit Details was pressed — it said "${plain(verdict.words)}". ` +
         `The payment page is still showing and no policy number appeared, so this run is marked refused and the policy can be run again.`,
       { code: "SUBMIT_REFUSED", portalText: verdict.words }
+    );
+  }
+  if (verdict.kind === "pending-acceptance") {
+    // Paid, and no policy yet. The note stays `unconfirmed` ON PURPOSE: the backend's money rules (policyCharge.js) and the
+    // View page know that state - it blocks re-runs, charges nothing and shows "Payment needs check", where an admin
+    // saves the issued policy (number + PDF) once Reliance accepts it. `pendingAcceptance` says why.
+    const txn = verdict.transactionNo ? plain(verdict.transactionNo) : "";
+    await recordOutcome({
+      state: STATES.UNCONFIRMED,
+      pendingAcceptance: true,
+      transactionNo: verdict.transactionNo || null,
+      outcomeAt: new Date(),
+      words: `Payment Success${txn ? `, transaction ${txn}` : ""}. Policy will be made live after Acceptance`,
+    });
+    if (shot) {
+      try {
+        await shot("pending-acceptance");
+      } catch (e) {
+        /* the picture is a courtesy */
+      }
+    }
+    throw new PaymentStepError(
+      `Reliance took the CDT payment of ${amount} for ${proposal}${txn ? ` (transaction ${txn})` : ""} and says the policy will be made live after its acceptance. ` +
+        `There is no policy number or PDF yet. Do not run this policy again. Once Reliance accepts it, save the issued policy number and PDF ` +
+        `with Payment needs check (Paid at the insurer).`,
+      { code: "PENDING_ACCEPTANCE", portalText: "Policy will be made live after Acceptance" }
     );
   }
   if (verdict.kind === "conflict") throw await unconfirmed(verdict.why);
