@@ -677,6 +677,9 @@ const buildFormDataFromPolicy = async (data) => {
       // Coverage options
       zeroDepreciation: data?.zeroDepreciation,
       zeroDepreciationPercentage: data?.zeroDepreciationPercentage,
+      // KSHEMA add-ons beside Nil Dep (2026-12-28)
+      returnToInvoice: data?.returnToInvoice,
+      engineProtection: data?.engineProtection,
       tppdRestrict: data?.tppdRestrict,
       paCover: data?.paCover,
       paCoverCompany: data?.paCoverCompany,

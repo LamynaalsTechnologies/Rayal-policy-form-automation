@@ -891,6 +891,12 @@ async function submitQuoteForm(driver) {
   }
 }
 
+const { wantsAnyAddon, requestedAddons } = require("./kshemaAddonsBreak");
+
+/** An add-on's switch on KSHEMA's Add-ons page, found by the name written beside it (the div right after the slider). */
+const addonSliderByName = (name) =>
+  `//div[contains(@class, "i-slider") and not(contains(@class, "i-slider-")) and following-sibling::div[contains(normalize-space(.), "${name}")]]`;
+
 const ADDON_FIELDS = [
   {
     key: "wantAddons",
@@ -901,10 +907,9 @@ const ADDON_FIELDS = [
       '//mat-radio-group[ancestor::div[contains(translate(., "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "add on")]]',
       '//mat-radio-group[.//input[@value="Yes"]]'
     ],
-    value: (data) => {
-      const zd = String(data.zeroDepreciation).toLowerCase() === "true" || data.zeroDepreciation === true;
-      return zd ? "Yes" : "No";
-    },
+    // Yes when any add-on is asked for (Nil Dep, and since 2026-12-28 Return to Invoice / Engine Protection): the list of
+    // add-ons only shows after Yes.
+    value: (data) => (wantsAnyAddon(data) ? "Yes" : "No"),
     required: true,
     settleMs: 1500,
   },
@@ -912,19 +917,31 @@ const ADDON_FIELDS = [
     key: "nilDepreciation",
     label: "Nil Depreciation",
     type: "slider",
-    selectors: [
-      '//div[contains(@class, "i-slider") and following-sibling::div[contains(text(), "Nil Depreciation")]]',
-      '//div[@data-iid="addon_cover.0.opted"]'
-    ],
-    value: (data) => {
-      const zd = String(data.zeroDepreciation).toLowerCase() === "true" || data.zeroDepreciation === true;
-      return zd; // true means turn it ON
-    },
-    required: (data) => {
-      const zd = String(data.zeroDepreciation).toLowerCase() === "true" || data.zeroDepreciation === true;
-      return zd; // only require it if zeroDepreciation is requested
-    },
-  }
+    // By its name only. The number in data-iid follows the add-ons the portal lists: on a page with CNG / LPG and the
+    // pillion covers (2026-12-28) addon_cover.0 was CNG / LPG and Nil Depreciation was addon_cover.2, so the old
+    // addon_cover.0 backup could switch on the wrong cover.
+    selectors: [addonSliderByName("Nil Depreciation")],
+    value: (data) => requestedAddons(data).nilDepreciation, // true means turn it ON
+    required: (data) => requestedAddons(data).nilDepreciation, // only require it if zeroDepreciation is requested
+  },
+  // Return to Invoice Cover / Engine Protection Cover (owner, 2026-12-28; KSHEMA Single company): the form's
+  // returnToInvoice / engineProtection. Turned on only when asked; required then, so a policy never goes on without them.
+  {
+    key: "returnToInvoice",
+    label: "Return to Invoice Cover",
+    type: "slider",
+    selectors: [addonSliderByName("Return to Invoice")],
+    value: (data) => requestedAddons(data).returnToInvoice,
+    required: (data) => requestedAddons(data).returnToInvoice,
+  },
+  {
+    key: "engineProtection",
+    label: "Engine Protection Cover",
+    type: "slider",
+    selectors: [addonSliderByName("Engine Protection")],
+    value: (data) => requestedAddons(data).engineProtection,
+    required: (data) => requestedAddons(data).engineProtection,
+  },
 ];
 
 /** Fill the Add-ons section on the next page. */

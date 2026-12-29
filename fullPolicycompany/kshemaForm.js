@@ -1255,6 +1255,28 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
     addonsResult = await fillAddonsDetails(driver, data, capture);
     throwIfHeld(driver); // a step that swallowed a Hold ends here, not in its failure report
 
+    // Return to Invoice / Engine Protection (owner, 2026-12-28): not filled yet. With KSHEMA_ADDONS_BREAK on (a local run
+    // only) the run stops here, before Save and Finalize, and the Add-ons page's HTML is saved to build them from.
+    const { addonsBreak } = require("./kshema/kshemaAddonsBreak");
+    const stopHere = await addonsBreak(driver, data, jobId);
+    if (stopHere) {
+      const breakShot = await capture("addons_break");
+      return {
+        success: false,
+        stage: "quote-addons-break",
+        retryable: false,
+        error: stopHere.error,
+        addonsPageFile: stopHere.file,
+        loggedIn: true,
+        twoWheelerOpened: true,
+        browserLeftOpen: true,
+        pageUrl: await driver.getCurrentUrl(),
+        screenshotUrl: breakShot && breakShot.screenshotUrl,
+        screenshotKey: breakShot && breakShot.screenshotKey,
+        _jobBrowser: jobBrowser,
+      };
+    }
+
     if (!addonsResult.ok) {
       const addonsShot =
         addonsResult.screenshots[0] ||
