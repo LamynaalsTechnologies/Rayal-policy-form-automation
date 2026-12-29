@@ -71,6 +71,8 @@ const {
 } = require("../../../fullPolicycompany/reliance/relianceCoverDetails");
 const { fillAppointeeIfMinor } = require("../../../fullPolicycompany/reliance/relianceAppointee");
 const ownerPa = require("../../../fullPolicycompany/reliance/relianceOwnerPa"); // the PA box, its licence question, Tenure and Sum Insured
+// Return To Invoice / Engine Protector, ticked by name with the policy's rate (owner, 2026-12-29)
+const { applyRelianceAddons } = require("../../../fullPolicycompany/reliance/relianceAddons"); // [MC] 1
 // Get Coverage Details is fired four ways, so Reliance answers four times, in any order, and every answer redraws
 // the cover table and re-ticks PA to Owner Driver. Wait for the last answer; check PA is really off.
 const {
@@ -2442,6 +2444,14 @@ async function fillRelianceMultiForm( // [MC] 6
           console.log("Could not set TPPD limit:", err.message);
         }
 
+        // Return To Invoice / Engine Protector (owner, 2026-12-29): above Nil Depreciation on Reliance's Add-On Covers.
+        // Ticked when the policy asks, its rate typed and read back; a missing add-on or another rate stops the run
+        // here (nothing saved, nothing paid). Not asked = not touched (reliance/relianceAddons.js).
+        {
+          const addonsSet = await applyRelianceAddons(driver, data);
+          if (!addonsSet.ok) throw new Error(addonsSet.error);
+        }
+
         // Ensure Zero Depreciation is checked when enabled in data
         try {
           if (data.zeroDepreciation === true || data.zeroDepreciation === "true") {
@@ -2490,6 +2500,11 @@ async function fillRelianceMultiForm( // [MC] 6
         } catch (err) {
           console.log("Could not toggle Zero Depreciation checkbox or set percentage:", err.message);
         }
+
+        // Owner's break (2026-12-29): stop inside the cover details - PA, Helmet, TPPD and Zero Depreciation done - so
+        // the add-ons (Return to Invoice, Engine Protection) can be looked at on the portal by eye.
+        // Does nothing unless .env has BREAKER_ENABLED=true and BREAKER_STOP_AT includes "stopthis-cover".
+        Breaker.checkpoint("stopthis-cover");
 
         // [MC] 12: Reliance OD only. The customer's existing third party policy (plan steps 23-26): the panel is opened only if it is collapsed, then
         // the number, the insurer and the two dates. The full flow has nothing here; the OD run goes on from it to the end — financier, address,
@@ -3163,6 +3178,13 @@ async function fillRelianceMultiForm( // [MC] 6
           const paOff = await ensureOwnerDriverPaOff(driver);
           if (!paOff.ok) throw new Error(ownerDriverPaStillOnMessage(paOff));
           if (paOff.redone > 0) console.log(`PA to Owner Driver had to be switched off again (${paOff.redone}x).`);
+        }
+
+        // Last look at the add-ons (owner, 2026-12-29): the steps above can redraw the cover table, which can untick
+        // Return To Invoice / Engine Protector or put Reliance's rate back (ticks / types again only if so).
+        {
+          const addonsAgain = await applyRelianceAddons(driver, data);
+          if (!addonsAgain.ok) throw new Error(addonsAgain.error);
         }
 
         // [MC] 5: the filled form, before the premium is calculated and anything is saved (no-op unless the Breaker is on)

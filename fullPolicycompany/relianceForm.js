@@ -70,6 +70,8 @@ const {
 } = require("./reliance/relianceCoverDetails");
 const { fillAppointeeIfMinor } = require("./reliance/relianceAppointee");
 const ownerPa = require("./reliance/relianceOwnerPa"); // the PA box, its licence question, Tenure and Sum Insured
+// Return To Invoice / Engine Protector, ticked by name with the policy's rate (owner, 2026-12-29)
+const { applyRelianceAddons } = require("./reliance/relianceAddons");
 // Get Coverage Details is fired four ways, so Reliance answers four times, in any order, and every answer redraws
 // the cover table and re-ticks PA to Owner Driver. Wait for the last answer; check PA is really off.
 const {
@@ -2400,6 +2402,14 @@ async function fillRelianceForm(
           console.log("Could not set TPPD limit:", err.message);
         }
 
+        // Return To Invoice / Engine Protector (owner, 2026-12-29): above Nil Depreciation on Reliance's Add-On Covers.
+        // Ticked when the policy asks, its rate typed and read back; a missing add-on or another rate stops the run
+        // here (nothing saved, nothing paid). Not asked = not touched (reliance/relianceAddons.js).
+        {
+          const addonsSet = await applyRelianceAddons(driver, data);
+          if (!addonsSet.ok) throw new Error(addonsSet.error);
+        }
+
         // Ensure Zero Depreciation is checked when enabled in data
         try {
           if (data.zeroDepreciation === true || data.zeroDepreciation === "true") {
@@ -2448,6 +2458,11 @@ async function fillRelianceForm(
         } catch (err) {
           console.log("Could not toggle Zero Depreciation checkbox or set percentage:", err.message);
         }
+
+        // Owner's break (2026-12-29): stop inside the cover details - PA, Helmet, TPPD and Zero Depreciation done - so
+        // the add-ons (Return to Invoice, Engine Protection) can be looked at on the portal by eye.
+        // Does nothing unless .env has BREAKER_ENABLED=true and BREAKER_STOP_AT includes "stopthis-cover".
+        Breaker.checkpoint("stopthis-cover");
 
         // IDV was already set before "Get Coverage Details" - skipping duplicate set
         console.log("Skipping duplicate IDV set (already set before Get Coverage Details)");
@@ -3109,6 +3124,13 @@ async function fillRelianceForm(
           const paOff = await ensureOwnerDriverPaOff(driver);
           if (!paOff.ok) throw new Error(ownerDriverPaStillOnMessage(paOff));
           if (paOff.redone > 0) console.log(`PA to Owner Driver had to be switched off again (${paOff.redone}x).`);
+        }
+
+        // Last look at the add-ons (owner, 2026-12-29): the steps above can redraw the cover table, which can untick
+        // Return To Invoice / Engine Protector or put Reliance's rate back (ticks / types again only if so).
+        {
+          const addonsAgain = await applyRelianceAddons(driver, data);
+          if (!addonsAgain.ok) throw new Error(addonsAgain.error);
         }
 
         console.log("Clicking 'Calculate Premium' button...");
