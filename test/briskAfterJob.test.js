@@ -12,7 +12,7 @@ const callLog = require("../lib/briskCallLog");
 const { runBriskPart } = require("../lib/briskPartRunner");
 
 const POLICY_ID = "6b17df8f1fede1370a260a01";
-const JOB_ID = "6b17df8f1fede1370a260b01";
+const JOB_ID = "6b17df8f1fede1370a260b01"; 
 const kshemaWalletJob = (formData = {}, extra = {}) => ({
   _id: JOB_ID,
   captchaId: POLICY_ID,

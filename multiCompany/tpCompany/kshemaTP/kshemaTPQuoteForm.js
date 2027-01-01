@@ -404,6 +404,15 @@ const VEHICLE_FIELD_DEFS = [
     required: true,
   },
   {
+    key: "manufacturingYear",
+    label: "Manufacturing Year",
+    type: "select",
+    selectors: byIid("year_of_manufacturing_mmv", "mat-select"),
+    value: () => String(new Date().getFullYear()),
+    required: true,
+    fuzzy: false,
+  },
+  {
     key: "variant",
     label: "Variant",
     type: "select",
@@ -535,6 +544,7 @@ const VEHICLE_FIELD_ORDER = [
   "variant",
   "engineNumber",
   "chassisNumber",
+  "manufacturingYear",
   "invoiceDate",
   "rtoLocation",
   // [TP] 3: "productType" is chosen by tpProduct.js, right here (between rtoLocation and idv), see fillVehicleDetails

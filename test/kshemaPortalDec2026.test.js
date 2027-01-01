@@ -33,6 +33,20 @@ for (const [name, form] of Object.entries(FORMS)) {
     assert.deepEqual(year.selectors, PA_YEAR_SELECTORS);
     for (const s of year.selectors) assert.match(s, /cpa[_ ]tenure/);
   });
+
+  test(`${name}: vehicle Manufacturing Year selects the current year after chassis number`, () => {
+    const year = form.VEHICLE_FIELDS.find((f) => f.key === "manufacturingYear");
+    const chassisAt = form.VEHICLE_FIELDS.findIndex((f) => f.key === "chassisNumber");
+    const yearAt = form.VEHICLE_FIELDS.findIndex((f) => f.key === "manufacturingYear");
+    const invoiceAt = form.VEHICLE_FIELDS.findIndex((f) => f.key === "invoiceDate");
+
+    assert.equal(year.type, "select");
+    assert.deepEqual(year.selectors[0], 'mat-select[data-iid="year_of_manufacturing_mmv"]');
+    assert.equal(year.value({}), String(new Date().getFullYear()));
+    assert.equal(year.fuzzy, false, "the year option must match exactly");
+    assert.equal(year.required, true);
+    assert.ok(chassisAt < yearAt && yearAt < invoiceAt, "select year after chassis and before invoice date");
+  });
 }
 
 test("a PA year KSHEMA does not offer: a stop with both numbers and no colon", () => {
