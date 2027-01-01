@@ -1681,6 +1681,44 @@ async function readKycError(driver) {
   return null;
 }
 
+const isCkycUnavailableText = (text) =>
+  /ckyc number search is temporarily unavailable/i.test(String(text || ""));
+
+async function ckycUnavailableHere(driver) {
+  try {
+    const text = await driver.executeScript(
+      "return document.body ? (document.body.innerText || document.body.textContent || '') : '';"
+    );
+    return isCkycUnavailableText(text);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function isCkycSearchUnavailable(driver) {
+  if (await ckycUnavailableHere(driver)) return true;
+
+  let frames = [];
+  try {
+    frames = await driver.findElements(By.css("iframe"));
+  } catch (e) {
+    return false;
+  }
+  for (const frame of frames) {
+    try {
+      await driver.switchTo().frame(frame);
+      const found = await ckycUnavailableHere(driver);
+      await driver.switchTo().defaultContent();
+      if (found) return true;
+    } catch (e) {
+      try {
+        await driver.switchTo().defaultContent();
+      } catch (e2) { }
+    }
+  }
+  return false;
+}
+
 /**
  * Watch for up to `timeoutMs` to see whether the KYC was refused, across EVERY
  * open tab.
@@ -1850,6 +1888,8 @@ async function fillKYCDetails(driver, data, capture = null) {
         try {
           const result = await driver.wait(
             async () => {
+              if (await isCkycSearchUnavailable(driver)) return { type: "directUpload" };
+
               const continueBtns = await driver.findElements(By.xpath('//button[translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")="continue"]'));
               if (continueBtns.length > 0) return { type: 'continue', element: continueBtns[0] };
               
@@ -1862,7 +1902,49 @@ async function fillKYCDetails(driver, data, capture = null) {
             "Neither Aadhaar nor Continue button found"
           );
           
-          if (result.type === 'continue') {
+          if (result.type === "directUpload") {
+            const documentField = ["aadharCard", "panCard"].find((field) => {
+              const card = data && data[field];
+              return card && (card.key || card.presignedUrl || card.location);
+            });
+            if (!documentField) {
+              return {
+                ok: false,
+                kycUrl,
+                proposalUrl,
+                stayedOnKycPage: true,
+                error:
+                  "CKYC number search is temporarily unavailable and no Aadhaar or PAN file is saved on the policy. " +
+                  "Upload one of those documents to the policy and run it again.",
+              };
+            }
+
+            const documentType = documentField === "panCard" ? "PAN" : "Aadhaar";
+            log(`   ⚠️ CKYC search is unavailable — uploading the policy's ${documentType} directly.`);
+            const uploadResult = await require("../../../fullPolicycompany/kshema/kshemaKycDocument").uploadKycDocument(driver, data, data._jobId || data._jobIdentifier || `kshema_${Date.now()}`, {
+              readKycError,
+              documentField,
+              documentType,
+              directUpload: true,
+            });
+            if (!uploadResult.ok) {
+              let refusedUrl = kycUrl;
+              try {
+                refusedUrl = await driver.getCurrentUrl();
+              } catch (e) { }
+              return {
+                ok: false,
+                kycUrl: refusedUrl || kycUrl,
+                proposalUrl,
+                stayedOnKycPage: true,
+                kycStatus: uploadResult.kycStatus || null,
+                retryable: uploadResult.retryable === true,
+                error: uploadResult.error || `KSHEMA did not accept the uploaded ${documentType} document.`,
+              };
+            }
+            kycCompleted = true;
+            kycSettled = uploadResult.settled === true;
+          } else if (result.type === 'continue') {
             log("   ✅ KYC is already complete, clicking Continue...");
             await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", result.element);
             await clickElement(driver, result.element, "KYC Continue Button");
@@ -2044,6 +2126,7 @@ module.exports = {
   fillKYCDetails,
   recoverKycWithDocumentUpload,
   waitForKycRefusal, // tests (speed round 4)
+  isCkycUnavailableText,
   proceedToPayment,
   CUSTOMER_FIELDS,
   VEHICLE_FIELDS,

@@ -204,46 +204,47 @@ function downloadToFile(url, destPath, { timeoutMs = DOWNLOAD_TIMEOUT_MS, maxByt
   });
 }
 
-/** The sentence the operator reads when the Aadhaar could not be fetched as a document. */
-function documentMessage({ inspected = {}, status = 200, fileName = "", fresh = false } = {}) {
+/** The sentence the operator reads when a KYC document could not be fetched. */
+function documentMessage({ documentLabel = "Aadhaar", inspected = {}, status = 200, fileName = "", fresh = false } = {}) {
   const name = fileName ? ` (${plain(fileName)})` : "";
   const tail =
-    "Nothing was uploaded to KSHEMA. Run the policy again, and if it keeps happening check the Aadhaar file saved on the policy.";
+    `Nothing was uploaded to KSHEMA. Run the policy again, and if it keeps happening check the ${documentLabel} file saved on the policy.`;
   if (inspected.s3) {
     return (
-      `The Aadhaar document${name} could not be downloaded from storage - S3 answered ` +
+      `The ${documentLabel} document${name} could not be downloaded from storage - S3 answered ` +
       `"${plain(inspected.s3.code)}${inspected.s3.message ? " - " + plain(inspected.s3.message) : ""}" instead of the file` +
       `${fresh ? " even with a fresh link" : ""}. ${tail}`
     );
   }
   if (status < 200 || status >= 300) {
-    return `The Aadhaar document${name} could not be downloaded from storage - it answered HTTP ${status} instead of the file. ${tail}`;
+    return `The ${documentLabel} document${name} could not be downloaded from storage - it answered HTTP ${status} instead of the file. ${tail}`;
   }
   if (inspected.kind === "empty") {
-    return `The Aadhaar document${name} downloaded from storage is empty. ${tail}`;
+    return `The ${documentLabel} document${name} downloaded from storage is empty. ${tail}`;
   }
   return (
-    `The Aadhaar document${name} downloaded from storage is not a picture or a PDF ` +
+    `The ${documentLabel} document${name} downloaded from storage is not a picture or a PDF ` +
     `(it is ${plain(inspected.kind)} data, ${inspected.size} bytes). ${tail}`
   );
 }
 
 /**
- * Fetch the policy's Aadhaar as a real document on disk, or refuse it.
+ * Fetch one of the policy's KYC documents as a real document on disk, or refuse it.
  *
  * @param {Object} args
- * @param {Object} args.aadharCard  the policy's { key, presignedUrl, location, fileName }
+ * @param {Object} args.document    the policy's { key, presignedUrl, location, fileName }
+ * @param {string} [args.documentLabel]
  * @param {string} [args.jobId]
  * @param {Object} [args.deps]      test seam: { mintLink(key), download(url, dest), inspect(file), tempDir }
  * @returns {Promise<{filePath, fileName, kind, size, extension, source, fresh, status}>}
  * @throws {KshemaDocumentError}
  */
-async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) {
+async function fetchKycDocument({ document, documentLabel = "Aadhaar", jobId = "", deps = {} } = {}) {
   const mintLink = deps.mintLink || ((key) => require("../../s3Uploader").getPresignedUrl(key));
   const download = deps.download || downloadToFile;
   const inspect = deps.inspect || inspectDocumentFile;
   const tempDir = deps.tempDir || TEMP_DIR;
-  const card = aadharCard || {};
+  const card = document || {};
 
   // 1. The link. The stored one lives five minutes; a fresh one is minted from
   //    the S3 key right now. The stored link and `location` are only fallbacks.
@@ -254,7 +255,7 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
       url = await mintLink(card.key);
       if (url) source = "fresh";
     } catch (e) {
-      warn(`   Could not mint a fresh download link for the Aadhaar (${plain(e.message)}) - trying the stored one`);
+      warn(`   Could not mint a fresh download link for the ${documentLabel} (${plain(e.message)}) - trying the stored one`);
     }
   }
   if (!url && card.presignedUrl) {
@@ -266,14 +267,15 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
     source = "location";
   }
   if (!url) {
-    throw new KshemaDocumentError("No Aadhaar card image is on file for this policy. Nothing was uploaded to KSHEMA.");
+    throw new KshemaDocumentError(`No ${documentLabel} card image is on file for this policy. Nothing was uploaded to KSHEMA.`);
   }
-  log(`   🔗 Aadhaar download link: ${source === "fresh" ? "fresh (minted now)" : `the stored one (${source})`}`);
+  log(`   🔗 ${documentLabel} download link: ${source === "fresh" ? "fresh (minted now)" : `the stored one (${source})`}`);
 
   // 2. Download to a ".part" file; it is named for what it really is afterwards.
   fs.mkdirSync(tempDir, { recursive: true });
   const stamp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  const partPath = path.join(tempDir, `aadhaar_${stamp}.part`);
+  const prefix = documentLabel.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const partPath = path.join(tempDir, `${prefix}_${stamp}.part`);
   // Synchronous: a refused download must leave nothing behind by the time the caller hears about it.
   const discardPart = () => {
     try {
@@ -289,7 +291,7 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
   } catch (e) {
     discardPart();
     throw new KshemaDocumentError(
-      `The Aadhaar document could not be downloaded from storage - ${plain(e && e.message)}. ` +
+      `The ${documentLabel} document could not be downloaded from storage - ${plain(e && e.message)}. ` +
         "Nothing was uploaded to KSHEMA. Run the policy again.",
       { transient: !!(e && e.transient) }
     );
@@ -301,15 +303,15 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
     inspected = inspect(partPath);
   } catch (e) {
     discardPart();
-    throw new KshemaDocumentError(`The Aadhaar document could not be checked after downloading - ${plain(e && e.message)}.`);
+    throw new KshemaDocumentError(`The ${documentLabel} document could not be checked after downloading - ${plain(e && e.message)}.`);
   }
-  log(`   🔎 Downloaded Aadhaar: HTTP ${got.status}, ${inspected.kind}, ${inspected.size} bytes`);
+  log(`   🔎 Downloaded ${documentLabel}: HTTP ${got.status}, ${inspected.kind}, ${inspected.size} bytes`);
 
   const httpOk = got.status >= 200 && got.status < 300;
   if (!inspected.ok || !httpOk) {
     discardPart();
     throw new KshemaDocumentError(
-      documentMessage({ inspected, status: got.status, fileName: card.fileName, fresh: source === "fresh" }),
+      documentMessage({ documentLabel, inspected, status: got.status, fileName: card.fileName, fresh: source === "fresh" }),
       { s3: inspected.s3 || null, kind: inspected.kind, status: got.status }
     );
   }
@@ -317,12 +319,12 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
   // 4. Give it the extension it really has (a PDF saved as .jpg is a mismatch the portal can refuse).
   const extension =
     inspected.extension || nameExtension(card.fileName) || extensionOfContentType(got.contentType) || ".jpg";
-  const filePath = path.join(tempDir, `aadhaar_${stamp}${extension}`);
+  const filePath = path.join(tempDir, `${prefix}_${stamp}${extension}`);
   try {
     fs.renameSync(partPath, filePath);
   } catch (e) {
     discardPart();
-    throw new KshemaDocumentError(`The Aadhaar document could not be saved for upload - ${plain(e.message)}.`);
+    throw new KshemaDocumentError(`The ${documentLabel} document could not be saved for upload - ${plain(e.message)}.`);
   }
 
   return {
@@ -335,6 +337,10 @@ async function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) 
     fresh: source === "fresh",
     status: got.status,
   };
+}
+
+function fetchAadhaarDocument({ aadharCard, jobId = "", deps = {} } = {}) {
+  return fetchKycDocument({ document: aadharCard, documentLabel: "Aadhaar", jobId, deps });
 }
 
 /**
@@ -360,7 +366,7 @@ const lower = (text) =>
 const buttonWithText = (text) => By.xpath(`//button[contains(${lower(".")}, "${text}")]`);
 
 /**
- * The file input to use: a live one near upload / Aadhaar wording, else the first.
+ * The file input to use: a live one near upload / document wording, else the first.
  * Runs in the page (selenium serialises the source).
  */
 const PICK_FILE_INPUT_IN_PAGE = `
@@ -404,10 +410,11 @@ const sameText = (a, b) =>
   String(a || "").replace(/\s+/g, " ").trim().toLowerCase() === String(b || "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
- * Upload the policy's Aadhaar on the KYC page ("Try with different document").
+ * Upload a policy KYC document, either directly from the CKYC-unavailable page
+ * or through the "Try with different document" recovery route.
  *
  *   fetch + check the document (before the portal is touched)
- *   -> Try with different document -> Aadhaar card selected
+ *   -> (optionally) Try with different document -> matching document type selected
  *   -> attach, read back what the input holds
  *   -> Submit for Verification
  *   -> watch for the review screen AND for the portal's own refusal
@@ -422,19 +429,27 @@ const sameText = (a, b) =>
  * @param {Object} [opts.deps]            test seam: fetchDocument, sleep
  * @returns {Promise<{ok:boolean, retryable?:boolean, kycStatus?:string, error?:string}>}
  */
-async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
+async function uploadKycDocument(driver, data, jobId, opts = {}) {
   const { clickElement } = require("./kshemaFields");
-  const { readKycError = async () => null, deps = {} } = opts;
-  const fetchDocument = deps.fetchDocument || fetchAadhaarDocument;
+  const {
+    readKycError = async () => null,
+    deps = {},
+    documentField = "aadharCard",
+    documentType = "Aadhaar",
+    directUpload = false,
+  } = opts;
+  const documentLabel = documentType === "PAN" ? "PAN" : "Aadhaar";
+  const fetchDocument = deps.fetchDocument || fetchKycDocument;
   const sleep = deps.sleep || ((ms) => driver.sleep(ms));
 
   let doc = null;
   try {
     // 1. The document first. A refused / unreadable document is reported here,
     //    with S3's own words, before the portal is touched at all.
-    log("   📥 Fetching the policy's Aadhaar card image...");
+    log(`   📥 Fetching the policy's ${documentLabel} card image...`);
     try {
-      doc = await fetchDocument({ aadharCard: data && data.aadharCard, jobId });
+      const card = data && data[documentField];
+      doc = await fetchDocument({ document: card, [documentField]: card, documentLabel, jobId });
     } catch (e) {
       if (e instanceof KshemaDocumentError) {
         warn(`   ✗ ${e.message}`);
@@ -443,36 +458,40 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
       throw e;
     }
 
-    // 2. Try with different document
-    log("   🔁 Attempting recovery: Try with different document...");
-    const tryDifferentBtn = await driver.wait(
-      async () => {
-        const els = await driver.findElements(buttonWithText("try with different document"));
-        return els.length > 0 ? els[0] : null;
-      },
-      8000,
-      '"Try with different document" button not found'
-    );
-    await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", tryDifferentBtn);
-    await clickElement(driver, tryDifferentBtn, "Try with different document");
-    await sleep(1500);
+    if (directUpload) {
+      log(`   🔁 CKYC search is unavailable — starting the ${documentLabel} upload directly...`);
+    } else {
+      // 2. Try with different document
+      log("   🔁 Attempting recovery: Try with different document...");
+      const tryDifferentBtn = await driver.wait(
+        async () => {
+          const els = await driver.findElements(buttonWithText("try with different document"));
+          return els.length > 0 ? els[0] : null;
+        },
+        8000,
+        '"Try with different document" button not found'
+      );
+      await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", tryDifferentBtn);
+      await clickElement(driver, tryDifferentBtn, "Try with different document");
+      await sleep(1500);
+    }
 
-    // 3. The document type reads "Aadhaar card" by default; touch it only if it does not.
+    // 3. Keep the upload type aligned with the document selected from the policy.
     try {
       const trigger = await driver.findElements(By.css('[role="combobox"][data-slot="select-trigger"]'));
       if (trigger.length > 0) {
         const currentText = ((await trigger[0].getText()) || "").trim().toLowerCase();
-        if (!currentText.includes("aadhaar")) {
+        if (!currentText.includes(documentLabel.toLowerCase())) {
           await clickElement(driver, trigger[0], "Document type selector");
           await sleep(500);
           const options = await driver.findElements(
-            By.xpath(`//*[@role="option"][contains(${lower(".")}, "aadhaar")]`)
+            By.xpath(`//*[@role="option"][contains(${lower(".")}, "${documentLabel.toLowerCase()}")]`)
           );
           if (options.length > 0) {
-            await clickElement(driver, options[0], "Aadhaar card option");
+            await clickElement(driver, options[0], `${documentLabel} card option`);
             await sleep(500);
           } else {
-            warn("   ⚠️ Document type dropdown opened but no Aadhaar option was found - leaving as is.");
+            warn(`   ⚠️ Document type dropdown opened but no ${documentLabel} option was found - leaving as is.`);
           }
         }
       }
@@ -501,14 +520,14 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
         return els.length > 0 ? els[0] : null;
       },
       8000,
-      "Aadhaar upload <input type=file> not found"
+      `${documentLabel} upload <input type=file> not found`
     );
     await driver.executeScript(
       "arguments[0].style.display='block'; arguments[0].style.opacity='1'; arguments[0].style.visibility='visible';",
       fileInput
     );
     await fileInput.sendKeys(doc.filePath);
-    log(`   ✓ Attached Aadhaar image: ${doc.fileName} (${doc.kind}, ${doc.size} bytes)`);
+    log(`   ✓ Attached ${documentLabel} image: ${doc.fileName} (${doc.kind}, ${doc.size} bytes)`);
 
     // Read back what the browser took — proof in the log that the file went in.
     let held = null;
@@ -565,7 +584,7 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
           kycStatus: refusal,
           error:
             `The KSHEMA KYC page refused the uploaded document - it said "${plain(refusal)}". ` +
-            "Check the customer's Aadhaar card image on the policy.",
+            `Check the customer's ${documentLabel} card image on the policy.`,
         };
       }
       if (Date.now() >= enabledDeadline) break;
@@ -576,9 +595,9 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
         ok: false,
         retryable: false,
         error:
-          "The KSHEMA KYC page did not make Submit for Verification available after the Aadhaar was attached " +
+          `The KSHEMA KYC page did not make Submit for Verification available after the ${documentLabel} was attached ` +
           `(waited ${Math.round(SUBMIT_ENABLED_WAIT_MS / 1000)} s and it gave no message). ` +
-          "Check the customer's Aadhaar card image on the policy.",
+          `Check the customer's ${documentLabel} card image on the policy.`,
       };
     }
     await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", submitBtn);
@@ -604,7 +623,7 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
           kycStatus: refusal,
           error:
             `The KSHEMA KYC page refused the uploaded document - it said "${plain(refusal)}". ` +
-            "Check the customer's Aadhaar card image on the policy.",
+            `Check the customer's ${documentLabel} card image on the policy.`,
         };
       }
       await sleep(POLL_MS);
@@ -615,7 +634,7 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
         retryable: false,
         error:
           `The KSHEMA KYC page did not show its review screen within ${Math.round(REVIEW_WAIT_MS / 1000)} s ` +
-          "of the Aadhaar being uploaded and gave no message. Check the customer's Aadhaar card image on the policy.",
+          `of the ${documentLabel} being uploaded and gave no message. Check the customer's ${documentLabel} card image on the policy.`,
       };
     }
     await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", verifyBtn);
@@ -635,7 +654,7 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
           kycStatus: freshError,
           error:
             `The KSHEMA KYC page refused the re-uploaded document - it said "${plain(freshError)}". ` +
-            "Check the customer's Aadhaar card image on the policy.",
+            `Check the customer's ${documentLabel} card image on the policy.`,
         };
       }
       const stillOnReview = await driver.findElements(buttonWithText("details are correct"));
@@ -666,7 +685,7 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
       ok: false,
       retryable: true,
       error:
-        "The KSHEMA KYC verification did not resolve within 20 seconds after re-uploading the Aadhaar card. The job will be retried.",
+        `The KSHEMA KYC verification did not resolve within 20 seconds after re-uploading the ${documentLabel} card. The job will be retried.`,
     };
   } catch (e) {
     warn(`   ⚠️ Document-upload recovery could not proceed: ${plain(e && e.message)}`);
@@ -677,9 +696,19 @@ async function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
   }
 }
 
+function uploadAadhaarForKyc(driver, data, jobId, opts = {}) {
+  return uploadKycDocument(driver, data, jobId, {
+    ...opts,
+    documentField: "aadharCard",
+    documentType: "Aadhaar",
+  });
+}
+
 module.exports = {
   fetchAadhaarDocument,
+  fetchKycDocument,
   uploadAadhaarForKyc,
+  uploadKycDocument,
   settleKycOutcome,
   kycValidationMessage,
   discardDocument,

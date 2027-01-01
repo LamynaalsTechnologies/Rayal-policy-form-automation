@@ -24,7 +24,18 @@ const QUOTE_COPY = path.join(ROOT, "multiCompany", "tpCompany", "kshemaTP", "ksh
 const read = (file) => fs.readFileSync(file, "utf8");
 
 const doc = require(MODULE);
-const { fetchAadhaarDocument, uploadAadhaarForKyc, downloadToFile, KshemaDocumentError } = doc;
+const KYC_FORMS = [
+  require(path.join(ROOT, "fullPolicycompany", "kshema", "kshemaQuoteForm")),
+  require(path.join(ROOT, "multiCompany", "tpCompany", "kshemaTP", "kshemaTPQuoteForm")),
+];
+const {
+  fetchAadhaarDocument,
+  fetchKycDocument,
+  uploadAadhaarForKyc,
+  uploadKycDocument,
+  downloadToFile,
+  KshemaDocumentError,
+} = doc;
 
 /** Silence the (very chatty) flow logging while fn runs. */
 async function quiet(fn) {
@@ -300,12 +311,13 @@ function fakeKycPage({
   refusalText = "Unable to read the document",
   echoFileName = false,
   submitLiveAfterMs = 0,
+  initialPhase = "card",
   // what the page does AFTER "Details are correct - Verify": "clean" (done), "gender-mismatch" (blank for 3 s, then the
   // DigiLocker card with the verdict), "tab-closed" (the portal closes the tab: reading it throws)
   afterVerify = "clean",
 } = {}) {
   const state = {
-    phase: "card", // card | upload | ocr | review | done
+    phase: initialPhase, // card | upload | ocr | review | done
     clicks: [],
     attached: "",
     fileExistedAtSubmit: null,
@@ -349,7 +361,15 @@ function fakeKycPage({
     state.phase = "done";
     state.verifiedAt = now();
   });
-  const combo = { async getText() { return "Aadhaar card"; }, async click() {}, async isDisplayed() { return true; } };
+  const combo = { async getText() { return state.documentType || "Aadhaar card"; }, async click() {}, async isDisplayed() { return true; } };
+  const option = (name) => ({
+    async getText() { return name; },
+    async click() {
+      state.documentType = name;
+      state.clicks.push(`${name} option`);
+    },
+    async isDisplayed() { return true; },
+  });
   const fileInput = {
     async isDisplayed() { return false; },
     async sendKeys(p) {
@@ -376,7 +396,12 @@ function fakeKycPage({
       const value = String(locator && locator.value);
       if (value.includes("try with different document")) return state.phase === "card" ? [tryBtn] : [];
       if (value.includes("select-trigger")) return state.phase === "upload" ? [combo] : [];
-      if (value.includes("@role=\"option\"")) return [];
+      if (value.includes("@role=\"option\"")) {
+        if (state.phase !== "upload") return [];
+        if (value.includes('"pan"')) return [option("PAN card")];
+        if (value.includes('"aadhaar"')) return [option("Aadhaar card")];
+        return [];
+      }
       if (value.includes("input[type='file']")) return state.phase === "upload" ? [fileInput] : [];
       if (value.includes("submit for verification")) return state.phase === "upload" ? [submitBtn] : [];
       if (value.includes("details are correct")) return reviewReady() ? [verifyBtn] : [];
@@ -415,19 +440,28 @@ const GENDER_TEXT = "The gender on your document doesn't match your profile. We'
 async function runUpload(opts = {}) {
   const storage = await startStorage();
   const dir = tempDir();
-  const page = fakeKycPage(opts.page || {});
+  const page = fakeKycPage({
+    ...(opts.directUpload ? { initialPhase: "upload" } : {}),
+    ...(opts.page || {}),
+  });
+  const documentField = opts.documentField || "aadharCard";
+  const documentType = opts.documentType || "Aadhaar";
+  const card = { key: "k", presignedUrl: storage.base + "/expired", fileName: `${documentType.toLowerCase()}.jpg` };
   try {
     const result = await quiet(() =>
-      uploadAadhaarForKyc(
+      (opts.directUpload ? uploadKycDocument : uploadAadhaarForKyc)(
         page.driver,
-        { aadharCard: { key: "k", presignedUrl: storage.base + "/expired", fileName: "aadhaar.jpg" } },
+        { [documentField]: card },
         "job1",
         {
           readKycError: page.readKycError,
+          ...(opts.directUpload ? { documentField, documentType, directUpload: true } : {}),
           deps: {
-            fetchDocument: (args) =>
-              fetchAadhaarDocument({
-                ...args,
+            fetchDocument: ({ document, documentLabel, jobId }) =>
+              fetchKycDocument({
+                document,
+                documentLabel,
+                jobId,
                 deps: { tempDir: dir, mintLink: async () => storage.base + (opts.route || "/jpeg") },
               }),
           },
@@ -517,6 +551,35 @@ test("upload: a PDF stored under a .jpg name is attached with a .pdf name", asyn
   assert.ok(run.state.attached.endsWith(".pdf"), run.state.attached);
 });
 
+test("upload: CKYC-unavailable path starts with the upload panel and skips Try with different document", async () => {
+  const run = await runUpload({ directUpload: true });
+  assert.equal(run.result.ok, true, run.result.error);
+  assert.deepEqual(
+    run.state.clicks,
+    ["attach", "Submit for Verification", "Details are correct - Verify"],
+    "it uploads directly instead of returning to the CKYC route"
+  );
+});
+
+test("upload: direct PAN fallback selects the PAN upload type and uses the policy PAN file", async () => {
+  const run = await runUpload({ directUpload: true, documentField: "panCard", documentType: "PAN" });
+  assert.equal(run.result.ok, true, run.result.error);
+  assert.equal(run.state.documentType, "PAN card");
+  assert.ok(path.basename(run.state.attached).startsWith("pan_"));
+  assert.ok(run.state.clicks.includes("PAN card option"));
+});
+
+for (const [index, form] of KYC_FORMS.entries()) {
+  test(`KYC form ${index === 0 ? "full" : "TP"}: detects the exact CKYC-unavailable message`, () => {
+    const detect = form.isCkycUnavailableText;
+    assert.equal(
+      detect("CKYC number search is temporarily unavailable. Upload your Aadhaar or PAN, or continue with DigiLocker."),
+      true
+    );
+    assert.equal(detect("CKYC number search is available"), false);
+  });
+}
+
 /* ----------------------- wiring ----------------------- */
 
 test("wiring: both quote forms delegate to the shared module, identically, and the old downloader is gone", () => {
@@ -526,6 +589,8 @@ test("wiring: both quote forms delegate to the shared module, identically, and t
     assert.ok(!/fs\.unlink\(absoluteFilePath/.test(text), `${path.basename(file)}: no unlink right after attaching`);
     assert.match(text, /\.uploadAadhaarForKyc\(driver, data, jobId, \{ readKycError \}\)/);
     assert.match(text, /^  recoverKycWithDocumentUpload,$/m, "exported for tests");
+    assert.match(text, /isCkycSearchUnavailable\(driver\)/, "the CKYC fallback is detected while waiting for the KYC method");
+    assert.match(text, /uploadKycDocument\(driver, data/, "the direct upload bypass is wired");
   }
 });
 
