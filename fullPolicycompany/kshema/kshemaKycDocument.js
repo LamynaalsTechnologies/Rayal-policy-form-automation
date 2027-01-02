@@ -429,7 +429,7 @@ const sameText = (a, b) =>
  * @param {Object} [opts.deps]            test seam: fetchDocument, sleep
  * @returns {Promise<{ok:boolean, retryable?:boolean, kycStatus?:string, error?:string}>}
  */
-async function uploadKycDocument(driver, data, jobId, opts = {}) {
+async function uploadKycDocumentOnce(driver, data, jobId, opts = {}) {
   const { clickElement } = require("./kshemaFields");
   const {
     readKycError = async () => null,
@@ -437,6 +437,7 @@ async function uploadKycDocument(driver, data, jobId, opts = {}) {
     documentField = "aadharCard",
     documentType = "Aadhaar",
     directUpload = false,
+    reupload = false,
   } = opts;
   const documentLabel = documentType === "PAN" ? "PAN" : "Aadhaar";
   const fetchDocument = deps.fetchDocument || fetchKycDocument;
@@ -463,17 +464,28 @@ async function uploadKycDocument(driver, data, jobId, opts = {}) {
     } else {
       // 2. Try with different document
       log("   🔁 Attempting recovery: Try with different document...");
-      const tryDifferentBtn = await driver.wait(
-        async () => {
-          const els = await driver.findElements(buttonWithText("try with different document"));
-          return els.length > 0 ? els[0] : null;
-        },
-        8000,
-        '"Try with different document" button not found'
-      );
-      await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", tryDifferentBtn);
-      await clickElement(driver, tryDifferentBtn, "Try with different document");
-      await sleep(1500);
+      let tryDifferentBtn = null;
+      try {
+        tryDifferentBtn = await driver.wait(
+          async () => {
+            const els = await driver.findElements(buttonWithText("try with different document"));
+            return els.length > 0 ? els[0] : null;
+          },
+          8000,
+          '"Try with different document" button not found'
+        );
+      } catch (e) {
+        // The second try may find the upload box still open instead (the portal refused before Submit); the file
+        // input wait below decides. The first try keeps the old rule: no button, no upload.
+        if (!reupload) throw e;
+      }
+      if (tryDifferentBtn) {
+        await driver.executeScript("arguments[0].scrollIntoView({block:'center'});", tryDifferentBtn);
+        await clickElement(driver, tryDifferentBtn, "Try with different document");
+        await sleep(1500);
+      } else {
+        log("   · No Try with different document button - uploading on the page as it is");
+      }
     }
 
     // 3. Keep the upload type aligned with the document selected from the policy.
@@ -691,8 +703,94 @@ async function uploadKycDocument(driver, data, jobId, opts = {}) {
     warn(`   ⚠️ Document-upload recovery could not proceed: ${plain(e && e.message)}`);
     return { ok: false, retryable: false, error: e && e.message ? e.message : String(e) };
   } finally {
-    // Only now: the portal has read the file (or never will). Never 1.5 s after attaching it.
-    discardDocument(doc);
+    // Only now: the portal has read the file (or never will). Never 1.5 s after attaching it. The two-try caller
+    // below removes the files itself, after BOTH tries.
+    if (!opts.keepDocument) discardDocument(doc);
+  }
+}
+
+/**
+ * The second try with a clearer picture (owner, 2027-01-02). ON unless KSHEMA_KYC_CLEAR_RETRY_ENABLED is
+ * false / 0 / no / off.
+ */
+const clearRetryEnabled = () =>
+  !/^(false|0|no|off)$/i.test(String(process.env.KSHEMA_KYC_CLEAR_RETRY_ENABLED || "").trim());
+
+/**
+ * Was the first try refused by KSHEMA after it READ the document (name / details wrong, could not read it)? Only
+ * then can a clearer picture help. A download problem, a page that did not load, or a timeout that the job retries
+ * anyway is left as it is.
+ */
+const refusedAfterReading = (result) => !!(result && !result.ok && result.retryable !== true && result.kycStatus);
+
+/**
+ * Upload a policy KYC document - at most TWICE (owner, 2027-01-02).
+ *
+ *   try 1  the customer's picture exactly as it is on the policy.
+ *   try 2  only when KSHEMA refused try 1 after reading it (e.g. the name it read is wrong) - a clearer copy of the
+ *          SAME picture (more contrast, sharper, see kshemaKycClearImage.js). Never a third try.
+ *
+ * The clearer copy lives only in temp_uploads for this upload. It is never saved to S3, to the policy or anywhere
+ * else, and both files are removed when the tries are over, whatever happened.
+ *
+ * When try 2 cannot even start (no picture, the copy could not be made, the page gave no way to upload again),
+ * try 1's answer is what the operator sees.
+ */
+async function uploadKycDocument(driver, data, jobId, opts = {}) {
+  const deps = opts.deps || {};
+  const fetchDocument = deps.fetchDocument || fetchKycDocument;
+  const makeClearer = deps.makeClearer || require("./kshemaKycClearImage").clearerCopy;
+  let original = null;
+  let clearer = null;
+  try {
+    const first = await uploadKycDocumentOnce(driver, data, jobId, {
+      ...opts,
+      keepDocument: true,
+      deps: {
+        ...deps,
+        fetchDocument: async (args) => {
+          original = await fetchDocument(args);
+          return original;
+        },
+      },
+    });
+    if (first.ok || !refusedAfterReading(first) || !original || !clearRetryEnabled()) return first;
+
+    log("   🔁 KSHEMA refused the card after reading it - making a clearer copy for ONE more try...");
+    try {
+      clearer = await makeClearer(original, { log });
+    } catch (e) {
+      clearer = null;
+    }
+    if (!clearer || !clearer.filePath) {
+      warn("   ✗ No clearer copy - keeping the first try's answer (no second try)");
+      return first;
+    }
+
+    log("   🔁 Second and last try with the clearer copy...");
+    const second = await uploadKycDocumentOnce(driver, data, jobId, {
+      ...opts,
+      directUpload: false,
+      reupload: true,
+      keepDocument: true,
+      deps: { ...deps, fetchDocument: async () => clearer },
+    });
+    if (second.ok) {
+      log("   ✅ KSHEMA accepted the clearer copy");
+      return { ...second, clearerImage: true };
+    }
+    if (!second.kycStatus) {
+      // The second try never got an answer from KSHEMA about the card: the first try's words are the true ones.
+      warn(`   ✗ The second try did not reach KSHEMA (${plain(second.error)}) - keeping the first try's answer`);
+      return first;
+    }
+    return {
+      ...second,
+      error: `${second.error} (Tried twice - the card as it is and a clearer copy - and KSHEMA refused both.)`,
+    };
+  } finally {
+    discardDocument(clearer);
+    discardDocument(original);
   }
 }
 
@@ -709,6 +807,8 @@ module.exports = {
   fetchKycDocument,
   uploadAadhaarForKyc,
   uploadKycDocument,
+  uploadKycDocumentOnce,
+  refusedAfterReading,
   settleKycOutcome,
   kycValidationMessage,
   discardDocument,

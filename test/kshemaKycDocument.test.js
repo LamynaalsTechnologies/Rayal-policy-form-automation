@@ -315,6 +315,8 @@ function fakeKycPage({
   // what the page does AFTER "Details are correct - Verify": "clean" (done), "gender-mismatch" (blank for 3 s, then the
   // DigiLocker card with the verdict), "tab-closed" (the portal closes the tab: reading it throws)
   afterVerify = "clean",
+  // after a refusal, the DigiLocker card offers "Try with different document" again (the clearer-copy second try)
+  cardAfterRefusal = false,
 } = {}) {
   const state = {
     phase: initialPhase, // card | upload | ocr | review | done
@@ -327,13 +329,17 @@ function fakeKycPage({
     verifiedAt: 0,
     attachedAt: 0,
     sleeps: 0,
+    submits: 0,
+    submitted: [], // { name, bytes } of the file the page read at each Submit
   };
   const realNow = Date.now;
   const now = () => realNow() + state.offset;
   Date.now = now;
 
-  const reviewReady = () => state.phase === "ocr" && now() >= state.ocrDoneAt && ocr === "ok";
-  const refused = () => state.phase === "ocr" && now() >= state.ocrDoneAt && ocr === "refuse";
+  // ocr may be a list: the verdict for the 1st Submit, the 2nd, ... (the last one repeats)
+  const verdict = () => (Array.isArray(ocr) ? ocr[Math.min(Math.max(state.submits - 1, 0), ocr.length - 1)] : ocr);
+  const reviewReady = () => state.phase === "ocr" && now() >= state.ocrDoneAt && verdict() === "ok";
+  const refused = () => state.phase === "ocr" && now() >= state.ocrDoneAt && verdict() === "refuse";
   if (false) void reviewReady;
 
   const button = (label, shown, onClick, enabled = () => true) => ({
@@ -345,13 +351,22 @@ function fakeKycPage({
     async click() { state.clicks.push(label); onClick(); },
   });
 
-  const tryBtn = button("Try with different document", () => state.phase === "card", () => { state.phase = "upload"; });
+  const tryBtn = button("Try with different document", () => state.phase === "card", () => {
+    state.phase = "upload";
+    state.attached = "";
+  });
   const submitBtn = button(
     "Submit for Verification",
     () => state.phase === "upload",
     () => {
       state.fileExistedAtSubmit = fs.existsSync(state.attached);
       state.fileSizeAtSubmit = state.fileExistedAtSubmit ? fs.statSync(state.attached).size : -1;
+      state.submits += 1;
+      state.submitted.push({
+        name: path.basename(state.attached),
+        path: state.attached,
+        bytes: state.fileExistedAtSubmit ? fs.readFileSync(state.attached) : null,
+      });
       state.phase = "ocr";
       state.ocrDoneAt = now() + 3000;
     },
@@ -394,7 +409,7 @@ function fakeKycPage({
     },
     async findElements(locator) {
       const value = String(locator && locator.value);
-      if (value.includes("try with different document")) return state.phase === "card" ? [tryBtn] : [];
+      if (value.includes("try with different document")) return state.phase === "card" || (cardAfterRefusal && refused()) ? [tryBtn] : [];
       if (value.includes("select-trigger")) return state.phase === "upload" ? [combo] : [];
       if (value.includes("@role=\"option\"")) {
         if (state.phase !== "upload") return [];
@@ -457,6 +472,7 @@ async function runUpload(opts = {}) {
           readKycError: page.readKycError,
           ...(opts.directUpload ? { documentField, documentType, directUpload: true } : {}),
           deps: {
+            ...(opts.deps || {}),
             fetchDocument: ({ document, documentLabel, jobId }) =>
               fetchKycDocument({
                 document,
@@ -671,5 +687,298 @@ test("wiring: both quote forms settle before leaving the KYC tab, and know the p
     for (const marker of ["doesn't match", "does not match", "verify you through digilocker"]) {
       assert.ok(src.includes(`"${marker}"`), `${path.basename(file)}: marker ${marker}`);
     }
+  }
+});
+
+/* ---- the second try with a clearer copy (owner, 2027-01-02): at most two tries, the copy never kept ---- */
+
+const REFUSE_TEXT = "The name on your document doesn't match your profile.";
+
+/** A makeClearer stand-in: writes "<name>_clearer.jpg" next to the original (as the real one does), and records calls. */
+function fakeClearer({ fail = false, nothing = false } = {}) {
+  const calls = [];
+  const make = async (original) => {
+    calls.push({ filePath: original.filePath, bytes: fs.readFileSync(original.filePath) });
+    if (fail) throw new Error("ffmpeg crashed");
+    if (nothing) return null;
+    const { dir, name } = path.parse(original.filePath);
+    const out = path.join(dir, `${name}_clearer.jpg`);
+    const bytes = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000, 9)]);
+    fs.writeFileSync(out, bytes);
+    return { filePath: out, fileName: path.basename(out), kind: "jpeg", size: bytes.length, clearer: true };
+  };
+  return { make, calls };
+}
+
+const withEnv = async (name, value, fn) => {
+  const saved = process.env[name];
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+  try {
+    return await fn();
+  } finally {
+    if (saved === undefined) delete process.env[name];
+    else process.env[name] = saved;
+  }
+};
+
+test("clear retry: refused once, the clearer copy is accepted - exactly two Submits, the second with the copy, both files gone", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({
+    page: { ocr: ["refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: true },
+    deps: { makeClearer: clear.make },
+  });
+  assert.equal(run.result.ok, true, run.result.error);
+  assert.equal(run.result.clearerImage, true);
+  assert.equal(run.state.submits, 2);
+  assert.equal(clear.calls.length, 1, "one clearer copy, made once");
+  assert.ok(!run.state.submitted[0].name.includes("_clearer"), "try 1 is the card as it is");
+  assert.deepEqual(run.state.submitted[0].bytes, JPEG, "try 1 sends the untouched picture");
+  assert.ok(run.state.submitted[1].name.endsWith("_clearer.jpg"), "try 2 is the clearer copy");
+  assert.deepEqual(clear.calls[0].bytes, JPEG, "the copy is made from the untouched original");
+  assert.deepEqual(run.leftover, [], "neither the original nor the copy is kept");
+  assert.deepEqual(run.state.clicks, [
+    "Try with different document", "attach", "Submit for Verification",
+    "Try with different document", "attach", "Submit for Verification", "Details are correct - Verify",
+  ]);
+});
+
+test("clear retry: refused twice - NEVER a third try, the operator is told both were tried, files gone", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({
+    page: { ocr: ["refuse", "refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: true },
+    deps: { makeClearer: clear.make },
+  });
+  assert.equal(run.result.ok, false);
+  assert.equal(run.result.retryable, false);
+  assert.equal(run.state.submits, 2, "two tries and no more, even though a third would have passed");
+  assert.equal(clear.calls.length, 1);
+  assert.equal(run.result.kycStatus, REFUSE_TEXT);
+  assert.match(run.result.error, /refused the uploaded document - it said "The name on your document doesn't match your profile\."/);
+  assert.match(run.result.error, /\(Tried twice - the card as it is and a clearer copy - and KSHEMA refused both\.\)$/);
+  assert.equal(/:/.test(run.result.error), false, "no colon (beautifyError keeps only the text after the last one)");
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: a verdict after Verify (the DigiLocker 'doesn't match' card) also gets the one clearer try", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({
+    page: { afterVerify: "gender-mismatch" },
+    deps: { makeClearer: clear.make },
+  });
+  // the fake's done page offers no way back to the upload: the second try cannot start, try 1's words stand
+  assert.equal(run.result.ok, false);
+  assert.equal(clear.calls.length, 1, "the copy was made for the refusal after reading");
+  assert.equal(run.state.submits, 1, "no second Submit when the page gives no way to upload again");
+  assert.equal(run.result.kycStatus, GENDER_TEXT);
+  assert.match(run.result.error, /^KYC validation error - KSHEMA said "The gender on your document/);
+  assert.equal(run.result.error.includes("Tried twice"), false, "it was not tried twice, so it does not say so");
+  assert.deepEqual(run.leftover, [], "the unused copy is removed too");
+});
+
+test("clear retry: accepted the first time - no copy is made at all", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({ deps: { makeClearer: clear.make } });
+  assert.deepEqual(run.result, { ok: true, settled: true });
+  assert.equal(clear.calls.length, 0);
+  assert.equal(run.state.submits, 1);
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: a document that could not be downloaded is not 'retried clearer' (nothing reached KSHEMA)", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({ route: "/expired", deps: { makeClearer: clear.make } });
+  assert.equal(run.result.ok, false);
+  assert.equal(clear.calls.length, 0);
+  assert.deepEqual(run.state.clicks, []);
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: a Submit that never goes live (no words from KSHEMA) gets no second try", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({ page: { submitLiveAfterMs: 60000 }, deps: { makeClearer: clear.make } });
+  assert.equal(run.result.ok, false);
+  assert.match(run.result.error, /did not make Submit for Verification available/);
+  assert.equal(clear.calls.length, 0);
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: no copy could be made (or it threw) - try 1's answer, unchanged, one Submit, files gone", async () => {
+  for (const opt of [{ nothing: true }, { fail: true }]) {
+    const clear = fakeClearer(opt);
+    const run = await runUpload({
+      page: { ocr: ["refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: true },
+      deps: { makeClearer: clear.make },
+    });
+    assert.equal(run.result.ok, false, JSON.stringify(opt));
+    assert.equal(run.state.submits, 1);
+    assert.equal(run.result.kycStatus, REFUSE_TEXT);
+    assert.equal(run.result.error.includes("Tried twice"), false);
+    assert.deepEqual(run.leftover, []);
+  }
+});
+
+test("clear retry: the page gives no way to upload again - try 1's answer, the copy removed", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({
+    page: { ocr: ["refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: false },
+    deps: { makeClearer: clear.make },
+  });
+  assert.equal(run.result.ok, false);
+  assert.equal(run.state.submits, 1);
+  assert.equal(run.result.kycStatus, REFUSE_TEXT);
+  assert.match(run.result.error, /refused the uploaded document/);
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: KSHEMA_KYC_CLEAR_RETRY_ENABLED=false is the old behaviour (one try)", async () => {
+  for (const off of ["false", "0", "no", "OFF"]) {
+    const clear = fakeClearer();
+    const run = await withEnv("KSHEMA_KYC_CLEAR_RETRY_ENABLED", off, () =>
+      runUpload({
+        page: { ocr: ["refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: true },
+        deps: { makeClearer: clear.make },
+      })
+    );
+    assert.equal(run.result.ok, false, off);
+    assert.equal(run.state.submits, 1, off);
+    assert.equal(clear.calls.length, 0, off);
+  }
+});
+
+test("clear retry: the direct (CKYC unavailable) PAN upload gets the same one clearer try", async () => {
+  const clear = fakeClearer();
+  const run = await runUpload({
+    directUpload: true,
+    documentField: "panCard",
+    documentType: "PAN",
+    page: { ocr: ["refuse", "ok"], refusalText: REFUSE_TEXT, cardAfterRefusal: true },
+    deps: { makeClearer: clear.make },
+  });
+  assert.equal(run.result.ok, true, run.result.error);
+  assert.equal(run.state.submits, 2);
+  assert.deepEqual(run.leftover, []);
+});
+
+test("clear retry: refusedAfterReading - only KSHEMA's own refusal of a read document", () => {
+  const { refusedAfterReading } = doc;
+  assert.equal(refusedAfterReading({ ok: false, retryable: false, kycStatus: "x" }), true);
+  assert.equal(refusedAfterReading({ ok: false, kycStatus: "x" }), true);
+  assert.equal(refusedAfterReading({ ok: false, retryable: true, kycStatus: "x" }), false, "the job retries a timeout anyway");
+  assert.equal(refusedAfterReading({ ok: false, retryable: false }), false, "no words from KSHEMA");
+  assert.equal(refusedAfterReading({ ok: true, kycStatus: "x" }), false);
+  assert.equal(refusedAfterReading(null), false);
+});
+
+/* ---- the clearer copy itself ---- */
+
+const clearImage = require(path.join(ROOT, "fullPolicycompany", "kshema", "kshemaKycClearImage.js"));
+
+test("clearer copy: a PDF (or nothing) is never changed and ffmpeg is not run", async () => {
+  let runs = 0;
+  const run = async () => { runs += 1; };
+  assert.equal(await clearImage.clearerCopy({ filePath: "x.pdf", kind: "pdf" }, { run }), null);
+  assert.equal(await clearImage.clearerCopy(null, { run }), null);
+  assert.equal(await clearImage.clearerCopy({ kind: "jpeg" }, { run }), null);
+  assert.equal(runs, 0);
+});
+
+test("clearer copy: written next to the original as a NEW file; the original is never the output", async () => {
+  const dir = tempDir();
+  try {
+    const original = path.join(dir, "aadhaar_job1_1.png");
+    fs.writeFileSync(original, PNG);
+    let args = null;
+    const out = await clearImage.clearerCopy(
+      { filePath: original, fileName: "aadhaar_job1_1.png", kind: "png", size: PNG.length },
+      {
+        run: async (a) => { args = a; fs.writeFileSync(a[a.length - 1], JPEG); },
+        inspect: (p) => ({ ok: true, kind: "jpeg", size: fs.statSync(p).size }),
+      }
+    );
+    assert.equal(out.filePath, path.join(dir, "aadhaar_job1_1_clearer.jpg"));
+    assert.notEqual(out.filePath, original);
+    assert.equal(args[args.indexOf("-i") + 1], original, "the original is only read");
+    assert.equal(args[args.length - 1], out.filePath);
+    assert.ok(args.includes("-y") && args.includes("-frames:v"));
+    assert.deepEqual(fs.readFileSync(original), PNG, "the original bytes are untouched");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("clearer copy: ffmpeg failing, or a copy that is not a JPEG, gives null and leaves no file", async () => {
+  const dir = tempDir();
+  try {
+    const original = path.join(dir, "a.jpg");
+    fs.writeFileSync(original, JPEG);
+    const card = { filePath: original, fileName: "a.jpg", kind: "jpeg", size: JPEG.length };
+    const failed = await clearImage.clearerCopy(card, {
+      run: async (a) => { fs.writeFileSync(a[a.length - 1], "half"); throw new Error("Invalid data found"); },
+    });
+    assert.equal(failed, null);
+    assert.deepEqual(leftIn(dir), ["a.jpg"]);
+    const notJpeg = await clearImage.clearerCopy(card, {
+      run: async (a) => { fs.writeFileSync(a[a.length - 1], "<html>"); },
+      inspect: () => ({ ok: false, kind: "html", size: 6 }),
+    });
+    assert.equal(notJpeg, null);
+    assert.deepEqual(leftIn(dir), ["a.jpg"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("clearer copy: too big at quality 2 is made again smaller; too big both times gives null", async () => {
+  const dir = tempDir();
+  try {
+    const original = path.join(dir, "a.jpg");
+    fs.writeFileSync(original, JPEG);
+    const card = { filePath: original, fileName: "a.jpg", kind: "jpeg", size: JPEG.length };
+    const qualities = [];
+    const run = async (a) => { qualities.push(a[a.indexOf("-q:v") + 1]); fs.writeFileSync(a[a.length - 1], JPEG); };
+    const sizes = { 2: clearImage.MAX_OUT_BYTES + 1, 5: 4000 };
+    const ok = await clearImage.clearerCopy(card, { run, inspect: () => ({ ok: true, kind: "jpeg", size: sizes[qualities[qualities.length - 1]] }) });
+    assert.deepEqual(qualities, ["2", "5"]);
+    assert.equal(ok.size, 4000);
+    fs.unlinkSync(ok.filePath);
+    qualities.length = 0;
+    const big = await clearImage.clearerCopy(card, { run, inspect: () => ({ ok: true, kind: "jpeg", size: clearImage.MAX_OUT_BYTES + 1 }) });
+    assert.equal(big, null);
+    assert.deepEqual(qualities, ["2", "5"], "two goes, no more");
+    assert.deepEqual(leftIn(dir), ["a.jpg"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("clearer copy: the module cannot save anywhere - no S3, database, network or policy code in it", () => {
+  const text = read(path.join(ROOT, "fullPolicycompany", "kshema", "kshemaKycClearImage.js"));
+  const requires = [...text.matchAll(/require\(\s*"([^"]+)"\s*\)/g)].map((m) => m[1]).sort();
+  assert.deepEqual(requires, ["../reliance/relianceKycSubmit", "child_process", "ffmpeg-static", "fs", "path"]);
+  assert.equal(/aws|s3|mongo|axios|https?\b|upload\(|putObject/i.test(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")), false);
+});
+
+test("clearer copy: the real ffmpeg makes a real, bigger-and-sharper JPEG from a real picture, original untouched", async () => {
+  const dir = tempDir();
+  try {
+    const ffmpeg = require("ffmpeg-static");
+    const original = path.join(dir, "aadhaar_job1_1.jpg");
+    await new Promise((resolve, reject) =>
+      require("child_process").execFile(
+        ffmpeg,
+        ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x400", "-frames:v", "1", original],
+        (e) => (e ? reject(e) : resolve())
+      )
+    );
+    const before = fs.readFileSync(original);
+    const out = await clearImage.clearerCopy({ filePath: original, fileName: path.basename(original), kind: "jpeg", size: before.length });
+    assert.ok(out, "a copy was made");
+    const bytes = fs.readFileSync(out.filePath);
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], "a JPEG");
+    assert.notDeepEqual(bytes, before);
+    assert.deepEqual(fs.readFileSync(original), before, "the original is byte for byte the same");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
