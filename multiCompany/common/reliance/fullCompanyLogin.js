@@ -283,17 +283,23 @@ async function waitForDashboard(driver) {
   try {
     // Speed round 4: until the popup's close button is on screen, or the Motors menu is on screen and the page has been
     // idle 1.5 s with no popup - at most the old 2 s + 5 s.
+    // (speed 2026-12-29) and at once when the page has loaded and Reliance has hidden the popup's close button itself:
+    // then no popup comes in this session. A popup that still comes late is closed before the Motors menu is used.
     console.log("Checking for modal close button...");
+    const popupLookStarted = Date.now();
     const closeBtn = await relianceSettle.dashboardPopup(driver, 7000);
+    console.log(`[speed] dashboard popup look: ${closeBtn ? "popup shown" : "no popup"} after ${Date.now() - popupLookStarted} ms`);
     if (!closeBtn) throw new Error("no popup");
     await driver.executeScript("arguments[0].click();", closeBtn);
     console.log("Modal closed!");
-    await relianceSettle.idleOrPause(driver, 2000);
+    // (speed 2026-12-29) the idle wait right below runs for both cases - a second one here waited up to 2 s more
   } catch (err) {
     console.log("No modal detected, continuing...");
   }
 
-  await relianceSettle.idleOrPause(driver, 2000);
+  // (speed 2026-12-30) the dashboard's own widgets keep asking the server, so this always ran its full 2 s; the Motors
+  // menu step below waits for the menu itself (4 attempts), so a short settle is enough
+  await relianceSettle.idleOrPause(driver, 800);
 
   // === STEP 2: wait for Motors menu ===
   const motorsMenu = await driver.wait(

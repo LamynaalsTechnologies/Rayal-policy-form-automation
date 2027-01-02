@@ -41,10 +41,11 @@ test("stageKeyOf: the part key, bundled when empty", () => {
   assert.equal(stages.stageKeyFor({}), "motor");
 });
 
-test("stagesFor: always the three stages; missing / unknown status = pending", () => {
+test("stagesFor: always the four stages; missing / unknown status = pending (Policy download: na without a wallet)", () => {
   const none = core.stagesFor({}, "motor");
-  assert.deepEqual(Object.keys(none), ["proposal", "kyc", "payment"]);
-  for (const s of Object.values(none)) assert.equal(s.status, "pending");
+  assert.deepEqual(Object.keys(none), ["proposal", "kyc", "payment", "policy"]);
+  for (const s of [none.proposal, none.kyc, none.payment]) assert.equal(s.status, "pending");
+  assert.equal(none.policy.status, "na", "no wallet payment -> the Policy download step does not apply");
   const odd = core.stagesFor(policyWith({ kyc: { status: "DONE?" }, payment: { status: "Completed" } }), "motor");
   assert.equal(odd.kyc.status, "pending");
   assert.equal(odd.payment.status, "completed");
@@ -138,6 +139,7 @@ test("stageSet: ONLY the proposal cascades (KYC and payment back to pending); KY
   assert.deepEqual(Object.keys(set).sort(), [
     "relianceStages.motor.kyc",
     "relianceStages.motor.payment",
+    "relianceStages.motor.policy",
     "relianceStages.motor.proposal",
   ]);
   assert.deepEqual(set["relianceStages.motor.proposal"], { proposalNumber: "R9", status: "completed", at: NOW });
@@ -149,8 +151,8 @@ test("stageSet: ONLY the proposal cascades (KYC and payment back to pending); KY
   const kycBack = core.stageSet("od", "kyc", "pending", {}, NOW);
   assert.deepEqual(Object.keys(kycBack), ["relianceStages.od.kyc"], "KYC set back = only the KYC");
   const proposalBack = core.stageSet("od", "proposal", "pending", {}, NOW);
-  assert.deepEqual(Object.keys(proposalBack).sort(), ["relianceStages.od.kyc", "relianceStages.od.payment", "relianceStages.od.proposal"]);
-  assert.deepEqual(core.cascadesFrom("proposal"), ["kyc", "payment"]);
+  assert.deepEqual(Object.keys(proposalBack).sort(), ["relianceStages.od.kyc", "relianceStages.od.payment", "relianceStages.od.policy", "relianceStages.od.proposal"]);
+  assert.deepEqual(core.cascadesFrom("proposal"), ["kyc", "payment", "policy"]);
   assert.deepEqual(core.cascadesFrom("kyc"), []);
 
   const kycFailed = core.stageSet("motor", "kyc", "failed", { error: "x" }, NOW);
@@ -536,7 +538,8 @@ async function runAfterLogin(plan) {
   }
 }
 
-const firstAfterMotors = (log) => log[log.findIndex((l) => /divMainMotors/.test(l)) + 1] || "";
+// the first step after the Motors menu is found - the late-popup check (Closebutton, speed 2026-12-29) is only a look
+const firstAfterMotors = (log) => log.slice(log.findIndex((l) => /divMainMotors/.test(l)) + 1).find((l) => !/Closebutton/.test(l)) || "";
 
 test("real form, no saved stages: after login the run goes to the form (Motors -> Two Wheeler), never to View Policy / Pending Quotes", async () => {
   const { result, log, marks, kycStops } = await runAfterLogin({ skipProposal: false, skipKyc: false, proposalNumber: null, startAt: "proposal" });
@@ -681,5 +684,49 @@ test("manualSet: Completed by hand keeps the later steps; a NEW referral number 
   assert.equal(back["relianceStages.motor.kyc"].status, "pending");
   assert.throws(() => core.manualSet("motor", "kyc", "failed"), /pending or completed/);
   assert.equal(core.firstOpenStage({ proposal: "completed", kyc: "completed" }), "payment");
-  assert.equal(core.firstOpenStage({ proposal: "completed", kyc: "completed", payment: "completed" }), null);
+  assert.equal(core.firstOpenStage({ proposal: "completed", kyc: "completed", payment: "completed" }), "policy");
+  assert.equal(core.firstOpenStage({ proposal: "completed", kyc: "completed", payment: "completed", policy: "na" }), null);
+  assert.equal(core.firstOpenStage({ proposal: "completed", kyc: "completed", payment: "completed", policy: "completed" }), null);
+});
+
+// ---- Policy download, its own step (the owner, 2026-12-30) ----
+test("Policy download: only a wallet payment has it - the payment's mode decides, before any payment the payment method", () => {
+  const wallet = { Paymentmethod: "wallet" };
+  assert.equal(core.stagesFor(wallet, "motor").policy.status, "pending");
+  assert.equal(core.stagesFor({ Paymentmethod: "link" }, "motor").policy.status, "na");
+  assert.equal(core.stagesFor({ Paymentmethod: "wallet", relianceStages: { motor: { payment: { status: "completed", mode: "link" } } } }, "motor").policy.status, "na", "the recorded mode wins");
+  assert.equal(core.stagesFor({ relianceStages: { tp: { payment: { status: "completed", mode: "qr" } } } }, "tp").policy.status, "na");
+  // a written policy step is read as written
+  const failed = { Paymentmethod: "wallet", relianceStages: { motor: { payment: { status: "completed", mode: "wallet" }, policy: { status: "failed", error: "no PDF" } } } };
+  assert.deepEqual([core.stagesFor(failed, "motor").payment.status, core.stagesFor(failed, "motor").policy.status], ["completed", "failed"]);
+});
+
+test("Policy download: a wallet payment completed before the step existed reads completed (its PDF was stored then)", () => {
+  const old = { relianceStages: { motor: { payment: { status: "completed", mode: "wallet", at: NOW } } } };
+  assert.equal(core.stagesFor(old, "motor").policy.status, "completed");
+  const notPaid = { Paymentmethod: "wallet", relianceStages: { motor: { payment: { status: "failed", mode: "wallet" } } } };
+  assert.equal(core.stagesFor(notPaid, "motor").policy.status, "pending");
+});
+
+test("Policy download: by hand only after the payment; never on a payment link policy; a wallet-paid policy stays locked", () => {
+  const base = { company: "Reliance", key: "motor", stage: "policy", to: "completed" };
+  // a payment link policy: na, nothing to change or set back
+  assert.match(core.whyNotSetByHand({ ...base, policy: { Paymentmethod: "link" } }), /only for a wallet payment/);
+  assert.match(core.whyNotReset({ policy: { Paymentmethod: "link" }, key: "motor", stage: "policy" }), /only for a wallet payment/);
+  // wallet, payment not completed
+  assert.match(core.whyNotSetByHand({ ...base, policy: { Paymentmethod: "wallet" } }), /only after the Payment is completed/);
+  assert.equal(core.whyNotSetByHand({ ...base, policy: { Paymentmethod: "wallet" }, paymentDone: true }), null);
+  // wallet money moved: every step stays as it is (as before)
+  const paid = { Paymentmethod: "wallet", walletPayment: { state: "issued" }, relianceStages: { motor: { payment: { status: "completed", mode: "wallet" }, policy: { status: "failed" } } } };
+  assert.match(core.whyNotSetByHand({ ...base, policy: paid }), /paid from the wallet/);
+  assert.match(core.whyNotReset({ policy: paid, key: "motor", stage: "policy" }), /paid from the wallet/);
+});
+
+test("Policy download: a new proposal takes it back to pending with KYC and payment; isStageDone counts na", () => {
+  const set = core.stageSet("motor", "proposal", "completed", { proposalNumber: "R123456789" }, NOW);
+  assert.equal(set["relianceStages.motor.policy"].status, "pending");
+  assert.deepEqual(Object.keys(core.stageSet("motor", "policy", "failed", { error: "x" }, NOW)), ["relianceStages.motor.policy"]);
+  assert.deepEqual(["completed", "na", "pending", "failed"].map(core.isStageDone), [true, true, false, false]);
+  assert.deepEqual(core.STAGES, ["proposal", "kyc", "payment", "policy"]);
+  assert.equal(core.STAGE_LABEL.policy, "Policy download");
 });

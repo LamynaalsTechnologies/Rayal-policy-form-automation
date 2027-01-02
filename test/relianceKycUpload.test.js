@@ -635,3 +635,26 @@ test("relianceForm.js imports what it uses from the upload module", () => {
   }
   assert.match(formSrc, /findKycButton,\s*\n\s*waitForKycSubmitReady/);
 });
+
+// speed 2026-12-29: the option was clicked while the page was still drawing it - now first until it is free, then the click
+test("UPLOAD DOCUMENT: waits until the option is free BEFORE clicking it (one attempt, no 5 s retry)", async () => {
+  const s = makePage();
+  const order = [];
+  const r = await up.chooseUploadDocument(s.driver, {
+    ...s.opts,
+    untilFree: async () => {
+      order.push(`free-check (clicks so far: ${s.page.optionClicks.length})`);
+      return true;
+    },
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.attempts, 1);
+  assert.deepEqual(order, ["free-check (clicks so far: 0)"]);
+});
+
+test("UPLOAD DOCUMENT: a free-check that fails or throws still clicks as before", async () => {
+  const s = makePage();
+  const r = await up.chooseUploadDocument(s.driver, { ...s.opts, untilFree: async () => { throw new Error("stale"); } });
+  assert.equal(r.ok, true);
+  assert.deepEqual(s.page.optionClicks, ["upload"]);
+});

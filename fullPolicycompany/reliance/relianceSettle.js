@@ -142,7 +142,7 @@ async function untilShownOrIdle(driver, selectors, capMs, { idleMs = 800, everyM
  * After the login: the dashboard's popup close button (#Closebutton) once it is on screen, or null when the Motors menu
  * is on screen and the page has been idle `idleMs` without a popup; at most `capMs` (the old 2 s + 5 s).
  */
-async function dashboardPopup(driver, capMs, { idleMs = 1500, everyMs = 200, now = Date.now } = {}) {
+async function dashboardPopup(driver, capMs, { idleMs = 1500, everyMs = 200, now = Date.now, popupGoneMs = 500 } = {}) {
   if (!(await portalActivity(driver)).supported) {
     // no page scripts here (a test's fake): exactly the old look - 2 s, then up to 5 s for the button
     try {
@@ -158,10 +158,26 @@ async function dashboardPopup(driver, capMs, { idleMs = 1500, everyMs = 200, now
   }
   const start = now();
   let quietSince = null;
+  let goneSince = null;
   for (;;) {
     if (await settle.alertOpen(driver)) return null;
     const close = await shownById(driver, "Closebutton");
     if (close) return close;
+    // (speed 2026-12-29) Reliance hides the popup's close button itself (style="display: none") in a session with no
+    // popup - seen in every such run, never in a run that had the popup. Page loaded + menu up + that = no popup.
+    if ((await closeHiddenByPage(driver)) && (await shownById(driver, "divMainMotors")) !== null) return null;
+    // (speed 2026-12-30) the popup itself (#myModalShowDed) is not on screen and the page is not in its modal state, the
+    // page has loaded and the menu is up - for popupGoneMs in a row: no popup now (the dashboard's widgets keep asking the
+    // server, so "idle 1.5 s" never came and this ran its full 6-7 s). A popup that still comes later is closed by
+    // closePopupIfShown before the Motors menu is used.
+    const gone = (await popupNotShown(driver)) && (await shownById(driver, "divMainMotors")) !== null;
+    const tGone = now();
+    if (gone) {
+      if (goneSince === null) goneSince = tGone;
+      if (tGone - goneSince >= popupGoneMs) return null;
+    } else {
+      goneSince = null;
+    }
     const quiet = (await shownById(driver, "divMainMotors")) !== null && (await portalIdleNow(driver));
     const t = now();
     if (quiet) {
@@ -172,6 +188,54 @@ async function dashboardPopup(driver, capMs, { idleMs = 1500, everyMs = 200, now
     }
     if (t - start >= capMs) return null;
     await driver.sleep(Math.min(everyMs, Math.max(1, capMs - (t - start))));
+  }
+}
+
+/** IN THE PAGE: the page has loaded and has hidden the popup's close button itself (its own inline display:none). */
+function closeHiddenByPageInPage() {
+  var b = document.getElementById("Closebutton");
+  return !!(b && document.readyState === "complete" && b.style && b.style.display === "none");
+}
+
+/** IN THE PAGE: loaded, the popup box is not on screen and the page is not in its modal state (body.modal-open). */
+function popupNotShownInPage() {
+  var m = document.getElementById("myModalShowDed");
+  if (document.readyState !== "complete" || !m) return false;
+  var r = m.getBoundingClientRect();
+  var s = window.getComputedStyle(m);
+  var shown = r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+  return !shown && !/(^|\s)modal-open(\s|$)/.test(document.body.className || "");
+}
+
+async function popupNotShown(driver) {
+  try {
+    return (await driver.executeScript(popupNotShownInPage)) === true;
+  } catch (e) {
+    if (settle.isStop(e)) throw e;
+    return false;
+  }
+}
+
+async function closeHiddenByPage(driver) {
+  try {
+    return (await driver.executeScript(closeHiddenByPageInPage)) === true;
+  } catch (e) {
+    if (settle.isStop(e)) throw e;
+    return false;
+  }
+}
+
+/** The dashboard popup is on screen: close it (its own close button, as the popup look does). true = it was closed. */
+async function closePopupIfShown(driver) {
+  try {
+    const close = await shownById(driver, "Closebutton");
+    if (!close) return false;
+    await driver.executeScript("arguments[0].click();", close);
+    await idleOrPause(driver, 2000);
+    return true;
+  } catch (e) {
+    if (settle.isStop(e)) throw e;
+    return false;
   }
 }
 
@@ -196,5 +260,8 @@ module.exports = {
   shownById,
   untilShownOrIdle,
   dashboardPopup,
+  closePopupIfShown,
+  closeHiddenByPageInPage,
+  popupNotShownInPage,
   dropzonesReady,
 };

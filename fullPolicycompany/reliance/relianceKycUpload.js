@@ -245,7 +245,18 @@ async function readUploadOption(driver) {
  */
 async function chooseUploadDocument(
   driver,
-  { attempts = 2, settleMs = 5000, pollMs = 250, now = Date.now, sleep = (ms) => driver.sleep(ms) } = {}
+  {
+    attempts = 2,
+    settleMs = 5000,
+    pollMs = 250,
+    now = Date.now,
+    sleep = (ms) => driver.sleep(ms),
+    // (speed 2026-12-29) the option was clicked 0.3 s after Continue, while the page was still drawing it: "element not
+    // interactable", the script click did not take either, and 5 s went by before the second attempt. Now: first until the
+    // option is on screen and nothing covers it (at most freeMs), then the click.
+    freeMs = 5000,
+    untilFree = (el) => require("../../lib/clickWhenFree").untilFree(driver, el, { waitMs: freeMs }),
+  } = {}
 ) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     let option = null;
@@ -255,6 +266,11 @@ async function chooseUploadDocument(
       option = null;
     }
     if (option) {
+      try {
+        await untilFree(option);
+      } catch (e) {
+        /* only a wait: the click below goes as before */
+      }
       try {
         await option.click();
       } catch (clickError) {

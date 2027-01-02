@@ -170,6 +170,8 @@ function fillUnitedIndiaTP(
       }
       if (paid.action === "done") {
         await Promise.resolve(markStage(ctx.data, "payment", "completed", { mode: "wallet", method: "CD", policyNumber: paid.number }, { jobId: ctx.jobId, insurer: INSURER })).catch(() => false);
+        // its PDF is stored too: the Policy download step is completed (2026-12-30)
+        await Promise.resolve(markStage(ctx.data, "policy", "completed", { policyNumber: paid.number }, { jobId: ctx.jobId, insurer: INSURER })).catch(() => false);
         ctx.log(`✅ United India - policy ${paid.number} was issued from CD earlier and its PDF is stored - nothing is paid again, the run completes`);
         return { success: true, stage: "completed", policyNumber: paid.number, walletAlreadyIssued: true };
       }

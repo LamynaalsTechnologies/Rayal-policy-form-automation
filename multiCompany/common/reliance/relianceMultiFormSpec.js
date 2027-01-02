@@ -38,6 +38,7 @@ const CHANGES = [
   { tag: "1", from: ["const { fillAppointeeIfMinor } = require(\"./reliance/relianceAppointee\");"], to: ["const { fillAppointeeIfMinor } = require(\"../../../fullPolicycompany/reliance/relianceAppointee\");"] },
   { tag: "1", from: ["const ownerPa = require(\"./reliance/relianceOwnerPa\"); // the PA box, its licence question, Tenure and Sum Insured"], to: ["const ownerPa = require(\"../../../fullPolicycompany/reliance/relianceOwnerPa\"); // the PA box, its licence question, Tenure and Sum Insured"] },
   { tag: "1", from: ["const { applyRelianceAddons } = require(\"./reliance/relianceAddons\");"], to: ["const { applyRelianceAddons } = require(\"../../../fullPolicycompany/reliance/relianceAddons\"); // [MC] 1"] },
+  { tag: "1", from: ["const pageSnapshot = require(\"../lib/pageSnapshot\");"], to: ["const pageSnapshot = require(\"../../../lib/pageSnapshot\"); // [MC] 1"] },
   { tag: "1", from: ["} = require(\"./reliance/relianceWalletCdt\");"], to: ["} = require(\"../../../fullPolicycompany/reliance/relianceWalletCdt\");"] },
   { tag: "1", from: ["} = require(\"./reliance/relianceWalletIssue\");"], to: ["} = require(\"../../../fullPolicycompany/reliance/relianceWalletIssue\");"] },
   { tag: "1", from: ["} = require(\"./reliance/relianceQuotesPaging\");"], to: ["} = require(\"../../../fullPolicycompany/reliance/relianceQuotesPaging\");"] },

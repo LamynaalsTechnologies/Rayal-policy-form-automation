@@ -171,7 +171,8 @@ test(".env view: every secret hidden (keys, passwords, tokens, DB / service URLs
   }
 });
 
-test("the real pm2 runner: execFile with the fixed arguments and NO shell (a fake pm2 script records them)", async () => {
+// the fake pm2 is a #! script: Windows cannot execFile one, so this runs on Linux / macOS (where the agent itself runs)
+test("the real pm2 runner: execFile with the fixed arguments and NO shell (a fake pm2 script records them)", { skip: process.platform === "win32" && "a #! script cannot be run on Windows" }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "scagent-bin-"));
   try {
     const record = path.join(dir, "args.json");
@@ -221,7 +222,8 @@ test("over HTTP (a local test server): JSON in, JSON out, the key header checked
 test("a port already used by another program: the agent says so plainly and exits (it never shares the port)", async () => {
   const { spawn } = require("child_process");
   const busy = require("http").createServer(() => {});
-  await new Promise((r) => busy.listen(0, "127.0.0.1", r));
+  // on every address, as the agent listens: on Windows a port held on 127.0.0.1 only can still be taken on all of them
+  await new Promise((r) => busy.listen(0, r));
   const port = busy.address().port;
   try {
     const child = spawn(process.execPath, [path.join(__dirname, "..", "serverControlAgent", "agent.js")], {
@@ -230,7 +232,9 @@ test("a port already used by another program: the agent says so plainly and exit
     });
     let err = "";
     child.stderr.on("data", (d) => (err += d));
+    const stopIt = setTimeout(() => child.kill(), 15000); // an agent that did start anyway is never left running
     const code = await new Promise((r) => child.on("exit", r));
+    clearTimeout(stopIt);
     assert.equal(code, 1);
     assert.match(err, new RegExp(`Not started - port ${port} is already used by another program`));
   } finally {

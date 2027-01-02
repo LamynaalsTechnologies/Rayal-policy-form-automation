@@ -351,6 +351,7 @@ test("CD: CD chosen, the note BEFORE the press, pressed ONCE, never refreshed / 
     `number ${NUMBER}`,
     "stage payment completed",
     "pdf saved",
+    "stage policy completed", // Policy download, its own step (2026-12-30)
   ]);
   const note = dd.store.st.claims[0];
   assert.equal(note.state, "submit-pressed");
@@ -358,7 +359,10 @@ test("CD: CD chosen, the note BEFORE the press, pressed ONCE, never refreshed / 
   assert.equal(note.method, "CD");
   assert.equal(note.proposalNumber, PROPOSAL);
   assert.equal(note.portalUser, "agent1");
-  assert.deepEqual(dd.calls.marks, [{ stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER } }]);
+  assert.deepEqual(dd.calls.marks, [
+    { stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER } },
+    { stage: "policy", status: "completed", extra: { policyNumber: NUMBER } }, // Policy download, its own step (2026-12-30)
+  ]);
   assert.equal(dd.calls.files.length, 1);
   assert.equal(dd.calls.files[0].label, "Policy Document");
   assert.match(dd.calls.uploads[0].key, new RegExp(`^Policy/\\d+-[A-Z0-9]{9}/${NUMBER}\\.pdf$`));
@@ -668,7 +672,14 @@ test("PDF: Policy Document gives no file = the number stays saved, [E401] never 
   assert.deepEqual(dd.store.st.numbers, [NUMBER]);
   assert.equal(dd.store.st.note.state, "issued");
   assert.equal(dd.store.st.note.pdfStoredAt, undefined);
-  assert.deepEqual(dd.calls.marks, [{ stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER } }]);
+  // Payment stays completed (the money went); only the Policy download step failed (2026-12-30)
+  assert.equal(dd.calls.marks.length, 2);
+  assert.deepEqual(dd.calls.marks[0], { stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER } });
+  assert.equal(dd.calls.marks[1].stage, "policy");
+  assert.equal(dd.calls.marks[1].status, "failed");
+  assert.equal(dd.calls.marks[1].extra.policyNumber, NUMBER);
+  assert.match(dd.calls.marks[1].extra.error, /its PDF could not be taken/);
+  assert.ok(colonFree(dd.calls.marks[1].extra.error), dd.calls.marks[1].extra.error);
 });
 
 test("PDF: a file that is not a PDF is not stored as the policy", async () => {
@@ -1089,7 +1100,10 @@ test("handler: issued earlier with its number and PDF (the gate says done) = com
   const { ctx, lines } = ctxOf();
   assert.deepEqual(await body(ctx), { success: true, stage: "completed", policyNumber: NUMBER, walletAlreadyIssued: true });
   assert.deepEqual(calls, []);
-  assert.deepEqual(marks, [{ stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER }, opts: { jobId: "tp_united india_A_1", insurer: "United India" } }]);
+  assert.deepEqual(marks, [
+    { stage: "payment", status: "completed", extra: { mode: "wallet", method: "CD", policyNumber: NUMBER }, opts: { jobId: "tp_united india_A_1", insurer: "United India" } },
+    { stage: "policy", status: "completed", extra: { policyNumber: NUMBER }, opts: { jobId: "tp_united india_A_1", insurer: "United India" } },
+  ]);
   assert.ok(lines.some((l) => /policy 2805003126P113789449 was issued from CD earlier and its PDF is stored - nothing is paid again, the run completes/.test(l)));
 });
 

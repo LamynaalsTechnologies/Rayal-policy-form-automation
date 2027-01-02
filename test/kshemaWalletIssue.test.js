@@ -697,9 +697,14 @@ for (const [name, file] of [
 
   test(`${name}: a paid wallet policy completes with its number; a failed one is failed with the money-aware result`, () => {
     const issue = at("await payWithCdBalanceAndIssue({");
-    const failed = flow.slice(issue, flow.indexOf("await markStage(data, \"payment\", \"completed\"", issue));
+    const failed = flow.slice(issue, flow.indexOf("await markStage(data, \"payment\", \"completed\", { mode: \"wallet\", link: issued.policyPageUrl, policyNumber", issue));
     assert.match(failed, /\.\.\.failureResultOf\(issued\)/);
     assert.match(failed, /await markStage\(data, "payment", "failed", \{ mode: "wallet", error: issued\.error \}/);
+    // Policy download step (2026-12-30): issued but no number / PDF = payment completed + Policy download failed
+    assert.match(failed, /if \(ISSUED_THEN_NO_PDF\.has\(issued\.code\)\) \{[\s\S]*?markStage\(data, "payment", "completed"[\s\S]*?markStage\(data, "policy", "failed"[\s\S]*?\} else \{\s*await markStage\(data, "payment", "failed"/);
+    assert.match(src, /new Set\(\["NUMBER_MISSING", "PDF_MISSING", "PDF_NOT_STORED"\]\)/);
+    const success = flow.slice(flow.indexOf("link: issued.policyPageUrl, policyNumber: issued.policyNumber }", issue));
+    assert.match(success.slice(0, 300), /await markStage\(data, "policy", "completed", \{ policyNumber: issued\.policyNumber \}/);
     const done = flow.slice(issue, flow.indexOf('log("🎉 KSHEMA flow successfully completed', issue));
     assert.match(done, /policyNumber: issued\.policyNumber,/);
     assert.match(done, /documentUploadError: issued\.warning/);

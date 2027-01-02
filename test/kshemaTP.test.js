@@ -155,7 +155,8 @@ test("quote copy: no IDV, no OD discount, no add-ons, and the TP submit asks KSH
   assert.match(source, /const providedIdv = 0;/);
   // discount and Nil Depreciation are zeroed before the sections are filled
   assert.match(source, /fillSection\(driver, \{ \.\.\.data, discount: 0, ODDiscount: 0 \}, PREMIUM_FIELDS/);
-  assert.match(source, /fillSection\(driver, \{ \.\.\.data, zeroDepreciation: false \}, ADDON_FIELDS/);
+  // every add-on off on a TP policy: Nil Depreciation and, since 2026-12-28, Return to Invoice / Engine Protection
+  assert.match(source, /fillSection\(driver, \{ \.\.\.data, zeroDepreciation: false, returnToInvoice: false, engineProtection: false \}, ADDON_FIELDS/);
   // a quote with no add-ons page can still be seen to have gone through: by KSHEMA's step bar, never by the "Save and
   // Finalize" button / download icon, which are ON the Quote page too (the 2026-10-16 run took them as "moved")
   const submit = source.slice(at(source, "async function submitQuoteForm(driver) {"), at(source, "const ADDON_FIELDS = ["));

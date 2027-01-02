@@ -390,3 +390,77 @@ test("scheduleLinkLook: the schedule page loaded and no download for 2 s -> page
   assert.equal(r3.pageOnly, false);
   assert.ok(other.at() >= 21500, "no schedule page -> the old full look");
 });
+
+// speed 2026-12-29: Reliance hides the popup's close button itself (style="display: none") in a session with no popup
+test("relianceSettle.dashboardPopup: close button hidden by the page + menu up -> no popup at once, even while the page is busy", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 5_000_000 });
+  try {
+    const withHidden = (page, hiddenAt) => {
+      const base = page.driver.executeScript;
+      page.driver.executeScript = async (fn, arg) =>
+        String(fn).includes("closeHiddenByPageInPage") ? page.at() >= hiddenAt : base(fn, arg);
+      return page;
+    };
+    // busy dashboard (its widgets keep asking): the old rule waited the full 7 s here
+    const busy = withHidden(reliancePage({ activity: () => ({ active: 1, loading: false }), shown: () => ["divMainMotors"] }), 0);
+    const t0 = busy.now();
+    assert.equal(await rs.dashboardPopup(busy.driver, 7000, { everyMs: 100 }), null);
+    assert.ok(busy.now() - t0 <= 100, `took ${busy.now() - t0}`);
+
+    // a shown popup still wins: the close button is returned, never "no popup"
+    const shown = withHidden(reliancePage({ activity: () => ({ active: 1, loading: false }), shown: () => ["divMainMotors", "Closebutton"] }), 0);
+    const btn = await rs.dashboardPopup(shown.driver, 7000, { everyMs: 100 });
+    assert.equal(btn && btn.id, "Closebutton");
+
+    // the menu not up yet -> not decided on the hidden button alone
+    const noMenu = withHidden(reliancePage({ activity: () => ({ active: 1, loading: false }), shown: (t) => (t >= 2000 ? ["divMainMotors"] : []) }), 0);
+    const s0 = noMenu.now();
+    assert.equal(await rs.dashboardPopup(noMenu.driver, 7000, { everyMs: 100 }), null);
+    const took = noMenu.now() - s0;
+    assert.ok(took >= 2000 && took <= 2200, `waited for the menu: ${took}`);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("relianceSettle.closePopupIfShown: closes a shown popup with its own button; nothing shown -> false", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 5_000_000 });
+  try {
+    const clicks = [];
+    const page = reliancePage({ activity: () => ({ active: 0, loading: false }), shown: () => ["Closebutton"] });
+    const base = page.driver.executeScript;
+    page.driver.executeScript = async (fn, arg) => {
+      if (String(fn).includes("click()")) clicks.push(arg && arg.id);
+      return base(fn, arg);
+    };
+    assert.equal(await rs.closePopupIfShown(page.driver), true);
+    assert.deepEqual(clicks, ["Closebutton"]);
+    const none = reliancePage({ activity: () => ({ active: 0, loading: false }), shown: () => [] });
+    assert.equal(await rs.closePopupIfShown(none.driver), false);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+// speed 2026-12-30: the popup box not on screen (and no modal state) for 0.5 s with the menu up -> no popup, busy page or not
+test("relianceSettle.dashboardPopup: popup box not shown for 0.5 s + menu up -> null after ~0.5 s; a popup that shows first wins", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 5_000_000 });
+  try {
+    const withGone = (page, goneFrom) => {
+      const base = page.driver.executeScript;
+      page.driver.executeScript = async (fn, arg) => (String(fn).includes("popupNotShownInPage") ? page.at() >= goneFrom : base(fn, arg));
+      return page;
+    };
+    const busy = withGone(reliancePage({ activity: () => ({ active: 1, loading: false }), shown: () => ["divMainMotors"] }), 0);
+    const t0 = busy.now();
+    assert.equal(await rs.dashboardPopup(busy.driver, 7000, { everyMs: 100 }), null);
+    const took = busy.now() - t0;
+    assert.ok(took >= 500 && took <= 700, `busy page, popup gone -> ~0.5 s (was the full 7 s), took ${took}`);
+
+    const showsFirst = withGone(reliancePage({ activity: () => ({ active: 1, loading: false }), shown: (t) => (t >= 200 ? ["divMainMotors", "Closebutton"] : ["divMainMotors"]) }), 9999);
+    const btn = await rs.dashboardPopup(showsFirst.driver, 7000, { everyMs: 100 });
+    assert.equal(btn && btn.id, "Closebutton");
+  } finally {
+    mock.timers.reset();
+  }
+});

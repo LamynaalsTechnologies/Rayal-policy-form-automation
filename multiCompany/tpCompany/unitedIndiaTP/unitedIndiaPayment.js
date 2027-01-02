@@ -585,6 +585,10 @@ async function finishIssued(driver, data, { number, mode, store, how }, x) {
   await Promise.resolve(x.markStage(data, "payment", "completed", { mode, method: MODES[mode].method, policyNumber: number })).catch(() => false);
   const pdf = await takePolicyPdf(driver, data, { number, store, policyDocId: savedNumber.policyDocId }, x);
   if (!pdf.ok) {
+    // its own step (the owner, 2026-12-30): the payment is completed above, only the Policy download failed
+    if (mode === "wallet") {
+      await Promise.resolve(x.markStage(data, "policy", "failed", { policyNumber: number, error: noColon(`its PDF could not be taken (${noColon(pdf.why)})`).slice(0, 300) })).catch(() => false);
+    }
     throw new MultiCompanyError(
       "E401",
       `United India - policy ${number} is issued and its number is saved, but its PDF could not be taken (${noColon(pdf.why)}). Nothing is paid again. Download the policy PDF from United India and upload it on the policy by hand.`,
@@ -592,6 +596,7 @@ async function finishIssued(driver, data, { number, mode, store, how }, x) {
     );
   }
   warnings.push(...((pdf.saved && pdf.saved.warnings) || []));
+  if (mode === "wallet") await Promise.resolve(x.markStage(data, "policy", "completed", { policyNumber: number })).catch(() => false); // its own step (2026-12-30)
   x.log(`🎉 United India - policy ${number} issued, its number and PDF saved`);
   return {
     success: true,

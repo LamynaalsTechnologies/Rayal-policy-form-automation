@@ -17,6 +17,9 @@ const stepTiming = require("./lib/stepTiming");
 {
   const { WebDriver, WebElementPromise } = require("selenium-webdriver");
   stepTiming.installDriverTiming(WebDriver, { WebElementPromise });
+  // speed work, LOCAL test runs only: every click / typing with its element data and loader time (lib/clickProbe.js).
+  // Does nothing unless PAGE_SNAPSHOTS is on.
+  require("./lib/clickProbe").installClickProbe(WebDriver);
   stepTiming.installDbConnectTiming(require("mongodb").MongoClient, { currentKey: stallWatch.currentKey });
 }
 // One record per run on the job (who started it, which login, step times) - lib/runHistory.js

@@ -633,6 +633,7 @@ async function payWithCdt(driver, o = {}) {
     }
 
     // 8. last look (Breaker), then Add — once
+    await require("../../lib/pageSnapshot").snap(driver, "payment-before-add", { run: proposal }); // local speed work only (PAGE_SNAPSHOTS)
     checkpoint("wallet-cdt-add");
     const rowsBefore = after.rows;
     let addClicked = false;

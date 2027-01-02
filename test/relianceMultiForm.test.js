@@ -410,7 +410,8 @@ test("[MC] 15: the exact words after Calculate Premium and after Save — the al
   const refusal = code.indexOf("await afterCalculatePremium(driver,", done);
   const save = code.indexOf('console.log("Clicked Save button!");', refusal);
   const saveAlert = code.indexOf("await afterSaveClick(driver);", save);
-  const sleep3 = code.indexOf("await relianceSettle.idleOrPause(driver, 3000, { stableMs: 500 });", saveAlert); // the flow's 3 s (speed round 4: ends when the portal is idle)
+  // the wait for Save's answer: the "Proposal Saved Successfully" message itself (speed 2026-12-31: the idle wait before it is gone)
+  const sleep3 = code.indexOf(`until.elementLocated(By.xpath("//span[contains(text(), 'Proposal Saved Successfully')]"))`, saveAlert);
   const failure = code.indexOf('await explainSaveFailure(driver) : new Error("Proposal number extraction failed")', sleep3);
   const order = [click, alertWatch, loader, done, refusal, save, saveAlert, sleep3, failure];
   assert.ok(order.every((n) => n > 0), `every landmark found ${JSON.stringify(order)}`);

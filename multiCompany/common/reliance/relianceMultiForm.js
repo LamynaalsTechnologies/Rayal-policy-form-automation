@@ -73,6 +73,8 @@ const { fillAppointeeIfMinor } = require("../../../fullPolicycompany/reliance/re
 const ownerPa = require("../../../fullPolicycompany/reliance/relianceOwnerPa"); // the PA box, its licence question, Tenure and Sum Insured
 // Return To Invoice / Engine Protector, ticked by name with the policy's rate (owner, 2026-12-29)
 const { applyRelianceAddons } = require("../../../fullPolicycompany/reliance/relianceAddons"); // [MC] 1
+// the portal page at the main points of a run, for the speed work (owner 2026-12-29; OFF unless PAGE_SNAPSHOTS)
+const pageSnapshot = require("../../../lib/pageSnapshot"); // [MC] 1
 // Get Coverage Details is fired four ways, so Reliance answers four times, in any order, and every answer redraws
 // the cover table and re-ticks PA to Owner Driver. Wait for the last answer; check PA is really off.
 const {
@@ -588,6 +590,7 @@ async function loginOnClonedBrowser(driver, jobId, credentials) {
       currentUrl.includes("FromImdLogin=fromlogin")
     ) {
       console.log(`✅ [${jobId}] Login successful on cloned browser!`);
+      await pageSnapshot.snap(driver, "after-login", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
       return true;
     } else {
       console.error(
@@ -1306,21 +1309,28 @@ async function fillRelianceMultiForm( // [MC] 6
     */
     console.log("⚠️ SKIPPED Session Health Check (User Request)");
 
+    await pageSnapshot.snap(driver, "dashboard", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
     // === STEP 1.1: Close popup modal if present ===
     try {
       // Speed round 4: until the popup's close button is on screen, or the Motors menu is on screen and the page has been
       // idle 1.5 s with no popup - at most the old 2 s + 5 s.
+      // (speed 2026-12-29) and at once when the page has loaded and Reliance has hidden the popup's close button itself:
+      // then no popup comes in this session. A popup that still comes late is closed before the Motors menu is used.
       console.log("Checking for modal close button...");
+      const popupLookStarted = Date.now();
       const closeBtn = await relianceSettle.dashboardPopup(driver, 7000);
+      console.log(`[speed] dashboard popup look: ${closeBtn ? "popup shown" : "no popup"} after ${Date.now() - popupLookStarted} ms`);
       if (!closeBtn) throw new Error("no popup");
       await driver.executeScript("arguments[0].click();", closeBtn);
       console.log("Modal closed!");
-      await relianceSettle.idleOrPause(driver, 2000);
+      // (speed 2026-12-29) the idle wait right below runs for both cases - a second one here waited up to 2 s more
     } catch (err) {
       console.log("No modal detected, continuing...");
     }
 
-    await relianceSettle.idleOrPause(driver, 2000);
+    // (speed 2026-12-30) the dashboard's own widgets keep asking the server, so this always ran its full 2 s; the Motors
+    // menu step below waits for the menu itself (4 attempts), so a short settle is enough
+    await relianceSettle.idleOrPause(driver, 800);
 
     // === STEP 2: wait for Motors menu ===
     const motorsMenu = await driver.wait(
@@ -1383,11 +1393,16 @@ async function fillRelianceMultiForm( // [MC] 6
         if (recovered.policyNumber) data.policyNumber = recovered.policyNumber; // the merged PDF is named after it
         policyPdfOnPolicy = true; // the policy has its PDF (stored now, or already there)
         await markStage(data, "payment", "completed", { mode: "wallet", proposalNumber: data.proposalNumber || data.proposal_number || null }, { jobId });
+        // its own step (the owner, 2026-12-30): the PDF is stored, so Policy download is completed
+        await markStage(data, "policy", "completed", { policyNumber: data.policyNumber || issuedRecovery.number || null }, { jobId });
       } catch (recoveryErr) {
         if (isAutomationStop(recoveryErr)) throw recoveryErr;
         // the payment was made earlier: a failure here is a post-submission one, never retried by itself
         hadError = true;
         const info = await captureErrorScreenshot(driver, recoveryErr, data, "recovery-error");
+        // (the owner, 2026-12-30) the policy was issued earlier - the PAYMENT is done; only the Policy download failed
+        await markStage(data, "payment", "completed", { mode: "wallet", proposalNumber: data.proposalNumber || data.proposal_number || null }, { jobId });
+        await markStage(data, "policy", "failed", { policyNumber: issuedRecovery.number || null, error: String((recoveryErr.keepMessage ? recoveryErr.message : info.onPageError || recoveryErr.message) || "").slice(0, 500) }, { jobId });
         return {
           success: false,
           error: recoveryErr.keepMessage ? recoveryErr.message : info.onPageError || recoveryErr.message,
@@ -1421,6 +1436,8 @@ async function fillRelianceMultiForm( // [MC] 6
     let twoWheelerClicked = false;
     for (let menuAttempt = 1; menuAttempt <= 4 && !twoWheelerClicked; menuAttempt++) {
       try {
+        // (speed 2026-12-29) a dashboard popup that came after the popup look would cover the menu: close it first
+        if (await relianceSettle.closePopupIfShown(driver)) console.log("Closed the dashboard popup that came late");
         console.log(`Hovering on Motors menu (attempt ${menuAttempt}/4)...`);
         await driver
           .actions({ bridge: true })
@@ -1749,7 +1766,7 @@ async function fillRelianceMultiForm( // [MC] 6
           }
 
           await waitForLoaderToDisappear(driver);
-          await driver.sleep(500);
+          await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-30)
           pincodeSelected = true;
           console.log(`✅ Pincode ${pinCodeValue} selected (attempt ${pinAttempt})`);
         } else {
@@ -1781,6 +1798,7 @@ async function fillRelianceMultiForm( // [MC] 6
       await relianceSettle.idleOrPause(driver, 2000); // old: a flat 2 s (speed round 4)
 
       // === STEP 7: Submit Button ===
+      await pageSnapshot.snap(driver, "customer-form-filled", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
       console.log("Looking for submit button...");
       await waitForElementAndRetry(driver, By.id("btnSubmit"), "click");
       console.log("Clicked Submit button!");
@@ -1898,6 +1916,7 @@ async function fillRelianceMultiForm( // [MC] 6
         console.log("Customer validation attempted!");
 
         // === STEP 9: Fill Vehicle Details ===
+        await pageSnapshot.snap(driver, "vehicle-form", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
         console.log("Filling vehicle details...");
 
         // The Make & Model collector (scripts/relianceCollectModels.js) comes this far with the normal steps above - login,
@@ -2464,7 +2483,7 @@ async function fillRelianceMultiForm( // [MC] 6
             if (!isChecked) {
               await driver.executeScript("arguments[0].click();", zeroDepCheckbox);
               console.log("Checked Zero Depreciation (Nil Depreciation) checkbox");
-              await driver.sleep(1000);
+              await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-30)
             } else {
               console.log("Zero Depreciation already checked");
             }
@@ -2493,7 +2512,7 @@ async function fillRelianceMultiForm( // [MC] 6
               );
               console.log("Filled Zero Depreciation Percentage and triggered validation");
             }
-            await driver.sleep(500);
+            await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-30)
           } else {
             console.log("Zero Depreciation not requested. Leaving as-is.");
           }
@@ -2544,7 +2563,7 @@ async function fillRelianceMultiForm( // [MC] 6
               }
             `);
             console.log("Triggered VehicleHypothicate() function");
-            await driver.sleep(2000);
+            await relianceSettle.idleOrPause(driver, 2000, { stableMs: 250 }); // old: a flat 2000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
             // Force financier sections to be visible
             await driver.executeScript(`
@@ -2566,7 +2585,7 @@ async function fillRelianceMultiForm( // [MC] 6
               }
             `);
             console.log("Forced financier sections to be visible");
-            await driver.sleep(1000);
+            await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
             // Select Financier Type (default to Hypothecated)
             console.log(`Selecting financier type...`);
@@ -2590,7 +2609,7 @@ async function fillRelianceMultiForm( // [MC] 6
               } catch(e) { return { ok: false, error: e && e.message }; }
             `);
             console.log("Financier type select result:", finTypeResult);
-            await driver.sleep(600);
+            await relianceSettle.idleOrPause(driver, 600, { stableMs: 250 }); // old: a flat 600 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
             // Fill Financier Name - Enter text and select FIRST result
             if (data.financierName) {
@@ -2624,16 +2643,16 @@ async function fillRelianceMultiForm( // [MC] 6
                 "arguments[0].scrollIntoView({block: 'center'});",
                 financierNameInput
               );
-              await driver.sleep(500);
+              await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Clear and type the financier name
               await driver.executeScript("arguments[0].value = '';", financierNameInput);
-              await driver.sleep(300);
+              await relianceSettle.idleOrPause(driver, 300, { stableMs: 250 }); // old: a flat 300 ms - now until Reliance is idle, never longer (speed 2026-12-29)
               await driver.executeScript("arguments[0].click();", financierNameInput);
-              await driver.sleep(300);
+              await relianceSettle.idleOrPause(driver, 300, { stableMs: 250 }); // old: a flat 300 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               await financierNameInput.sendKeys(data.financierName);
-              await driver.sleep(1500);
+              // (speed 2026-12-29) old: a flat 1.5 s here and 3 s after the events below - now one wait for the list itself
 
               // Trigger autocomplete events
               await driver.executeScript(`
@@ -2645,7 +2664,16 @@ async function fillRelianceMultiForm( // [MC] 6
               console.log(`Typed financier name: ${data.financierName}`);
 
               // Wait for autocomplete dropdown
-              await driver.sleep(3000);
+              // until the list's first line is on screen AND Reliance has had no request running for 0.4 s (the events above can
+              // start a second search a moment later; its answer redraws the list) - at most the old 1.5 s + 3 s
+              await relianceSettle.untilReady(
+                driver,
+                async () =>
+                  (await driver.executeScript(
+                    "var li = document.querySelector('#AutoFinancierName_listbox li'); return !!(li && li.offsetParent !== null && li.textContent.trim());"
+                  )) && (await relianceSettle.portalIdleNow(driver)),
+                { capMs: 4500, everyMs: 150, quietMs: 400 }
+              );
 
               // Select FIRST result from dropdown
               let selected = false;
@@ -2683,14 +2711,14 @@ async function fillRelianceMultiForm( // [MC] 6
               }
 
               if (selected) {
-                await driver.sleep(1000);
+                await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
                 await driver.executeScript(`
                   if (typeof ValidateFinancierName === 'function') {
                     try { ValidateFinancierName(); } catch(e) {}
                   }
                 `);
                 console.log("Triggered ValidateFinancierName() function");
-                await driver.sleep(1000);
+                await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
               }
             } else {
               console.log("No financier name provided");
@@ -2707,7 +2735,7 @@ async function fillRelianceMultiForm( // [MC] 6
               `);
               console.log(`💾 Saved financier name before address fill: ${savedFinancierName}`);
 
-              await driver.sleep(1500);
+              await relianceSettle.idleOrPause(driver, 1500, { stableMs: 250 }); // old: a flat 1500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Force address field to be visible and enabled
               await driver.executeScript(`
@@ -2737,7 +2765,7 @@ async function fillRelianceMultiForm( // [MC] 6
                 "arguments[0].scrollIntoView({block: 'center'});",
                 financierAddressInput
               );
-              await driver.sleep(500);
+              await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Clear and fill using JavaScript
               await driver.executeScript(`
@@ -2747,7 +2775,7 @@ async function fillRelianceMultiForm( // [MC] 6
                 el.value = '';
               `, financierAddressInput);
 
-              await driver.sleep(500);
+              await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
               await financierAddressInput.sendKeys(data.financierAddress);
               console.log(`✅ Filled financier address: ${data.financierAddress}`);
 
@@ -2765,7 +2793,7 @@ async function fillRelianceMultiForm( // [MC] 6
                 }
               `, savedFinancierName);
 
-              await driver.sleep(800);
+              await relianceSettle.idleOrPause(driver, 800, { stableMs: 250 }); // old: a flat 800 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Trigger events WITHOUT blur to prevent form refresh/hiding fields
               await driver.executeScript(`
@@ -2789,7 +2817,7 @@ async function fillRelianceMultiForm( // [MC] 6
                 }
               `, savedFinancierName);
 
-              await driver.sleep(1000);
+              await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Re-trigger VehicleHypothicate() to ensure all financier fields remain visible
               // BUT preserve the financier name value before calling it
@@ -2816,7 +2844,7 @@ async function fillRelianceMultiForm( // [MC] 6
                   }
                 }
               `);
-              await driver.sleep(1000);
+              await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Re-ensure all form fields are still visible after address fill
               await driver.executeScript(`
@@ -2877,7 +2905,7 @@ async function fillRelianceMultiForm( // [MC] 6
                   }
                 }
               `);
-              await driver.sleep(500);
+              await relianceSettle.idleOrPause(driver, 500, { stableMs: 250 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
               // Wait for any loaders to disappear that might have been triggered
               await waitForLoaderToDisappear(driver);
@@ -3122,7 +3150,7 @@ async function fillRelianceMultiForm( // [MC] 6
                     if (typeof OnchangeofRelatioship === "function") OnchangeofRelatioship();
                   }
                 `);
-                await driver.sleep(1000);
+                await relianceSettle.idleOrPause(driver, 1000, { stableMs: 250 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-30)
 
                 // Fill "Other" name if needed (index 6 is Others)
                 if (targetIndex === 6 && data.otherRelationName) {
@@ -3187,6 +3215,7 @@ async function fillRelianceMultiForm( // [MC] 6
           if (!addonsAgain.ok) throw new Error(addonsAgain.error);
         }
 
+        await pageSnapshot.snap(driver, "cover-table", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
         // [MC] 5: the filled form, before the premium is calculated and anything is saved (no-op unless the Breaker is on)
         Breaker.checkpoint(`${mcLabel}/quote`); // [MC] 5
 
@@ -3260,8 +3289,9 @@ async function fillRelianceMultiForm( // [MC] 6
           console.log("Clicked Save button!");
           // [MC] 15: Reliance OD only — an alert() raised by Save is the answer.
           if (mcKind === "od") await afterSaveClick(driver); // [MC] 15
-          // Save's request answered (the "Proposal Saved Successfully" wait follows as before); old: a flat 3 s (speed round 4)
-          await relianceSettle.idleOrPause(driver, 3000, { stableMs: 500 });
+          // (speed 2026-12-31) no separate "idle" wait here any more (live: 2.8 s): the "Proposal Saved Successfully" wait below
+          // (up to 10 s) is itself the wait for Save's answer - the message comes only when Save is done. Old: a flat 3 s, then
+          // idleOrPause(3000, 500 quiet).
 
           // === NEW FLOW: Extract Proposal Number ===
           console.log("Extracting proposal number from success message...");
@@ -3277,6 +3307,7 @@ async function fillRelianceMultiForm( // [MC] 6
             // Get the text content which includes proposal and quote numbers
             const messageText = await successMessage.getText();
             console.log(`📋 Success message: ${messageText}`);
+            await pageSnapshot.snap(driver, "proposal-saved", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
 
             // Extract proposal number using regex: "R" followed by numbers
             const proposalMatch = messageText.match(/R\d+/);
@@ -3331,16 +3362,34 @@ async function fillRelianceMultiForm( // [MC] 6
               ),
               10000
             );
-            await driver.wait(until.elementIsVisible(viewPolicyLink), 5000);
-            try {
-              await viewPolicyLink.click();
-            } catch {
-              await driver.executeScript("arguments[0].click();", viewPolicyLink);
+            // The Utilities menu does not always open on the first hover (seen 2026-12-29: the link stayed hidden 5 s and the
+            // run failed right after the proposal was saved). Hover once more, then - the link is a plain <a href> with no
+            // click handler - open its own address, which is exactly what clicking it does.
+            let linkShown = await driver.wait(until.elementIsVisible(viewPolicyLink), 2500).then(() => true, () => false);
+            if (!linkShown) {
+              console.log("⚠️ View Policy link not shown after the hover - hovering on Utility again");
+              await driver.actions({ bridge: true }).move({ x: 5, y: 5 }).move({ origin: utilityMenu }).perform().catch(() => {});
+              linkShown = await driver.wait(until.elementIsVisible(viewPolicyLink), 2500).then(() => true, () => false);
             }
-            console.log("✅ Clicked 'View Policy' link");
+            if (linkShown) {
+              try {
+                await viewPolicyLink.click();
+              } catch {
+                await driver.executeScript("arguments[0].click();", viewPolicyLink);
+              }
+              console.log("✅ Clicked 'View Policy' link");
+            } else {
+              const href = await viewPolicyLink.getAttribute("href");
+              if (!/\/Policy\/ViewPolicySearch/i.test(String(href || ""))) {
+                throw new Error(`View Policy link stayed hidden and its address is not the View Policy page (${href})`);
+              }
+              console.log(`⚠️ View Policy link still hidden - opening its address ${href}`);
+              await driver.get(href);
+            }
             // Until the View Policy page (/Policy/ViewPolicySearch) has loaded; old: a flat 3 s, never longer now (speed round 4)
             await relianceSettle.untilAt(driver, "/Policy/ViewPolicySearch", 3000);
             console.log("⚠️  View Policy opens on same page (no new tab)");
+            await pageSnapshot.snap(driver, "view-policy-page", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
 
           } catch (err) {
             console.log("❌ Error navigating to View Policy:", err.message);
@@ -3557,10 +3606,13 @@ async function fillRelianceMultiForm( // [MC] 6
                 12000
               );
               console.log("✅ Search results loaded - DO KYC link appeared");
+              await pageSnapshot.snap(driver, "view-policy-search", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
             } catch (waitErr) {
               console.log("⚠️  DO KYC link not found immediately after search. Waiting more...");
-              await driver.sleep(3000);
-              // Page might need more time to load
+              // Page might need more time to load: up to the old 3 s, but only until the link is there (speed 2026-12-29)
+              await driver.wait(until.elementLocated(By.xpath("//a[contains(text(), 'DO KYC')]")), 3000).catch((e) => {
+                if (relianceSettle.isStop(e)) throw e;
+              });
             }
 
           } catch (err) {
@@ -3694,6 +3746,7 @@ async function fillRelianceMultiForm( // [MC] 6
                 await driver.sleep(200); // old 500 (speed round 4)
                 const newUrl = await driver.getCurrentUrl();
                 console.log(`✅ Switched to KYC window, URL: ${newUrl}`);
+                await pageSnapshot.snap(driver, "kyc-page", { run: jobId }); // local speed work only (PAGE_SNAPSHOTS)
               }
             } else {
               console.log("⚠️ No new tab opened, staying on current page");
@@ -5161,9 +5214,9 @@ async function fillRelianceMultiForm( // [MC] 6
                                         10000
                                       );
                                       await driver.executeScript("arguments[0].scrollIntoView({block: 'center'});", dropdown);
-                                      await driver.sleep(500);
+                                      await relianceSettle.idleOrPause(driver, 500, { stableMs: 300 }); // old: a flat 500 ms - now until Reliance is idle, never longer (speed 2026-12-29)
                                       await dropdown.click();
-                                      await driver.sleep(1000);
+                                      await relianceSettle.idleOrPause(driver, 1000, { stableMs: 300 }); // old: a flat 1000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
                                       // 2. Select "Send Payment Link" Option
                                       // User provided: Sent Payment Link option
@@ -5174,7 +5227,7 @@ async function fillRelianceMultiForm( // [MC] 6
                                       );
                                       await linkOption.click();
                                       console.log("✅ Selected 'Send Payment Link' from dropdown");
-                                      await driver.sleep(2000);
+                                      await relianceSettle.idleOrPause(driver, 2000, { stableMs: 300 }); // old: a flat 2000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
                                       // 3. Confirm Popup (OK Button)
                                       // User provided: <button ...><span class="ui-button-text">Ok</span></button>
@@ -5199,7 +5252,7 @@ async function fillRelianceMultiForm( // [MC] 6
                                           console.log("⚠️ Could not click OK button: " + e.message);
                                         }
                                       }
-                                      await driver.sleep(2000);
+                                      await relianceSettle.idleOrPause(driver, 2000, { stableMs: 300 }); // old: a flat 2000 ms - now until Reliance is idle, never longer (speed 2026-12-29)
 
                                       // 4. Click Yes Button (SendMail)
                                       // User provided: <input type="button" class="buttonSmall" value="Yes" onclick="SendMail(this)">
@@ -5251,14 +5304,23 @@ async function fillRelianceMultiForm( // [MC] 6
                                       // Brisk / merge steps below and the policy completes); every other end is an error or a stop.
                                       // RELIANCE_WALLET_SUBMIT_ENABLED=false = the wait after Add, exactly as before.
                                       const issued = await payWithCdtAndIssue({
-                                        ...walletArgs,
-                                        data,
-                                        jobId,
-                                        downloadDir:
-                                          jobBrowser?.profileInfo?.downloadDir ||
-                                          path.join(ROOT_DIR, "reliance_pdf", `job_${jobId}`),
-                                        // the same bucket and client the merged PDF goes to (uploadPolicyPdfToS3)
-                                        uploadPolicyPdf: uploadPolicyPdfToS3,
+                                          ...walletArgs,
+                                          data,
+                                          jobId,
+                                          downloadDir:
+                                            jobBrowser?.profileInfo?.downloadDir ||
+                                            path.join(ROOT_DIR, "reliance_pdf", `job_${jobId}`),
+                                          // the same bucket and client the merged PDF goes to (uploadPolicyPdfToS3)
+                                          uploadPolicyPdf: uploadPolicyPdfToS3,
+                                        }).catch(async (issueErr) => {
+                                        // (the owner, 2026-12-30) PDF_MISSING / PDF_NOT_STORED come only AFTER the policy was issued and its number saved:
+                                        // the payment is done - it is the Policy download step that failed (the catch below marks stageNow failed).
+                                        // The error itself goes on unchanged.
+                                        if (issueErr && (issueErr.code === "PDF_MISSING" || issueErr.code === "PDF_NOT_STORED")) {
+                                          await markStage(data, "payment", "completed", { mode: "wallet", proposalNumber }, { jobId });
+                                          stageNow = "policy";
+                                        }
+                                        throw issueErr;
                                       });
                                       if (issued.warning && !documentUploadError) documentUploadError = issued.warning;
                                       if (issued.policyNumber) data.policyNumber = issued.policyNumber; // the merged PDF is named after it
@@ -5397,6 +5459,9 @@ async function fillRelianceMultiForm( // [MC] 6
 
           if (paymentDone) {
             await markStage(data, "payment", "completed", { mode: paymentDone, proposalNumber }, { jobId });
+            // its own step (the owner, 2026-12-30): a wallet payment returns only with the PDF stored. A payment link has no
+            // Policy download step (the customer pays later) - it reads "na" from the payment's mode
+            if (paymentDone === "wallet") await markStage(data, "policy", "completed", { policyNumber: data.policyNumber || null }, { jobId });
           } else if (!paymentSkippedByConfig) {
             const linkPolicy = !!(data.Paymentmethod && String(data.Paymentmethod).toLowerCase() === "link");
             throw new RelianceStageError(

@@ -70,3 +70,38 @@ test("a text that is no code (a place name, nothing) keeps the old search and as
   assert.deepEqual((await planRtoPick({}, read)).typed, "coimbatore");
   assert.deepEqual(typed, []);
 });
+
+// speed 2026-12-29: the line is clicked straight from the open list; kept only when the box then reads exactly that line
+{
+  const { pickOpenLine } = require("../lib/relianceRtoPick");
+  const fake = ({ clicked = true, values = [] } = {}) => {
+    const calls = [];
+    let i = 0;
+    return {
+      calls,
+      sleep: async () => {},
+      executeScript: async (script, ...args) => {
+        calls.push(args);
+        if (/kendo:click/.test(script)) return clicked;
+        return values[Math.min(i++, values.length - 1)];
+      },
+    };
+  };
+  const LINE = "TAMIL NADU | Aranthangi | TN-55";
+  test("pickOpenLine: box reads the line -> true", async () => {
+    const d = fake({ values: ["AR|TN-55", "TAMIL NADU | Aranthangi | TN-55"] });
+    assert.strictEqual(await pickOpenLine(d, LINE, { everyMs: 1 }), true);
+    assert.deepStrictEqual(d.calls[0], ["RTOCityLocation", LINE]);
+  });
+  test("pickOpenLine: line not in the list -> false (full fill follows)", async () => {
+    assert.strictEqual(await pickOpenLine(fake({ clicked: false }), LINE), false);
+  });
+  test("pickOpenLine: box keeps the typed text / another line -> false", async () => {
+    assert.strictEqual(await pickOpenLine(fake({ values: ["AR|TN-55"] }), LINE, { waitMs: 20, everyMs: 1 }), false);
+    assert.strictEqual(await pickOpenLine(fake({ values: ["TAMIL NADU | Aranthangi | TN-55Z"] }), LINE, { waitMs: 20, everyMs: 1 }), false);
+  });
+  test("pickOpenLine: a browser error -> false, never throws", async () => {
+    const d = { sleep: async () => {}, executeScript: async () => { throw new Error("stale"); } };
+    assert.strictEqual(await pickOpenLine(d, LINE), false);
+  });
+}

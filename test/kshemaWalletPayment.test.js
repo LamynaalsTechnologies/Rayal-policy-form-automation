@@ -28,7 +28,9 @@ async function quiet(fn) {
   }
 }
 
-const URL_PAY = "https://motorinsurance.kshema.co/payment/choose";
+// KSHEMA's payment page since the December 2026 portal (kshemaSettle.paymentPageLoaded): a fake page on it counts as
+// loaded, so proceedToPayment does not sit out the consent wait and the settle cap on every call.
+const URL_PAY = "https://assurehub.kshema.co/payment?transactionId=T1";
 const RED_LINE = "Account not found. Username and broker code combination does not exist";
 const fast = { pollMs: 10, stableMs: 20, settleMs: 60, timeoutMs: 200, balanceMs: 60 };
 
@@ -80,6 +82,7 @@ function fakePage({ cards, action = "Select a payment method", url = URL_PAY, on
           action: state.action,
         };
       }
+      if (script === "return document.readyState") return "complete";
       return undefined; // scrollIntoView and the like
     },
     async sleep() {},

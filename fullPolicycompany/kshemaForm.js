@@ -52,6 +52,8 @@ const {
 const { isWalletPayment } = require("./kshema/kshemaWalletPayment");
 // A wallet policy pays with CD Balance once (a note first), then keeps the policy number and PDF; a re-run never pays again
 const { payWithCdBalanceAndIssue, recoverKshemaIssue, checkKshemaWalletGate, decideKshemaGate, failureResultOf } = require("./kshema/kshemaWalletIssue");
+// the CD Balance payment's failures that come only AFTER KSHEMA issued the policy: the payment is done, the Policy download is not
+const ISSUED_THEN_NO_PDF = new Set(["NUMBER_MISSING", "PDF_MISSING", "PDF_NOT_STORED"]);
 // Shared with Reliance and National — the CPA/RSA certificate is Brisk's, not
 // the insurer's, so the same three calls serve all three companies.
 const {
@@ -643,6 +645,8 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
   if (walletGate.action === "done") {
     log(`✅ Policy ${walletGate.number} was issued from CD Balance earlier and its PDF is stored - nothing is paid again, the run completes`);
     await markStage(data, "payment", "completed", { mode: "wallet", link: walletGate.marker.policyPageUrl || null, policyNumber: walletGate.number }, { jobId });
+    // its own step (the owner, 2026-12-30): the PDF was stored, so Policy download is completed
+    await markStage(data, "policy", "completed", { policyNumber: walletGate.number }, { jobId });
     return { success: true, stage: "completed", policyId: data.policyId || data._id, policyNumber: walletGate.number, walletAlreadyIssued: true };
   }
 
@@ -940,6 +944,9 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
       });
       if (!recovered.ok) {
         err(recovered.error);
+        // (the owner, 2026-12-30) the CD Balance payment was issued earlier: the PAYMENT is done, the Policy download failed
+        await markStage(data, "payment", "completed", { mode: "wallet", link: walletGate.marker.policyPageUrl || null }, { jobId });
+        await markStage(data, "policy", "failed", { error: recovered.error }, { jobId });
         const recoverShot = await captureScreenshot(driver, `kshema_wallet_recover_failed_${jobId}`, data, "wallet_recover_failed");
         return {
           success: false,
@@ -953,6 +960,7 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
         };
       }
       await markStage(data, "payment", "completed", { mode: "wallet", link: recovered.policyPageUrl, policyNumber: recovered.policyNumber }, { jobId });
+      await markStage(data, "policy", "completed", { policyNumber: recovered.policyNumber }, { jobId }); // its own step (2026-12-30)
       log(`🎉 KSHEMA policy ${recovered.policyNumber} finished from its saved policy page - nothing was paid again`);
       return {
         success: true,
@@ -1755,7 +1763,14 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
       });
       if (!issued.ok) {
         err(issued.error);
-        await markStage(data, "payment", "failed", { mode: "wallet", error: issued.error }, { jobId });
+        if (ISSUED_THEN_NO_PDF.has(issued.code)) {
+          // (the owner, 2026-12-30) Pay went through and KSHEMA issued the policy - only its number / PDF were not taken:
+          // the PAYMENT is completed, the Policy download step failed (a re-run takes them from the saved policy page)
+          await markStage(data, "payment", "completed", { mode: "wallet", link: issued.policyPageUrl || null, policyNumber: issued.policyNumber || null }, { jobId });
+          await markStage(data, "policy", "failed", { policyNumber: issued.policyNumber || null, error: issued.error }, { jobId });
+        } else {
+          await markStage(data, "payment", "failed", { mode: "wallet", error: issued.error }, { jobId });
+        }
         const walletShot = await captureScreenshot(driver, `kshema_wallet_payment_failed_${jobId}`, data, "wallet_payment_failed");
         return {
           success: false,
@@ -1771,6 +1786,7 @@ async function runKshemaFlow(data, jobId, loginUrl, registerBrowser) {
         };
       }
       await markStage(data, "payment", "completed", { mode: "wallet", link: issued.policyPageUrl, policyNumber: issued.policyNumber }, { jobId });
+      await markStage(data, "policy", "completed", { policyNumber: issued.policyNumber }, { jobId }); // its own step (2026-12-30)
       log(`🎉 KSHEMA policy ${issued.policyNumber} issued from CD Balance - its number and PDF are saved`);
       return {
         success: true,
