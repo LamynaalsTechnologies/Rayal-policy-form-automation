@@ -546,9 +546,16 @@ const readExpectedPaise = ({ MongoClient, policyId, insurer, partKey = null }) =
   );
 
 /** "" when the insurer's amount may be paid, else why not (it asks more than our premium + the tolerance). */
-function premiumMismatchWords(portalPaise, expectedPaise, proposal = "the proposal", { insurer = "Reliance", button = "Submit Details" } = {}) {
+function premiumMismatchWords(
+  portalPaise,
+  expectedPaise,
+  proposal = "the proposal",
+  { insurer = "Reliance", button = "Submit Details", tolerancePaise = PREMIUM_TOLERANCE_PAISE } = {}
+) {
   if (expectedPaise === null || expectedPaise === undefined || portalPaise === null || portalPaise === undefined) return "";
-  if (portalPaise <= expectedPaise + PREMIUM_TOLERANCE_PAISE) return "";
+  // a tolerance that is not a whole number of paise 0 or more is never used (the ₹5 stays)
+  const allowed = Number.isInteger(tolerancePaise) && tolerancePaise >= 0 ? tolerancePaise : PREMIUM_TOLERANCE_PAISE;
+  if (portalPaise <= expectedPaise + allowed) return "";
   return (
     `${insurer} asks ₹${formatPaise(portalPaise)} for ${proposal} but our premium is ₹${formatPaise(expectedPaise)} ` +
     `(₹${formatPaise(portalPaise - expectedPaise)} more), so ${button} was not pressed. Nothing was submitted or paid. ` +

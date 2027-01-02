@@ -34,16 +34,11 @@ const { log, warn } = require("./kshemaLog");
 const issue = require("../reliance/relianceWalletIssue");
 const { parseRupees, formatPaise, isStop } = require("../reliance/relianceWalletCdt");
 const { holdBackForPayment } = require("../../lib/holdStop");
+const clientSettings = require("../../lib/clientSettings");
 
 const { STATES } = issue;
 const INSURER = "KSHEMA";
 const METHOD = "CD Balance";
-
-/**
- * Is KSHEMA's premium checked against ours before Pay with CD Balance? On unless KSHEMA_PREMIUM_CHECK_ENABLED is exactly
- * "false" (read per run, so a .env change needs only a restart). A missing or mistyped value keeps the check on.
- */
-const premiumCheckOn = (env = process.env) => String(env.KSHEMA_PREMIUM_CHECK_ENABLED == null ? "" : env.KSHEMA_PREMIUM_CHECK_ENABLED).trim().toLowerCase() !== "false";
 
 const TIMING = {
   buttonWaitMs: 10000,
@@ -601,7 +596,8 @@ async function payWithCdBalanceAndIssue(o = {}) {
     warn(`   The premium KSHEMA asks could not be read${premium.texts && premium.texts.length ? ` (it shows ${premium.texts.join(" and ")})` : ""} - KSHEMA checks the balance itself`);
   }
 
-  // 1b. KSHEMA must not take more than our premium (owner, 2026-12-24, as Reliance; switch KSHEMA_PREMIUM_CHECK_ENABLED): read fresh from the policy. Only when
+  // 1b. KSHEMA must not take more than our premium (owner, 2026-12-24, as Reliance; the allowed difference is the client's
+  //     Master > Settings value, owner 2027-01-02): read fresh from the policy. Only when
   //     KSHEMA's premium was read - an amount not read is never guessed
   if (premium.paise !== null) {
     const readExpected =
@@ -617,13 +613,31 @@ async function payWithCdBalanceAndIssue(o = {}) {
         warn(`   Our premium could not be read (${noEndStop((e && e.message) || e)}) - KSHEMA's ${rupees(premium.paise)} is not checked, going on`);
         expected = null;
       }
-      const mismatch = issue.premiumMismatchWords(premium.paise, expected, "this policy", { insurer: INSURER, button: "Pay with CD Balance" });
-      // KSHEMA_PREMIUM_CHECK_ENABLED=false (owner, 2027-01-02: "ipothaki venam"): a higher KSHEMA premium is paid, only
-      // told in the log. The CD Balance check above stays; our wallets are still charged our own premium only.
-      if (mismatch && !premiumCheckOn(deps.env || process.env)) {
-        warn(`   KSHEMA asks ${rupees(premium.paise)}, our premium is ${rupees(expected)} (${rupees(premium.paise - expected)} more) - KSHEMA_PREMIUM_CHECK_ENABLED is false, so it is paid anyway`);
-      } else if (mismatch) return fail("PREMIUM_MISMATCH", mismatch);
-      if (expected !== null) log(`   KSHEMA's ${rupees(premium.paise)} matches our premium ${rupees(expected)}`);
+      // the client's allowed difference (Master > Settings): a setting that cannot be read keeps ₹5, the run goes on
+      let check = clientSettings.cleanKshemaCheck(null);
+      if (expected !== null) {
+        const readCheck =
+          deps.readPremiumCheck || (deps.store ? null : () => clientSettings.readKshemaPremiumCheck({ MongoClient: deps.MongoClient, policyId }));
+        if (readCheck) {
+          try {
+            check = clientSettings.cleanKshemaCheck(await readCheck());
+          } catch (e) {
+            if (isStop(e)) throw e;
+            warn(`   The client's KSHEMA premium setting could not be read (${noEndStop((e && e.message) || e)}) - the ₹5 limit is used`);
+          }
+        }
+      }
+      const more = expected !== null && premium.paise > expected ? premium.paise - expected : 0;
+      if (check.mode === "NO_LIMIT") {
+        // No limit (owner, 2027-01-02): KSHEMA's premium is paid whatever it is, only told in the log. The CD Balance check
+        // above stays; our wallets are still charged our own premium only.
+        if (more > 0) warn(`   KSHEMA asks ${rupees(premium.paise)}, our premium is ${rupees(expected)} (${rupees(more)} more) - this client has No limit (Master > Settings), so it is paid`);
+        else if (expected !== null) log(`   KSHEMA's ${rupees(premium.paise)} is within our premium ${rupees(expected)}`);
+      } else {
+        const mismatch = issue.premiumMismatchWords(premium.paise, expected, "this policy", { insurer: INSURER, button: "Pay with CD Balance", tolerancePaise: check.limitPaise });
+        if (mismatch) return fail("PREMIUM_MISMATCH", `${mismatch}. This client's allowed difference is ${rupees(check.limitPaise)} (Master > Settings)`);
+        if (expected !== null) log(`   KSHEMA's ${rupees(premium.paise)} is within our premium ${rupees(expected)} + the ${rupees(check.limitPaise)} limit`);
+      }
     }
   }
 
@@ -860,7 +874,6 @@ async function recoverKshemaIssue(o = {}) {
 }
 
 module.exports = {
-  premiumCheckOn,
   TIMING,
   INSURER,
   METHOD,
