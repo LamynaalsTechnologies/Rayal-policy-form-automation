@@ -39,6 +39,12 @@ const { STATES } = issue;
 const INSURER = "KSHEMA";
 const METHOD = "CD Balance";
 
+/**
+ * Is KSHEMA's premium checked against ours before Pay with CD Balance? On unless KSHEMA_PREMIUM_CHECK_ENABLED is exactly
+ * "false" (read per run, so a .env change needs only a restart). A missing or mistyped value keeps the check on.
+ */
+const premiumCheckOn = (env = process.env) => String(env.KSHEMA_PREMIUM_CHECK_ENABLED == null ? "" : env.KSHEMA_PREMIUM_CHECK_ENABLED).trim().toLowerCase() !== "false";
+
 const TIMING = {
   buttonWaitMs: 10000,
   policyPageWaitMs: 40000, // the owner: "maximum 40 sec waiting to navigate then error"
@@ -595,7 +601,7 @@ async function payWithCdBalanceAndIssue(o = {}) {
     warn(`   The premium KSHEMA asks could not be read${premium.texts && premium.texts.length ? ` (it shows ${premium.texts.join(" and ")})` : ""} - KSHEMA checks the balance itself`);
   }
 
-  // 1b. KSHEMA must not take more than our premium (owner, 2026-12-24, as Reliance): read fresh from the policy. Only when
+  // 1b. KSHEMA must not take more than our premium (owner, 2026-12-24, as Reliance; switch KSHEMA_PREMIUM_CHECK_ENABLED): read fresh from the policy. Only when
   //     KSHEMA's premium was read - an amount not read is never guessed
   if (premium.paise !== null) {
     const readExpected =
@@ -612,7 +618,11 @@ async function payWithCdBalanceAndIssue(o = {}) {
         expected = null;
       }
       const mismatch = issue.premiumMismatchWords(premium.paise, expected, "this policy", { insurer: INSURER, button: "Pay with CD Balance" });
-      if (mismatch) return fail("PREMIUM_MISMATCH", mismatch);
+      // KSHEMA_PREMIUM_CHECK_ENABLED=false (owner, 2027-01-02: "ipothaki venam"): a higher KSHEMA premium is paid, only
+      // told in the log. The CD Balance check above stays; our wallets are still charged our own premium only.
+      if (mismatch && !premiumCheckOn(deps.env || process.env)) {
+        warn(`   KSHEMA asks ${rupees(premium.paise)}, our premium is ${rupees(expected)} (${rupees(premium.paise - expected)} more) - KSHEMA_PREMIUM_CHECK_ENABLED is false, so it is paid anyway`);
+      } else if (mismatch) return fail("PREMIUM_MISMATCH", mismatch);
       if (expected !== null) log(`   KSHEMA's ${rupees(premium.paise)} matches our premium ${rupees(expected)}`);
     }
   }
@@ -850,6 +860,7 @@ async function recoverKshemaIssue(o = {}) {
 }
 
 module.exports = {
+  premiumCheckOn,
   TIMING,
   INSURER,
   METHOD,

@@ -711,10 +711,11 @@ for (const [name, file] of [
   });
 }
 
-test("the module: no .env switch, one press site, and the press only after the note", () => {
+test("the module: one .env switch only (the premium check, owner 2027-01-02), one press site, and the press only after the note", () => {
   const src = fs.readFileSync(path.join(ROOT, "fullPolicycompany", "kshema", "kshemaWalletIssue.js"), "utf8");
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.ok(!/process\.env/.test(code));
+  assert.ok(!/process\.env\s*[.[]/.test(code), "no process.env.X read anywhere");
+  assert.deepStrictEqual([...new Set((code.match(/\benv\.([A-Z][A-Z0-9_]*)/g) || []))], ["env.KSHEMA_PREMIUM_CHECK_ENABLED"], "the only switch read");
   const fn = code.slice(code.indexOf("async function payWithCdBalanceAndIssue("), code.indexOf("async function recoverKshemaIssue("));
   assert.equal(fn.split("issue.clickOnce(driver, button.element)").length - 1, 1, "Pay with CD Balance is pressed in one place");
   assert.ok(fn.indexOf("await store.claim(note)") < fn.indexOf("issue.clickOnce(driver, button.element)"), "the note before the press");
@@ -755,7 +756,7 @@ test("Hold: every answer KSHEMA gives after the press (not clicked, unconfirmed,
 
 /* ------------------------------ our premium against KSHEMA's (2026-12-24) ------------------------------ */
 test("KSHEMA asks more than our premium + ₹5: an error, no note, nothing pressed", async () => {
-  const { r, w, store } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => 600000 } }); // KSHEMA asks ₹6,437
+  const { r, w, store } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => 600000, env: {} } }); // KSHEMA asks ₹6,437 (check on)
   assert.equal(r.ok, false);
   assert.equal(r.code, "PREMIUM_MISMATCH");
   assert.equal(r.paid, false);
@@ -763,6 +764,31 @@ test("KSHEMA asks more than our premium + ₹5: an error, no note, nothing press
   assert.equal(store.calls.claim.length, 0);
   assert.match(r.error, /KSHEMA asks ₹6,437\.00 for this policy but our premium is ₹6,000\.00 \(₹437\.00 more\), so Pay with CD Balance was not pressed\. Nothing was submitted or paid/);
   noColonIn(r.error);
+});
+
+test("KSHEMA_PREMIUM_CHECK_ENABLED=false (owner 2027-01-02): KSHEMA's higher premium is paid, behind the note, once", async () => {
+  const { r, w, store } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => 600000, env: { KSHEMA_PREMIUM_CHECK_ENABLED: "false" } } });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(w.state.presses, 1, "pressed once");
+  assert.equal(store.calls.claim.length, 1, "the payment note is still saved first");
+});
+
+test("the premium check stays ON unless the value is exactly false (missing, true, a typo)", async () => {
+  for (const env of [{}, { KSHEMA_PREMIUM_CHECK_ENABLED: "true" }, { KSHEMA_PREMIUM_CHECK_ENABLED: "flase" }, { KSHEMA_PREMIUM_CHECK_ENABLED: "" }]) {
+    const { r, w } = await pay({}, {}, { extraDeps: { readExpectedPaise: async () => 600000, env } });
+    assert.equal(r.code, "PREMIUM_MISMATCH", JSON.stringify(env));
+    assert.equal(w.state.presses, 0);
+  }
+  const { premiumCheckOn } = require("../fullPolicycompany/kshema/kshemaWalletIssue");
+  assert.equal(premiumCheckOn({ KSHEMA_PREMIUM_CHECK_ENABLED: " FALSE " }), false);
+  assert.equal(premiumCheckOn({}), true);
+});
+
+test("the check off never skips the CD Balance check: a short CD Balance is still refused", async () => {
+  const { r, w } = await pay({ premium: ["INR 70,000"] }, {}, { extraDeps: { readExpectedPaise: async () => 600000, env: { KSHEMA_PREMIUM_CHECK_ENABLED: "false" } } });
+  assert.equal(r.code, "LOW_BALANCE");
+  assert.equal(r.ok, false);
+  assert.equal(w.state.presses, 0);
 });
 
 test("within ₹5 of our premium, or less, or our premium unknown: paid as before", async () => {
@@ -821,7 +847,7 @@ test("readKshemaPremium: payment page first, the proposal page's amount when the
 });
 
 test("the proposal page's amount reaches the check when the payment page shows none: more than ours -> stopped, nothing pressed", async () => {
-  const { r, w } = await pay({ premium: [] }, {}, { choice: { ...CHOICE, proposalPremiumPaise: 700000 }, extraDeps: { readExpectedPaise: async () => 636000 } });
+  const { r, w } = await pay({ premium: [] }, {}, { choice: { ...CHOICE, proposalPremiumPaise: 700000 }, extraDeps: { readExpectedPaise: async () => 636000, env: {} } });
   assert.equal(r.code, "PREMIUM_MISMATCH", r.error);
   assert.equal(w.state.presses, 0);
 });
