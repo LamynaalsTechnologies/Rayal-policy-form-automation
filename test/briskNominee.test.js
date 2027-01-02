@@ -70,26 +70,14 @@ const MERY = {
   _jobIdentifier: "job-1",
 };
 
-test("MERY's case: a woman's Spouse goes as Husband / Male (it went as Wife / Female), her own gender stays Female", async () => {
-  const { payload } = await runCreate(MERY);
-  assert.ok(payload, "the request was built");
-  assert.equal(payload.NomineeName, "SWESH");
-  assert.equal(payload.Relation, "Husband");
-  assert.equal(payload.NomineeGender, "Male");
-  assert.equal(payload.CustomerGender, "Female");
-});
-
-test("the Brisk Nominee saved with the policy is sent exactly", async () => {
-  const { payload } = await runCreate({ ...MERY, briskNomineeName: "RAVI", briskNomineeGender: "male", briskNomineeRelation: "father", briskNomineeSource: "HAND" });
-  assert.deepEqual([payload.NomineeName, payload.Relation, payload.NomineeGender], ["RAVI", "Father", "Male"]);
-});
-
-test("a nominee that cannot be worked out stops before any Brisk call - no 'Son', no 'FERNANDO'", async () => {
-  for (const data of [{ ...MERY, nomineeRelation: "Common Law" }, { ...MERY, nomineeRelation: "" }, { ...MERY, nomineeName: "" }]) {
+// Girnar only (owner, 2027-01-02): the automation's own direct Brisk call is gone - the nominee rule above is used by the
+// server's call (BRISK_V2_AUTOMATION_ENABLED=true, lib/briskV2Automation.js). With that route off, nothing is asked or bought.
+test("the route off: refused before any request is built or any Brisk / Girnar call", async () => {
+  for (const data of [MERY, { ...MERY, nomineeRelation: "Common Law" }, { ...MERY, nomineeName: "" }]) {
     const { error, payload, gets } = await runCreate(data);
     assert.ok(error, "refused");
-    assert.match(error.message, /^The Brisk nominee could not be worked out \(.+\)\. Edit the policy and choose the Brisk Nominee$/);
+    assert.match(error.message, /made only through the server \(Girnar\).*Nothing was bought$/);
     assert.equal(payload, null, "no request built");
-    assert.deepEqual(gets, [], "Brisk was not asked anything (not even the wallet)");
+    assert.deepEqual(gets, [], "nothing was asked (not even the wallet)");
   }
 });

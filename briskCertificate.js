@@ -325,7 +325,17 @@ async function createBriskCertificate(data) {
   // default): the production call below, unchanged.
   const briskV2 = require("./lib/briskV2Automation");
   if (briskV2.isEnabled()) return briskV2.createViaBackend(data);
+  // Girnar only (owner, 2027-01-02: "brisk automation la run aga kudathu ... only via girnar"): a certificate is made ONLY
+  // through our server, which makes it through Girnar as the client's Girnar user. The old direct call below (one fixed
+  // Girnar user for every client) is never used: without the server route nothing is bought.
+  throw new Error(
+    "Brisk certificates are made only through the server (Girnar) now, and BRISK_V2_AUTOMATION_ENABLED is not true in the automation .env. Nothing was bought"
+  );
+}
 
+/** The old direct call (off since 2027-01-02, Girnar only) - kept to read, never called. */
+// eslint-disable-next-line no-unused-vars
+async function legacyDirectCreateBriskCertificate(data) {
   // The nominee Brisk gets (owner, 2026-11-28): worked out the server's way, or stopped here with what to do - before any
   // wallet check or Brisk call, so nothing is bought with a guessed nominee.
   const { briskNomineeOf, nomineeProblem } = require("./lib/briskNominee");
